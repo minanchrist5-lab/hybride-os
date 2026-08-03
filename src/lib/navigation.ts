@@ -49,6 +49,7 @@ export const NAVIGATION: EntreeNavigation[] = [
     permission: "budget.creer",
   },
   { libelle: "Clients", href: "/clients", icone: "Building2", phase: 1 },
+  { libelle: "Potins", href: "/potins", icone: "MessagesSquare", phase: 1 },
   {
     libelle: "Automatisations",
     href: "/automatisations",

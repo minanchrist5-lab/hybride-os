@@ -1,0 +1,18 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : SOCIAL INTERNE
+// La vie d'équipe côté agence — commence par le mur des potins.
+// ---------------------------------------------------------------------------
+
+/// Message du mur des potins : anonyme par conception. Aucun auteur n'est
+/// enregistré — ni identifiant, ni empreinte —, de sorte que l'anonymat
+/// tient même face à quelqu'un qui lirait la base. Seule l'organisation est
+/// portée, pour cloisonner les murs entre agences.
+model Potin {
+  id             String   @id @default(cuid())
+  organizationId String
+  contenu        String   @db.Text
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, createdAt])
+  @@map("potins")
+}
