@@ -13,90 +13,22 @@
  *
  * Le script est idempotent : relancé, il complète sans dupliquer.
  */
-import { createInterface } from "node:readline/promises";
-import { stdin, stdout } from "node:process";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import type { Metier } from "../src/generated/prisma/enums";
 import { ROLES_SYSTEME } from "../src/lib/auth/permissions";
+import {
+  demander,
+  demanderMotDePasse,
+  fermerInvite,
+  validerMotDePasse,
+} from "./lib/invite";
 import "dotenv/config";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
-
-const rl = createInterface({ input: stdin, output: stdout });
-
-async function demander(question: string, defaut?: string): Promise<string> {
-  const suffixe = defaut ? ` [${defaut}]` : "";
-  try {
-    const reponse = (await rl.question(`${question}${suffixe} : `)).trim();
-    return reponse || defaut || "";
-  } catch {
-    // Entrée fermée (fin de fichier, entrée redirigée) : équivaut à une
-    // réponse vide, ce qui termine proprement la boucle de saisie.
-    return "";
-  }
-}
-
-/**
- * Saisie masquée : rien ne s'affiche, rien n'entre dans l'historique du
- * terminal. Les touches sont comparées par code d'octet — les caractères
- * de contrôle littéraux ne survivent pas à un copier-coller du fichier.
- */
-async function demanderMotDePasse(question: string): Promise<string> {
-  stdout.write(`${question} : `);
-
-  const ENTREE = 0x0d;
-  const SAUT_LIGNE = 0x0a;
-  const FIN_FICHIER = 0x04; // Ctrl-D
-  const INTERRUPTION = 0x03; // Ctrl-C
-  const RETOUR_ARRIERE = 0x7f;
-  const RETOUR_ARRIERE_ALT = 0x08;
-  const ECHAPPEMENT = 0x1b;
-
-  const etaitBrut = stdin.isRaw ?? false;
-  stdin.setRawMode?.(true);
-  stdin.resume();
-
-  return new Promise((resoudre) => {
-    let saisie = "";
-
-    const surTouche = (donnee: Buffer) => {
-      const code = donnee[0];
-
-      if (code === ENTREE || code === SAUT_LIGNE || code === FIN_FICHIER) {
-        stdin.setRawMode?.(etaitBrut);
-        stdin.pause();
-        stdin.removeListener("data", surTouche);
-        stdout.write("\n");
-        resoudre(saisie);
-        return;
-      }
-
-      if (code === INTERRUPTION) {
-        stdin.setRawMode?.(etaitBrut);
-        stdout.write("\nAnnulé.\n");
-        process.exit(1);
-      }
-
-      if (code === RETOUR_ARRIERE || code === RETOUR_ARRIERE_ALT) {
-        saisie = saisie.slice(0, -1);
-        return;
-      }
-
-      // Séquences d'échappement : flèches, touches de fonction.
-      if (code === ECHAPPEMENT) return;
-
-      const touche = donnee.toString("utf8");
-      // Filtre les caractères de contrôle restants.
-      if (!/\p{Cc}/u.test(touche)) saisie += touche;
-    };
-
-    stdin.on("data", surTouche);
-  });
-}
 
 const METIERS: { valeur: Metier; libelle: string; role: string }[] = [
   { valeur: "DIRECTION", libelle: "BU Manager / Direction", role: "bu_manager" },
@@ -122,19 +54,6 @@ const METIERS: { valeur: Metier; libelle: string; role: string }[] = [
   },
   { valeur: "ADMINISTRATION", libelle: "Administrateur", role: "administrateur" },
 ];
-
-function valider(motDePasse: string): string | null {
-  if (motDePasse.length < 12) {
-    return "Le mot de passe doit faire au moins 12 caractères.";
-  }
-  if (!/[a-z]/.test(motDePasse) || !/[A-Z]/.test(motDePasse)) {
-    return "Le mot de passe doit mêler minuscules et majuscules.";
-  }
-  if (!/[0-9]/.test(motDePasse)) {
-    return "Le mot de passe doit contenir au moins un chiffre.";
-  }
-  return null;
-}
 
 async function main() {
   const distante = !process.env.DATABASE_URL?.includes("localhost");
@@ -218,7 +137,7 @@ async function main() {
     let motDePasse = "";
     for (;;) {
       motDePasse = await demanderMotDePasse("  Mot de passe (masqué)");
-      const erreur = valider(motDePasse);
+      const erreur = validerMotDePasse(motDePasse);
       if (erreur) {
         console.log(`  ${erreur}`);
         continue;
@@ -269,6 +188,6 @@ main()
     process.exit(1);
   })
   .finally(async () => {
-    rl.close();
+    fermerInvite();
     await prisma.$disconnect();
   });
