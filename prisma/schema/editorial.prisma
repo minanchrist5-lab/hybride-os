@@ -1,0 +1,209 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : ÉDITORIAL
+// Piliers de contenu, campagnes, marronniers, calendriers et publications.
+// ---------------------------------------------------------------------------
+
+enum Plateforme {
+  FACEBOOK
+  INSTAGRAM
+  TIKTOK
+  LINKEDIN
+  X
+  YOUTUBE
+  WHATSAPP
+  SITE_WEB
+  AUTRE
+}
+
+enum FormatPublication {
+  IMAGE
+  CARROUSEL
+  VIDEO
+  REEL
+  STORY
+  TEXTE
+  ARTICLE
+  LIVE
+}
+
+enum StatutPublication {
+  IDEE
+  A_REDIGER
+  A_CREER
+  VALIDATION_INTERNE
+  VALIDATION_CLIENT
+  CORRECTIONS
+  PROGRAMME
+  PUBLIE
+  ANNULE
+}
+
+/// Pilier (ou « panier ») de contenu d'une marque : la colonne vertébrale
+/// de la génération de calendrier. Une marque sans pilier ne peut pas
+/// produire de calendrier équilibré.
+model ContentPillar {
+  id          String   @id @default(cuid())
+  brandId     String
+  label       String
+  description String?  @db.Text
+  /// Couleur d'affichage dans le calendrier.
+  couleur     String   @default("#3b6fd4")
+  /// Part visée dans le mois, en pourcentage. Sert à répartir la génération.
+  partCible   Int      @default(25)
+  position    Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  brand Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  posts Post[]
+
+  @@index([brandId, isActive])
+  @@map("content_pillars")
+}
+
+model Campaign {
+  id             String    @id @default(cuid())
+  organizationId String
+  brandId        String
+  name           String
+  objectif       String?   @db.Text
+  startDate      DateTime?
+  endDate        DateTime?
+  projectId      String?
+  couleur        String    @default("#f26522")
+  createdById    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  brand Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  posts Post[]
+
+  @@index([brandId])
+  @@map("campaigns")
+}
+
+/// Marronnier : date-clé récurrente ou ponctuelle. Une date sans marque
+/// vaut pour toute l'agence (fêtes nationales, journées mondiales).
+model KeyDate {
+  id             String   @id @default(cuid())
+  organizationId String
+  brandId        String?
+  label          String
+  /// Jour et mois portent l'information ; l'année est ignorée si récurrent.
+  date           DateTime
+  recurrentAnnuel Boolean @default(true)
+  note           String?  @db.Text
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, date])
+  @@map("key_dates")
+}
+
+/// Calendrier éditorial d'une marque pour un mois donné.
+model EditorialCalendar {
+  id             String   @id @default(cuid())
+  organizationId String
+  brandId        String
+  /// Premier jour du mois couvert, à minuit.
+  mois           DateTime
+  name           String
+  objectifMensuel String? @db.Text
+  ownerId        String?
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  brand Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  posts Post[]
+
+  @@unique([brandId, mois])
+  @@index([organizationId])
+  @@map("editorial_calendars")
+}
+
+/// Une publication. Porte les vingt-et-un champs demandés : la marque et
+/// la campagne viennent des relations, le reste est ici.
+model Post {
+  id             String            @id @default(cuid())
+  organizationId String
+  calendarId     String
+  brandId        String
+  campaignId     String?
+  pillarId       String?
+
+  /// Date ET heure de publication : un même jour porte plusieurs créneaux.
+  publishAt      DateTime
+  plateforme     Plateforme
+  format         FormatPublication @default(IMAGE)
+
+  objectif       String?           @db.Text
+  angle          String?           @db.Text
+  accroche       String?           @db.Text
+  /// Texte incrusté dans le visuel, distinct de la légende.
+  texteVisuel    String?           @db.Text
+  caption        String?           @db.Text
+  appelAction    String?
+  hashtags       String[]
+
+  responsableTexteId  String?
+  responsableVisuelId String?
+
+  statut         StatutPublication @default(IDEE)
+  validatedAt    DateTime?
+  publishedAt    DateTime?
+  /// Lien vers le fichier créatif (Asset), renseigné par la DA.
+  assetId        String?
+  /// URL de la publication en ligne, saisie après parution.
+  urlPublication String?
+
+  position       Int               @default(0)
+  createdById    String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  calendar    EditorialCalendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  brand       Brand             @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  campaign    Campaign?         @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  pillar      ContentPillar?    @relation(fields: [pillarId], references: [id], onDelete: SetNull)
+  variants    PostVariant[]
+  performance PostPerformance?
+
+  @@index([calendarId, publishAt])
+  @@index([brandId, statut])
+  @@index([responsableTexteId])
+  @@index([responsableVisuelId])
+  @@map("posts")
+}
+
+/// Déclinaison d'une publication pour une autre plateforme : même idée,
+/// longueur et ton adaptés.
+model PostVariant {
+  id         String     @id @default(cuid())
+  postId     String
+  plateforme Plateforme
+  caption    String?    @db.Text
+  hashtags   String[]
+  createdAt  DateTime   @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, plateforme])
+  @@map("post_variants")
+}
+
+/// Résultats après publication. Alimente « formats performants » du
+/// passeport de la marque.
+model PostPerformance {
+  postId      String   @id
+  impressions Int?
+  portee      Int?
+  engagements Int?
+  clics       Int?
+  note        String?  @db.Text
+  saisiLe     DateTime @default(now())
+  saisiParId  String?
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@map("post_performances")
+}

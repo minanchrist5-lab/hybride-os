@@ -65,6 +65,62 @@ export const SECTION_PASSEPORT: Record<string, string> = {
   MEMOIRE: "Mémoire de la relation",
 };
 
+export const PLATEFORME: Record<string, string> = {
+  FACEBOOK: "Facebook",
+  INSTAGRAM: "Instagram",
+  TIKTOK: "TikTok",
+  LINKEDIN: "LinkedIn",
+  X: "X",
+  YOUTUBE: "YouTube",
+  WHATSAPP: "WhatsApp",
+  SITE_WEB: "Site web",
+  AUTRE: "Autre",
+};
+
+export const FORMAT_PUBLICATION: Record<string, string> = {
+  IMAGE: "Image",
+  CARROUSEL: "Carrousel",
+  VIDEO: "Vidéo",
+  REEL: "Reel",
+  STORY: "Story",
+  TEXTE: "Texte",
+  ARTICLE: "Article",
+  LIVE: "Live",
+};
+
+export const STATUT_PUBLICATION: Record<string, string> = {
+  IDEE: "Idée",
+  A_REDIGER: "À rédiger",
+  A_CREER: "À créer",
+  VALIDATION_INTERNE: "Validation interne",
+  VALIDATION_CLIENT: "Validation client",
+  CORRECTIONS: "Corrections",
+  PROGRAMME: "Programmé",
+  PUBLIE: "Publié",
+  ANNULE: "Annulé",
+};
+
+/** Ordre des colonnes du Kanban éditorial : le flux de production. */
+export const FLUX_PUBLICATION = [
+  "IDEE",
+  "A_REDIGER",
+  "A_CREER",
+  "VALIDATION_INTERNE",
+  "VALIDATION_CLIENT",
+  "CORRECTIONS",
+  "PROGRAMME",
+  "PUBLIE",
+] as const;
+
+/** Longueur au-delà de laquelle une légende est signalée comme trop longue. */
+export const LIMITE_CAPTION: Partial<Record<string, number>> = {
+  X: 280,
+  INSTAGRAM: 2200,
+  TIKTOK: 2200,
+  LINKEDIN: 3000,
+  FACEBOOK: 63206,
+};
+
 /** Couleur de badge par statut : le rouge est réservé à ce qui bloque. */
 export function tonStatut(statut: string): "neutre" | "info" | "succes" | "attention" | "alerte" {
   switch (statut) {
@@ -84,7 +140,12 @@ export function tonStatut(statut: string): "neutre" | "info" | "succes" | "atten
     case "EN_COURS":
     case "EN_PRODUCTION":
     case "EN_STRATEGIE":
+    case "PROGRAMME":
       return "info";
+    case "PUBLIE":
+      return "succes";
+    case "ANNULE":
+      return "alerte";
     default:
       return "neutre";
   }

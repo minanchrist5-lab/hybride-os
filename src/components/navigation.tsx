@@ -24,7 +24,7 @@ export function NavigationLaterale({
       {entrees.map((entree) => {
         const actif =
           chemin === entree.href || chemin.startsWith(`${entree.href}/`);
-        const disponible = entree.phase === 1;
+        const disponible = entree.disponible ?? entree.phase === 1;
 
         if (!disponible) {
           return (

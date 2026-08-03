@@ -1,7 +1,7 @@
 import type { PermissionKey } from "@/lib/auth/permissions";
 
 /**
- * Navigation principale — les 14 entrées prévues.
+ * Navigation principale.
  *
  * `phase` indique quand l'entrée devient réellement utilisable. Une entrée
  * non encore livrée est affichée mais non cliquable et porte son numéro de
@@ -13,6 +13,13 @@ export type EntreeNavigation = {
   href: string;
   icone: string;
   phase: 1 | 2 | 3 | 4;
+  /**
+   * Livrée avant sa phase : une entrée peut être ouverte plus tôt que la
+   * feuille de route ne le prévoyait. Le numéro de phase reste affiché pour
+   * ne pas réécrire l'histoire de la roadmap, mais l'entrée devient
+   * cliquable. Absent : l'entrée suit sa phase.
+   */
+  disponible?: boolean;
   /** Permission minimale pour voir l'entrée. Absente = visible par tous. */
   permission?: PermissionKey;
 };
@@ -25,7 +32,14 @@ export const NAVIGATION: EntreeNavigation[] = [
   { libelle: "Brainstormings", href: "/brainstormings", icone: "Lightbulb", phase: 2 },
   { libelle: "Recommandations", href: "/recommandations", icone: "Presentation", phase: 2 },
   { libelle: "Création", href: "/creation", icone: "Palette", phase: 2 },
-  { libelle: "Calendriers", href: "/calendriers", icone: "CalendarDays", phase: 2 },
+  {
+    libelle: "Calendriers",
+    href: "/calendriers",
+    icone: "CalendarDays",
+    phase: 2,
+    disponible: true,
+    permission: "editorial.produire",
+  },
   { libelle: "Production", href: "/production", icone: "Clapperboard", phase: 2 },
   {
     libelle: "Budgets et devis",

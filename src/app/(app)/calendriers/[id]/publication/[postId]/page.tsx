@@ -1,0 +1,98 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { exigerActeur } from "@/lib/auth/session";
+import { prisma } from "@/lib/db";
+import { Page } from "@/components/ui/page";
+import { formaterMois } from "@/lib/editorial";
+import { chargerContexteEdition } from "../contexte";
+import { EditeurPublication } from "../editeur";
+import { SupprimerPublication } from "../supprimer";
+
+export const metadata = { title: "Publication — Hybride OS" };
+
+export default async function PageEditionPublication({
+  params,
+}: {
+  params: Promise<{ id: string; postId: string }>;
+}) {
+  const { id, postId } = await params;
+  const acteur = await exigerActeur();
+
+  const contexte = await chargerContexteEdition(acteur, id);
+  if (!contexte) notFound();
+
+  const { calendrier, piliers, campagnes, membres } = contexte;
+
+  const post = await prisma.post.findFirst({
+    where: { id: postId, calendarId: calendrier.id },
+    select: {
+      id: true,
+      publishAt: true,
+      plateforme: true,
+      format: true,
+      statut: true,
+      campaignId: true,
+      pillarId: true,
+      objectif: true,
+      angle: true,
+      accroche: true,
+      texteVisuel: true,
+      caption: true,
+      appelAction: true,
+      hashtags: true,
+      responsableTexteId: true,
+      responsableVisuelId: true,
+      urlPublication: true,
+    },
+  });
+  if (!post) notFound();
+
+  const iso = new Date(post.publishAt).toISOString();
+  const retourHref = `/calendriers/${calendrier.id}`;
+
+  return (
+    <Page
+      titre="Publication"
+      sousTitre={`${calendrier.brand.name} · ${formaterMois(calendrier.mois)}`}
+      action={
+        <SupprimerPublication postId={post.id} calendarId={calendrier.id} />
+      }
+    >
+      <Link
+        href={retourHref}
+        className="mb-4 inline-flex items-center gap-1.5 text-sm text-nuit-500 hover:text-nuit-900"
+      >
+        <ArrowLeft className="size-4" /> Retour au calendrier
+      </Link>
+
+      <EditeurPublication
+        calendarId={calendrier.id}
+        retourHref={retourHref}
+        piliers={piliers}
+        campagnes={campagnes}
+        membres={membres}
+        valeurs={{
+          id: post.id,
+          date: iso.slice(0, 10),
+          heure: iso.slice(11, 16),
+          plateforme: post.plateforme,
+          format: post.format,
+          statut: post.statut,
+          campaignId: post.campaignId ?? "",
+          pillarId: post.pillarId ?? "",
+          objectif: post.objectif ?? "",
+          angle: post.angle ?? "",
+          accroche: post.accroche ?? "",
+          texteVisuel: post.texteVisuel ?? "",
+          caption: post.caption ?? "",
+          appelAction: post.appelAction ?? "",
+          hashtags: post.hashtags.join(" "),
+          responsableTexteId: post.responsableTexteId ?? "",
+          responsableVisuelId: post.responsableVisuelId ?? "",
+          urlPublication: post.urlPublication ?? "",
+        }}
+      />
+    </Page>
+  );
+}

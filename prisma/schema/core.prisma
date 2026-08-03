@@ -188,6 +188,10 @@ model Brand {
   assignments  BrandAssignment[]
   passport     BrandPassport?
   projects     Project[]
+  pillars      ContentPillar[]
+  campaigns    Campaign[]
+  calendars    EditorialCalendar[]
+  posts        Post[]
 
   @@unique([organizationId, slug])
   @@index([organizationId, isActive])
