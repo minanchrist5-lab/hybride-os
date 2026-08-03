@@ -1,0 +1,149 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : PLATEFORME
+// Fichiers, notifications, audit, versions, événements de domaine.
+// ---------------------------------------------------------------------------
+
+enum AssetStorage {
+  BLOB
+  SHAREPOINT
+}
+
+/// Abstraction de fichier. En v1 le contenu vit dans un stockage objet ;
+/// en phase 3 SharePoint devient la source de vérité et `sharepointItemId`
+/// est renseigné. Le reste de l'application ne voit que `Asset`.
+model Asset {
+  id                String       @id @default(cuid())
+  organizationId    String
+  storage           AssetStorage @default(BLOB)
+  /// Clé dans le stockage objet.
+  storageKey        String?
+  /// driveItem SharePoint (Microsoft Graph), phase 3.
+  sharepointItemId  String?
+  sharepointPath    String?
+  filename          String
+  mimeType          String
+  sizeBytes         Int
+  checksumSha256    String?
+  /// Rattachement souple à une entité (brief, livrable, tâche, moodboard…).
+  entityType        String?
+  entityId          String?
+  uploadedById      String?
+  createdAt         DateTime     @default(now())
+
+  versions AssetVersion[]
+
+  @@index([organizationId, entityType, entityId])
+  @@map("assets")
+}
+
+model AssetVersion {
+  id         String   @id @default(cuid())
+  assetId    String
+  version    Int
+  storageKey String?
+  sharepointItemId String?
+  sizeBytes  Int
+  checksumSha256 String?
+  note       String?
+  createdById String?
+  createdAt  DateTime @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([assetId, version])
+  @@map("asset_versions")
+}
+
+enum NotificationKind {
+  AFFECTATION
+  MENTION
+  VALIDATION_DEMANDEE
+  VALIDATION_DECIDEE
+  ECHEANCE_PROCHE
+  TACHE_BLOQUEE
+  BRIEF_RECU
+  DECISION_CLIENT
+  AUTOMATISATION
+  SYSTEME
+}
+
+model Notification {
+  id         String           @id @default(cuid())
+  userId     String
+  kind       NotificationKind
+  title      String
+  body       String?          @db.Text
+  entityType String?
+  entityId   String?
+  /// Lien direct vers l'écran concerné.
+  href       String?
+  readAt     DateTime?
+  createdAt  DateTime         @default(now())
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+/// Journal d'audit en insertion seule. Aucune route de l'application
+/// n'expose de mise à jour ni de suppression sur cette table.
+model AuditLog {
+  id             String   @id @default(cuid())
+  organizationId String
+  /// USER, CONTACT_CLIENT, AUTOMATISATION ou SYSTEME.
+  actorType      String
+  actorId        String?
+  actorLabel     String?
+  action         String
+  entityType     String
+  entityId       String
+  before         Json?
+  after          Json?
+  ip             String?
+  userAgent      String?  @db.Text
+  occurredAt     DateTime @default(now())
+
+  @@index([organizationId, occurredAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+/// Instantané générique pour les entités versionnées qui n'ont pas leur
+/// propre table de versions.
+model EntityVersion {
+  id          String   @id @default(cuid())
+  entityType  String
+  entityId    String
+  version     Int
+  snapshot    Json
+  reason      String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@unique([entityType, entityId, version])
+  @@map("entity_versions")
+}
+
+/// Événement de domaine. Pierre angulaire de l'architecture : le moteur
+/// d'automatisation, les tableaux de bord et le passeport lisent cette
+/// table plutôt que d'être alimentés à la main.
+model DomainEvent {
+  id             String    @id @default(cuid())
+  organizationId String
+  /// Ex. "brief.analyse", "piste.retenue", "devis.approuve".
+  type           String
+  entityType     String
+  entityId       String
+  brandId        String?
+  projectId      String?
+  actorType      String    @default("USER")
+  actorId        String?
+  payload        Json      @default("{}")
+  occurredAt     DateTime  @default(now())
+  /// Renseigné une fois le moteur d'automatisation passé dessus.
+  processedAt    DateTime?
+
+  @@index([organizationId, type, occurredAt])
+  @@index([processedAt])
+  @@index([brandId])
+  @@map("domain_events")
+}

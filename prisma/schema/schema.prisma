@@ -1,0 +1,49 @@
+// Hybride OS — socle du schéma
+// Base : PostgreSQL (Neon). Client généré : src/generated/prisma
+//
+// Le schéma est découpé par domaine métier. Un fichier = un domaine.
+//   core.prisma          organisation, utilisateurs, rôles, marques
+//   passport.prisma      passeport client évolutif
+//   project.prisma       projets, tâches, validations, commentaires
+//   portal.prisma        portail client en lecture seule
+//   platform.prisma      fichiers, notifications, audit, versions, événements
+
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/prisma"
+}
+
+// Prisma 7 : l'URL de connexion vit dans prisma.config.ts (migrations) et
+// dans l'adaptateur passé à PrismaClient (exécution) — plus dans le schéma.
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Énumérations transverses
+// ---------------------------------------------------------------------------
+
+/// Origine d'une donnée : saisie par un humain ou produite par l'IA.
+/// Toute donnée générée doit rester distinguable d'une donnée saisie.
+enum FieldOrigin {
+  HUMAIN
+  IA
+}
+
+/// Niveau de certitude. L'IA ne doit jamais présenter une hypothèse
+/// comme un fait : tout champ déduit est marqué HYPOTHESE tant qu'un
+/// humain ne l'a pas confirmé.
+enum FieldConfidence {
+  CONFIRME
+  HYPOTHESE
+  ABSENT
+}
+
+enum Metier {
+  DIRECTION
+  CHEF_DE_PUBLICITE
+  DIRECTION_ARTISTIQUE
+  COMMUNITY_MANAGEMENT
+  PRODUCTION
+  ADMINISTRATION
+}

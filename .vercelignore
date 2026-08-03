@@ -1,0 +1,18 @@
+# Fichiers à ne JAMAIS envoyer sur Vercel.
+#
+# .gitignore ne suffit pas : la CLI Vercel téléverse le répertoire de
+# travail, et un .env local embarqué écrase silencieusement les variables
+# configurées sur le projet (c'est ainsi qu'un AUTH_URL pointant sur
+# localhost s'est retrouvé en production).
+
+.env
+.env.*
+!.env.example
+
+# Base PostgreSQL portable de développement.
+.postgres/
+
+# Artefacts locaux.
+.next/
+node_modules/
+src/generated/

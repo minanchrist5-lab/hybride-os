@@ -1,0 +1,145 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : PASSEPORT CLIENT
+// La mémoire vivante d'une marque. Alimenté automatiquement par les
+// décisions validées, mais jamais modifié sans trace ni, pour les règles
+// structurantes, sans approbation humaine.
+// ---------------------------------------------------------------------------
+
+enum PassportSectionKind {
+  IDENTITE
+  STRATEGIE
+  EDITORIAL
+  VISUEL
+  PRODUCTION
+  MEMOIRE
+}
+
+model BrandPassport {
+  id        String   @id @default(cuid())
+  brandId   String   @unique
+  /// Incrémenté à chaque modification acceptée, toutes sections confondues.
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  brand     Brand                     @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  sections  PassportSection[]
+  entries   PassportEntry[]
+  proposals PassportChangeProposal[]
+  versions  PassportVersion[]
+
+  @@map("brand_passports")
+}
+
+/// Une des six sections. `data` porte le contenu typé côté application
+/// (schémas Zod dans src/lib/passport/schemas.ts) : conserver du JSON ici
+/// permet d'enrichir une section sans migration de base.
+model PassportSection {
+  id         String              @id @default(cuid())
+  passportId String
+  kind       PassportSectionKind
+  data       Json                @default("{}")
+  version    Int                 @default(1)
+  updatedAt  DateTime            @updatedAt
+  updatedById String?
+
+  passport BrandPassport @relation(fields: [passportId], references: [id], onDelete: Cascade)
+
+  @@unique([passportId, kind])
+  @@map("passport_sections")
+}
+
+enum PassportEntryKind {
+  CAMPAGNE
+  RECOMMANDATION
+  DECISION
+  RETOUR_CLIENT
+  PREFERENCE
+  CONTENU_VALIDE
+  CONTENU_REJETE
+  PERFORMANCE
+  APPRENTISSAGE
+  INCIDENT
+  OPPORTUNITE
+}
+
+/// « Mémoire de la relation » : une ligne par élément mémorisé, plutôt
+/// qu'un bloc de texte. C'est ce qui rend la mémoire interrogeable par
+/// l'assistant et réutilisable dans les prompts.
+model PassportEntry {
+  id          String            @id @default(cuid())
+  passportId  String
+  kind        PassportEntryKind
+  title       String
+  body        String?           @db.Text
+  /// Date de l'événement mémorisé, distincte de la date de saisie.
+  occurredAt  DateTime?
+  /// Entité d'origine (projet, livrable, recommandation…), sans clé
+  /// étrangère : la mémoire survit à la suppression de sa source.
+  sourceType  String?
+  sourceId    String?
+  origin      FieldOrigin       @default(HUMAIN)
+  createdById String?
+  createdAt   DateTime          @default(now())
+
+  passport BrandPassport @relation(fields: [passportId], references: [id], onDelete: Cascade)
+
+  @@index([passportId, kind])
+  @@map("passport_entries")
+}
+
+enum ProposalStatus {
+  EN_ATTENTE
+  APPROUVEE
+  REFUSEE
+  APPLIQUEE_AUTO
+}
+
+/// Proposition de mise à jour du passeport. Toute écriture automatique
+/// passe par ici : on conserve la source, la date, l'auteur et l'ancienne
+/// valeur, et une règle structurante exige une approbation explicite.
+model PassportChangeProposal {
+  id          String              @id @default(cuid())
+  passportId  String
+  section     PassportSectionKind
+  /// Chemin du champ modifié dans `data`, ex. "identiteEditoriale.ton".
+  fieldPath   String
+  oldValue    Json?
+  newValue    Json
+  /// Justification lisible : « Décidé dans la reco Wave du 12/03 ».
+  rationale   String?             @db.Text
+  sourceType  String?
+  sourceId    String?
+  origin      FieldOrigin         @default(IA)
+  /// Vrai pour une règle structurante (interdits, ton, mentions
+  /// obligatoires) : l'application automatique est alors interdite.
+  requiresApproval Boolean        @default(true)
+  status      ProposalStatus      @default(EN_ATTENTE)
+  proposedById String?
+  proposedAt  DateTime            @default(now())
+  decidedById String?
+  decidedAt   DateTime?
+  decisionNote String?            @db.Text
+
+  passport BrandPassport @relation(fields: [passportId], references: [id], onDelete: Cascade)
+
+  @@index([passportId, status])
+  @@map("passport_change_proposals")
+}
+
+/// Instantané complet du passeport avant chaque modification acceptée.
+/// Permet la comparaison et le retour arrière.
+model PassportVersion {
+  id          String   @id @default(cuid())
+  passportId  String
+  version     Int
+  snapshot    Json
+  reason      String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  passport BrandPassport @relation(fields: [passportId], references: [id], onDelete: Cascade)
+
+  @@unique([passportId, version])
+  @@map("passport_versions")
+}

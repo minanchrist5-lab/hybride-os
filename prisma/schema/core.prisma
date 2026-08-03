@@ -1,0 +1,214 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : SOCLE
+// Organisation, utilisateurs, rôles, permissions, clients, marques.
+// ---------------------------------------------------------------------------
+
+/// L'agence. Une seule ligne aujourd'hui ; la colonne est présente partout
+/// pour qu'un découpage multi-BU ne demande pas de migration de données.
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  /// Devise pivot. XOF pour la Côte d'Ivoire.
+  currency  String   @default("XOF")
+  /// Fuseau IANA. Abidjan = Africa/Abidjan (UTC+0).
+  timezone  String   @default("Africa/Abidjan")
+  locale    String   @default("fr-CI")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users    User[]
+  roles    Role[]
+  clients  Client[]
+  brands   Brand[]
+  settings Setting[]
+
+  @@map("organizations")
+}
+
+/// Réglage libre par organisation (taux de taxe par défaut, seuils d'alerte,
+/// jours ouvrés, etc.). Évite une migration pour chaque paramètre.
+model Setting {
+  id             String   @id @default(cuid())
+  organizationId String
+  key            String
+  value          Json
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, key])
+  @@map("settings")
+}
+
+enum UserStatus {
+  ACTIF
+  INVITE
+  SUSPENDU
+}
+
+model User {
+  id             String     @id @default(cuid())
+  organizationId String
+  email          String     @unique
+  emailVerified  DateTime?
+  name           String
+  image          String?
+  /// Renseigné pour l'authentification par mot de passe. Nul si SSO seul.
+  passwordHash   String?
+  /// Métier principal : détermine la composition de « Mon espace ».
+  metier         Metier     @default(ADMINISTRATION)
+  jobTitle       String?
+  phone          String?
+  status         UserStatus @default(INVITE)
+  /// Capacité de travail utilisée pour la carte de charge du BU Manager.
+  capacityHoursPerWeek Int   @default(35)
+  lastSeenAt     DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  organization      Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  accounts          Account[]
+  sessions          Session[]
+  roles             UserRole[]
+  brandAssignments  BrandAssignment[]
+
+  @@index([organizationId, status])
+  @@map("users")
+}
+
+/// Compte externe lié (Microsoft Entra ID). Porte les jetons Graph :
+/// indispensable pour Outlook et SharePoint en phase 3.
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+/// Rôle configurable. `permissions` contient des clés de permission
+/// (voir src/lib/auth/permissions.ts). Les rôles système ne sont pas
+/// supprimables mais restent modifiables.
+model Role {
+  id             String   @id @default(cuid())
+  organizationId String
+  key            String
+  label           String
+  description    String?
+  permissions    String[]
+  isSystem       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  users        UserRole[]
+
+  @@unique([organizationId, key])
+  @@map("roles")
+}
+
+model UserRole {
+  userId String
+  roleId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+/// L'annonceur. Une entreprise cliente peut porter plusieurs marques.
+model Client {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  sector         String?
+  country        String   @default("Côte d'Ivoire")
+  notes          String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brands       Brand[]
+  contacts     ClientContact[]
+
+  @@index([organizationId])
+  @@map("clients")
+}
+
+/// La marque : racine de tout le travail. Porte le passeport, l'équipe
+/// affectée et les règles qui contraignent chaque création.
+model Brand {
+  id             String   @id @default(cuid())
+  organizationId String
+  clientId       String
+  name           String
+  slug           String
+  logoAssetId    String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  client       Client            @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  assignments  BrandAssignment[]
+  passport     BrandPassport?
+  projects     Project[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, isActive])
+  @@map("brands")
+}
+
+/// Affectation d'un collaborateur à une marque, pour un métier donné.
+/// C'est cette table qui borne la visibilité : un CM ne voit jamais une
+/// marque à laquelle il n'est pas affecté.
+model BrandAssignment {
+  id      String  @id @default(cuid())
+  brandId String
+  userId  String
+  metier  Metier
+  /// Responsable principal de la marque pour ce métier.
+  isLead  Boolean @default(false)
+
+  brand Brand @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, userId, metier])
+  @@index([userId])
+  @@map("brand_assignments")
+}

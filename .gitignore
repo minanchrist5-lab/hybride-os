@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Base PostgreSQL portable de développement : plusieurs dizaines de Mo
+# de données binaires, recréées par « npm run db:start ».
+/.postgres/
+
+# Client Prisma généré : recréé par « prisma generate » au postinstall.
+/src/generated/
+

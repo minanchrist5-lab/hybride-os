@@ -1,0 +1,382 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : TRAVAIL
+// Projets, tâches, livrables, validations, commentaires, temps.
+// ---------------------------------------------------------------------------
+
+enum ProjectStatus {
+  A_QUALIFIER
+  EN_STRATEGIE
+  EN_PRODUCTION
+  EN_VALIDATION
+  LIVRE
+  ARCHIVE
+  ANNULE
+}
+
+model Project {
+  id             String        @id @default(cuid())
+  organizationId String
+  brandId        String
+  code           String
+  name           String
+  description    String?       @db.Text
+  status         ProjectStatus @default(A_QUALIFIER)
+  ownerId        String?
+  startDate      DateTime?
+  dueDate        DateTime?
+  deliveredAt    DateTime?
+  /// Chemin de l'arborescence SharePoint, renseigné en phase 3.
+  sharepointPath String?
+  createdById    String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  brand        Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  tasks        Task[]
+  deliverables Deliverable[]
+  shareLinks   ShareLink[]
+
+  @@unique([organizationId, code])
+  @@index([brandId, status])
+  @@index([ownerId])
+  @@map("projects")
+}
+
+enum TaskStatus {
+  A_QUALIFIER
+  A_PLANIFIER
+  A_FAIRE
+  EN_COURS
+  BLOQUE
+  VALIDATION_INTERNE
+  VALIDATION_CLIENT
+  CORRECTIONS
+  APPROUVE
+  LIVRE
+  ARCHIVE
+}
+
+enum TaskPriority {
+  BASSE
+  NORMALE
+  HAUTE
+  CRITIQUE
+}
+
+model Task {
+  id             String       @id @default(cuid())
+  organizationId String
+  projectId      String
+  /// Dénormalisé depuis le projet : la charge et les filtres par marque
+  /// sont les requêtes les plus fréquentes de l'application.
+  brandId        String
+  title          String
+  description    String?      @db.Text
+  status         TaskStatus   @default(A_FAIRE)
+  priority       TaskPriority @default(NORMALE)
+  metier         Metier?
+  assigneeId     String?
+  startDate      DateTime?
+  dueDate        DateTime?
+  /// Durée estimée en minutes. Base de la carte de charge.
+  estimatedMinutes Int?
+  parentTaskId   String?
+  /// Position dans une colonne Kanban.
+  position       Int          @default(0)
+  blockedReason  String?      @db.Text
+  completedAt    DateTime?
+  deliverableId  String?
+  /// Ligne budgétaire associée. Relation câblée en phase 2 (module Finance).
+  budgetLineId   String?
+  createdById    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  project      Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  deliverable  Deliverable?      @relation(fields: [deliverableId], references: [id], onDelete: SetNull)
+  parentTask   Task?             @relation("SousTaches", fields: [parentTaskId], references: [id], onDelete: Cascade)
+  subtasks     Task[]            @relation("SousTaches")
+  contributors TaskContributor[]
+  checklist    TaskChecklistItem[]
+  timeEntries  TimeEntry[]
+  blockedBy    TaskDependency[]  @relation("TacheBloquee")
+  blocks       TaskDependency[]  @relation("TacheBloquante")
+
+  @@index([assigneeId, status])
+  @@index([brandId, status])
+  @@index([projectId, status])
+  @@index([dueDate])
+  @@map("tasks")
+}
+
+model TaskContributor {
+  taskId String
+  userId String
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, userId])
+  @@map("task_contributors")
+}
+
+/// `taskId` ne peut pas démarrer avant que `dependsOnTaskId` soit terminée.
+model TaskDependency {
+  id              String @id @default(cuid())
+  taskId          String
+  dependsOnTaskId String
+
+  task      Task @relation("TacheBloquee", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOn Task @relation("TacheBloquante", fields: [dependsOnTaskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, dependsOnTaskId])
+  @@map("task_dependencies")
+}
+
+model TaskChecklistItem {
+  id          String    @id @default(cuid())
+  taskId      String
+  label       String
+  isDone      Boolean   @default(false)
+  position    Int       @default(0)
+  doneById    String?
+  doneAt      DateTime?
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@map("task_checklist_items")
+}
+
+/// Modèle de tâche réutilisable. `payload` contient un arbre de tâches
+/// (titre, durée, métier, dépendances relatives) instancié à la demande —
+/// c'est ce qui permet à « piste retenue » de générer un vrai plan de prod.
+model TaskTemplate {
+  id             String   @id @default(cuid())
+  organizationId String
+  key            String
+  label          String
+  description    String?
+  metier         Metier?
+  payload        Json
+  isSystem       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, key])
+  @@map("task_templates")
+}
+
+/// Tâche récurrente : génère une occurrence selon une expression cron.
+model RecurringTask {
+  id             String    @id @default(cuid())
+  organizationId String
+  brandId        String?
+  templateId     String?
+  label          String
+  cron           String
+  timezone       String    @default("Africa/Abidjan")
+  assigneeId     String?
+  isActive       Boolean   @default(true)
+  lastRunAt      DateTime?
+  nextRunAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId, isActive])
+  @@map("recurring_tasks")
+}
+
+model TimeEntry {
+  id        String   @id @default(cuid())
+  taskId    String
+  userId    String
+  minutes   Int
+  spentOn   DateTime
+  note      String?
+  /// Facturable au client : sert au calcul du coût réel du projet.
+  billable  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([userId, spentOn])
+  @@index([taskId])
+  @@map("time_entries")
+}
+
+// ---------------------------------------------------------------------------
+// Livrables et versions
+// ---------------------------------------------------------------------------
+
+enum DeliverableKind {
+  RECOMMANDATION
+  CREATION
+  PUBLICATION
+  DOCUMENT
+  DEVIS
+  MASTER_VIDEO
+  PHOTO
+  AUTRE
+}
+
+enum DeliverableStatus {
+  BROUILLON
+  VALIDATION_INTERNE
+  CORRECTIONS_INTERNES
+  VALIDATION_CLIENT
+  CORRECTIONS_CLIENT
+  APPROUVE
+  LIVRE
+  ARCHIVE
+}
+
+model Deliverable {
+  id             String            @id @default(cuid())
+  organizationId String
+  projectId      String
+  brandId        String
+  title          String
+  kind           DeliverableKind
+  status         DeliverableStatus @default(BROUILLON)
+  description    String?           @db.Text
+  dueDate        DateTime?
+  ownerId        String?
+  currentVersion Int               @default(0)
+  createdById    String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  project       Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  versions      DeliverableVersion[]
+  approvals     Approval[]
+  tasks         Task[]
+  shareLinkItems ShareLinkItem[]
+
+  @@index([projectId, status])
+  @@index([brandId, status])
+  @@map("deliverables")
+}
+
+model DeliverableVersion {
+  id            String   @id @default(cuid())
+  deliverableId String
+  version       Int
+  /// Fichier principal de la version. Nul pour un livrable purement textuel.
+  assetId       String?
+  notes         String?  @db.Text
+  createdById   String?
+  createdAt     DateTime @default(now())
+
+  deliverable Deliverable @relation(fields: [deliverableId], references: [id], onDelete: Cascade)
+
+  @@unique([deliverableId, version])
+  @@map("deliverable_versions")
+}
+
+// ---------------------------------------------------------------------------
+// Validations à deux niveaux
+// ---------------------------------------------------------------------------
+
+enum ApprovalLevel {
+  INTERNE
+  CLIENT
+}
+
+enum ApprovalStatus {
+  EN_ATTENTE
+  APPROUVE
+  CORRECTIONS_DEMANDEES
+  REFUSE
+  ANNULE
+}
+
+/// Demande de validation, polymorphe : s'applique à un livrable, une
+/// recommandation, un devis ou toute autre entité soumise à approbation.
+/// Un livrable passe d'abord par INTERNE puis par CLIENT.
+model Approval {
+  id             String         @id @default(cuid())
+  organizationId String
+  entityType     String
+  entityId       String
+  /// Renseigné quand l'entité est un livrable, pour la navigation directe.
+  deliverableId  String?
+  level          ApprovalLevel
+  status         ApprovalStatus @default(EN_ATTENTE)
+  /// Numéro de tour : 1 pour la première soumission, 2 après corrections…
+  round          Int            @default(1)
+  requestedById  String?
+  requestedAt    DateTime       @default(now())
+  dueAt          DateTime?
+  /// Valideur interne. Nul pour une validation client.
+  approverId     String?
+  /// Contact client valideur. Nul pour une validation interne.
+  clientContactId String?
+  decidedAt      DateTime?
+  decisionNote   String?        @db.Text
+
+  deliverable Deliverable?     @relation(fields: [deliverableId], references: [id], onDelete: Cascade)
+  feedback    ApprovalFeedback[]
+
+  @@index([entityType, entityId])
+  @@index([approverId, status])
+  @@index([organizationId, status])
+  @@map("approvals")
+}
+
+/// Un point de correction. Les retours internes et client sont stockés
+/// dans la même table pour produire une liste de corrections consolidée
+/// et cochable, plutôt que deux fils séparés.
+model ApprovalFeedback {
+  id         String    @id @default(cuid())
+  approvalId String
+  body       String    @db.Text
+  /// Coordonnées de l'annotation sur le visuel, en pourcentage.
+  anchorX    Float?
+  anchorY    Float?
+  isResolved Boolean   @default(false)
+  resolvedAt DateTime?
+  authorUserId    String?
+  authorContactId String?
+  createdAt  DateTime  @default(now())
+
+  approval Approval @relation(fields: [approvalId], references: [id], onDelete: Cascade)
+
+  @@index([approvalId, isResolved])
+  @@map("approval_feedback")
+}
+
+// ---------------------------------------------------------------------------
+// Discussion
+// ---------------------------------------------------------------------------
+
+model Comment {
+  id             String    @id @default(cuid())
+  organizationId String
+  entityType     String
+  entityId       String
+  body           String    @db.Text
+  authorId       String
+  parentId       String?
+  editedAt       DateTime?
+  createdAt      DateTime  @default(now())
+
+  parent   Comment?  @relation("Reponses", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("Reponses")
+  mentions Mention[]
+
+  @@index([entityType, entityId])
+  @@map("comments")
+}
+
+model Mention {
+  id        String   @id @default(cuid())
+  commentId String
+  userId    String
+  readAt    DateTime?
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@index([userId, readAt])
+  @@map("mentions")
+}

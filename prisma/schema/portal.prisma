@@ -1,0 +1,124 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : PORTAIL CLIENT (lecture seule)
+// Surface publique isolée. Aucun contact client n'obtient de compte interne :
+// l'accès passe par un lien signé, expirable et révocable, et ne donne jamais
+// accès aux coûts, aux marges ni au passeport.
+// ---------------------------------------------------------------------------
+
+/// Interlocuteur chez le client. N'est pas un `User` : il n'a ni session
+/// interne, ni rôle, ni visibilité sur l'agence.
+model ClientContact {
+  id          String   @id @default(cuid())
+  clientId    String
+  name        String
+  email       String
+  phone       String?
+  jobTitle    String?
+  /// Habilité à approuver un livrable au nom du client.
+  isValidator Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  client    Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  decisions ClientDecision[]
+  accesses  ShareLinkAccess[]
+
+  @@unique([clientId, email])
+  @@map("client_contacts")
+}
+
+enum ShareLinkPurpose {
+  CONSULTATION
+  VALIDATION
+}
+
+/// Lien de partage. Seul le condensat du jeton est stocké : un accès en
+/// base ne permet pas de reconstituer une URL fonctionnelle.
+model ShareLink {
+  id             String           @id @default(cuid())
+  organizationId String
+  projectId      String
+  tokenHash      String           @unique
+  purpose        ShareLinkPurpose @default(CONSULTATION)
+  label          String?
+  /// Protection facultative par code, condensée avec bcrypt.
+  passcodeHash   String?
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  revokedById    String?
+  allowDownload  Boolean          @default(true)
+  viewCount      Int              @default(0)
+  lastViewedAt   DateTime?
+  createdById    String?
+  createdAt      DateTime         @default(now())
+
+  project   Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  items     ShareLinkItem[]
+  accesses  ShareLinkAccess[]
+  decisions ClientDecision[]
+
+  @@index([projectId, revokedAt])
+  @@map("share_links")
+}
+
+/// Périmètre exact du lien : on partage des livrables nommés, jamais un
+/// projet entier par défaut.
+model ShareLinkItem {
+  shareLinkId   String
+  deliverableId String
+
+  shareLink   ShareLink   @relation(fields: [shareLinkId], references: [id], onDelete: Cascade)
+  deliverable Deliverable @relation(fields: [deliverableId], references: [id], onDelete: Cascade)
+
+  @@id([shareLinkId, deliverableId])
+  @@map("share_link_items")
+}
+
+/// Trace de consultation. Alimente « le client a-t-il seulement ouvert ? ».
+model ShareLinkAccess {
+  id          String   @id @default(cuid())
+  shareLinkId String
+  contactId   String?
+  ip          String?
+  userAgent   String?  @db.Text
+  viewedAt    DateTime @default(now())
+
+  shareLink ShareLink      @relation(fields: [shareLinkId], references: [id], onDelete: Cascade)
+  contact   ClientContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  @@index([shareLinkId, viewedAt])
+  @@map("share_link_accesses")
+}
+
+enum ClientDecisionType {
+  APPROBATION
+  DEMANDE_DE_CORRECTION
+}
+
+/// Preuve de la décision client : qui, quand, depuis quelle adresse, sur
+/// quelle version exactement. C'est cette ligne qui remplace la capture
+/// d'écran d'un email d'accord.
+model ClientDecision {
+  id                   String             @id @default(cuid())
+  organizationId       String
+  shareLinkId          String
+  approvalId           String?
+  contactId            String?
+  /// Nom saisi par le signataire, conservé même si le contact est supprimé.
+  declaredName         String
+  deliverableId        String
+  deliverableVersion   Int
+  decision             ClientDecisionType
+  comment              String?            @db.Text
+  ip                   String?
+  userAgent            String?            @db.Text
+  decidedAt            DateTime           @default(now())
+
+  shareLink ShareLink      @relation(fields: [shareLinkId], references: [id], onDelete: Cascade)
+  contact   ClientContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  @@index([deliverableId])
+  @@index([organizationId, decidedAt])
+  @@map("client_decisions")
+}

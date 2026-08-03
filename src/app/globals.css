@@ -1,26 +1,119 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------------------------------------------------------------------------
+   Charte Agence X
+   Bleu nuit profond pour la structure, orange réservé à l'action, fonds
+   clairs, cartes sobres. Interface volontairement claire uniquement :
+   le contraste bleu nuit / orange perd sa hiérarchie en thème sombre.
+--------------------------------------------------------------------------- */
+
+@theme {
+  /* Bleu nuit — navigation, titres, texte principal */
+  --color-nuit-50: #f2f5fa;
+  --color-nuit-100: #e2e8f2;
+  --color-nuit-200: #c4d0e4;
+  --color-nuit-300: #94a9c9;
+  --color-nuit-400: #5d7aa6;
+  --color-nuit-500: #3b5c8f;
+  --color-nuit-600: #24406b;
+  --color-nuit-700: #162f52;
+  --color-nuit-800: #0f2340;
+  --color-nuit-900: #0b1b33;
+  --color-nuit-950: #06101f;
+
+  /* Orange — actions, et rien d'autre */
+  --color-action-50: #fff4ed;
+  --color-action-100: #ffe5d4;
+  --color-action-200: #ffc7a9;
+  --color-action-300: #ffa072;
+  --color-action-400: #fd6f39;
+  --color-action-500: #f26522;
+  --color-action-600: #e34a0f;
+  --color-action-700: #bc350f;
+  --color-action-800: #952d14;
+  --color-action-900: #782914;
+
+  /* Fonds et séparateurs */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f7f8fa;
+  --color-surface-sunken: #eef1f6;
+  --color-border-subtle: #e4e8ef;
+  --color-border-strong: #cbd3e0;
+
+  /* Statuts — verts/ambres/rouges désaturés pour rester sobres */
+  --color-succes-50: #edfbf3;
+  --color-succes-500: #12a45c;
+  --color-succes-700: #0b7040;
+  --color-attention-50: #fff8e8;
+  --color-attention-500: #d9930a;
+  --color-attention-700: #9a6604;
+  --color-alerte-50: #fef3f2;
+  --color-alerte-500: #d92d20;
+  --color-alerte-700: #a11c14;
+  --color-info-50: #eef4ff;
+  --color-info-500: #3b6fd4;
+  --color-info-700: #27509e;
+
+  /* Typographie contemporaine */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Rayons — cartes sobres, jamais trop arrondies */
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+
+  /* Ombres douces : la profondeur vient de l'ombre, pas du trait */
+  --shadow-carte: 0 1px 2px rgb(11 27 51 / 0.04), 0 2px 8px rgb(11 27 51 / 0.04);
+  --shadow-carte-active: 0 2px 4px rgb(11 27 51 / 0.06), 0 8px 24px rgb(11 27 51 / 0.08);
+  --shadow-panneau: 0 8px 40px rgb(11 27 51 / 0.12);
+
+  /* Animations discrètes */
+  --ease-doux: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background-color: var(--color-surface-muted);
+    color: var(--color-nuit-900);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Cible tactile confortable sur tablette et mobile */
+  @media (pointer: coarse) {
+    button,
+    a[role="button"],
+    [role="tab"] {
+      min-height: 2.75rem;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-action-500);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Respecte le réglage système de réduction des animations */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* Barre de défilement discrète pour les colonnes Kanban et panneaux */
+  .defilement-discret {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
 }
