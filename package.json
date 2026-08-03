@@ -17,7 +17,8 @@
     "postinstall": "prisma generate",
     "amorcer": "tsx scripts/amorcer.ts",
     "creer-comptes": "tsx scripts/creer-comptes.ts",
-    "mdp": "tsx scripts/mdp.ts"
+    "mdp": "tsx scripts/mdp.ts",
+    "sync-roles": "tsx scripts/sync-roles.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
@@ -28,6 +29,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "dotenv": "^17.4.2",
+    "exceljs": "^4.4.0",
     "lucide-react": "^1.28.0",
     "next": "16.2.12",
     "next-auth": "^5.0.0-beta.32",
