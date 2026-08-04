@@ -4,6 +4,7 @@ import {
   FORMAT_PUBLICATION,
   PLATEFORME,
   STATUT_PUBLICATION,
+  OBJECTIF_PUBLICITAIRE,
 } from "@/lib/libelles";
 
 /**
@@ -87,8 +88,19 @@ export async function chargerPourExport(acteur: Acteur, calendarId: string) {
       validatedAt: true,
       responsableTexteId: true,
       responsableVisuelId: true,
+      sponsorise: true,
       campaign: { select: { name: true } },
       pillar: { select: { label: true } },
+      media: {
+        orderBy: { plateforme: "asc" },
+        select: {
+          plateforme: true,
+          budgetPrevu: true,
+          dureeJours: true,
+          audience: true,
+          objectif: true,
+        },
+      },
       performance: {
         select: { impressions: true, portee: true, engagements: true, clics: true },
       },
@@ -243,14 +255,67 @@ export async function genererXlsx(donnees: NonNullable<DonneesExport>) {
 // PowerPoint
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Fiche de publication
+//
+// Les PDF présentés aux clients par l'agence tiennent en une page par
+// publication : un bloc d'étiquettes à gauche, l'emplacement du visuel à
+// droite, la légende en dessous. C'est cette forme qui est reprise ici,
+// plutôt qu'un tableau — un tableau sert à travailler, une fiche à montrer.
+// ---------------------------------------------------------------------------
+
+type Publication = NonNullable<DonneesExport>["publications"][number];
+
+/** Étiquettes de la fiche, dans l'ordre des plannings de l'agence. */
+function etiquettes(publication: Publication): [string, string][] {
+  const cibles = publication.media
+    .map((m) => m.audience)
+    .filter((a): a is string => Boolean(a));
+
+  const objectifsMedia = [
+    ...new Set(
+      publication.media
+        .map((m) => m.objectif)
+        .filter((o): o is NonNullable<typeof o> => Boolean(o)),
+    ),
+  ];
+
+  return [
+    ["THÉMATIQUE", publication.pillar?.label ?? "—"],
+    ["PANIER & OBJECTIF", publication.campaign?.name ?? "—"],
+    ["CIBLE", cibles.length > 0 ? cibles.join(" · ") : "—"],
+    ["FORMAT", FORMAT_PUBLICATION[publication.format] ?? publication.format],
+    ["PLATEFORME", PLATEFORME[publication.plateforme] ?? publication.plateforme],
+    [
+      "DATE",
+      `${dateLongue.format(publication.publishAt)} — ${heureCourte.format(publication.publishAt)}`,
+    ],
+    ["SPONSORING", publication.sponsorise ? "OUI" : "NON"],
+    [
+      "OBJECTIF",
+      objectifsMedia.length > 0
+        ? objectifsMedia.map((o) => OBJECTIF_PUBLICITAIRE[o] ?? o).join(" · ")
+        : (publication.objectif ?? "—"),
+    ],
+    ["STATUT", STATUT_PUBLICATION[publication.statut] ?? publication.statut],
+  ];
+}
+
+/** Corps de la fiche : légende, appel à l'action, hashtags. */
+function corps(publication: Publication): string[] {
+  return [
+    publication.caption ?? publication.accroche ?? "",
+    publication.appelAction ?? "",
+    publication.hashtags.map((h) => (h.startsWith("#") ? h : `#${h}`)).join(" "),
+  ].filter(Boolean);
+}
+
+// ---------------------------------------------------------------------------
+// PowerPoint — une diapositive par publication
+// ---------------------------------------------------------------------------
+
 export async function genererPptx(donnees: NonNullable<DonneesExport>) {
   const { default: PptxGenJS } = await import("pptxgenjs");
-  // Le typage publié par pptxgenjs n'exporte pas TableRow de façon
-  // atteignable ; on décrit donc la forme réellement passée.
-  type LigneTableau = {
-    text: string;
-    options?: { bold?: boolean; color?: string; fill?: { color: string } };
-  }[];
   const deck = new PptxGenJS();
   deck.layout = "LAYOUT_16x9";
   deck.author = "Agence X";
@@ -260,197 +325,220 @@ export async function genererPptx(donnees: NonNullable<DonneesExport>) {
   const couverture = deck.addSlide();
   couverture.background = { color: NUIT };
   couverture.addText("AGENCE X", {
-    x: 0.6, y: 1.6, w: 8, h: 0.3,
+    x: 0.6, y: 1.7, w: 8, h: 0.3,
     fontSize: 11, bold: true, color: ORANGE, charSpacing: 3,
   });
   couverture.addText(donnees.calendrier.brand.name, {
-    x: 0.6, y: 2.0, w: 8.8, h: 0.9, fontSize: 36, bold: true, color: "FFFFFF",
+    x: 0.6, y: 2.1, w: 8.8, h: 0.9, fontSize: 40, bold: true, color: "FFFFFF",
   });
-  couverture.addText(`Calendrier éditorial — ${moisAnnee.format(donnees.calendrier.mois)}`, {
-    x: 0.6, y: 2.9, w: 8.8, h: 0.5, fontSize: 16, color: "94A9C9",
-  });
+  couverture.addText(
+    `Calendrier éditorial — ${moisAnnee.format(donnees.calendrier.mois)}`,
+    { x: 0.6, y: 3.0, w: 8.8, h: 0.5, fontSize: 16, color: "94A9C9" },
+  );
   if (donnees.calendrier.objectifMensuel) {
     couverture.addText(donnees.calendrier.objectifMensuel, {
-      x: 0.6, y: 3.6, w: 8.8, h: 0.8, fontSize: 12, color: "C4D0E4", italic: true,
+      x: 0.6, y: 3.7, w: 8.8, h: 0.8, fontSize: 12, color: "C4D0E4", italic: true,
     });
   }
 
-  // Une diapositive par semaine : au-delà, le tableau devient illisible.
-  const parSemaine = new Map<string, typeof donnees.publications>();
   for (const publication of donnees.publications) {
-    const debut = new Date(publication.publishAt);
-    debut.setDate(debut.getDate() - ((debut.getDay() + 6) % 7));
-    const clef = debut.toISOString().slice(0, 10);
-    if (!parSemaine.has(clef)) parSemaine.set(clef, []);
-    parSemaine.get(clef)!.push(publication);
-  }
-
-  for (const [clef, publications] of [...parSemaine.entries()].sort()) {
     const diapo = deck.addSlide();
-    diapo.addText(
-      `Semaine du ${dateLongue.format(new Date(clef))}`,
-      { x: 0.4, y: 0.3, w: 9.2, h: 0.4, fontSize: 16, bold: true, color: NUIT },
-    );
 
-    const lignes: LigneTableau[] = [
-      [
-        { text: "Date", options: { bold: true, color: "FFFFFF", fill: { color: NUIT } } },
-        { text: "Plateforme", options: { bold: true, color: "FFFFFF", fill: { color: NUIT } } },
-        { text: "Pilier", options: { bold: true, color: "FFFFFF", fill: { color: NUIT } } },
-        { text: "Accroche", options: { bold: true, color: "FFFFFF", fill: { color: NUIT } } },
-        { text: "Statut", options: { bold: true, color: "FFFFFF", fill: { color: NUIT } } },
-      ],
-      ...publications.map((p) => [
-        { text: `${dateLongue.format(p.publishAt)}\n${heureCourte.format(p.publishAt)}` },
-        { text: PLATEFORME[p.plateforme] ?? p.plateforme },
-        { text: p.pillar?.label ?? "—" },
-        { text: p.accroche ?? p.objectif ?? "—" },
-        { text: STATUT_PUBLICATION[p.statut] ?? p.statut },
-      ]),
-    ];
-
-    diapo.addTable(lignes, {
-      x: 0.4, y: 0.9, w: 9.2,
-      colW: [1.6, 1.3, 1.5, 3.6, 1.2],
-      fontSize: 9,
-      border: { type: "solid", color: "E4E8EF", pt: 1 },
-      fill: { color: GRIS_CLAIR },
-      valign: "top",
-      autoPage: true,
-      autoPageRepeatHeader: true,
+    // Bandeau supérieur.
+    diapo.addShape("rect", {
+      x: 0, y: 0, w: "100%", h: 0.55, fill: { color: NUIT },
     });
+    diapo.addText(
+      `${donnees.calendrier.brand.name}  ·  ${moisAnnee.format(donnees.calendrier.mois)}`,
+      { x: 0.4, y: 0.1, w: 6, h: 0.35, fontSize: 10, color: "94A9C9" },
+    );
+    diapo.addText(dateLongue.format(publication.publishAt).toUpperCase(), {
+      x: 6.4, y: 0.1, w: 3.2, h: 0.35,
+      fontSize: 10, bold: true, color: ORANGE, align: "right",
+    });
+
+    // Colonne d'étiquettes.
+    let y = 0.95;
+    for (const [etiquette, valeur] of etiquettes(publication)) {
+      diapo.addText(etiquette, {
+        x: 0.4, y, w: 1.7, h: 0.28,
+        fontSize: 8, bold: true, color: "5D7AA6", charSpacing: 1,
+      });
+      diapo.addText(valeur, {
+        x: 2.1, y, w: 3.3, h: 0.28, fontSize: 10, color: "0B1B33",
+      });
+      y += 0.34;
+    }
+
+    // Emplacement du visuel : réservé tant que le stockage de fichiers
+    // n'est pas livré — le visuel se colle par-dessus, comme aujourd'hui.
+    diapo.addShape("rect", {
+      x: 5.8, y: 0.95, w: 3.8, h: 2.9,
+      fill: { color: GRIS_CLAIR },
+      line: { color: "CBD3E0", width: 1, dashType: "dash" },
+    });
+    diapo.addText("VISUEL", {
+      x: 5.8, y: 2.25, w: 3.8, h: 0.3,
+      fontSize: 10, color: "94A9C9", align: "center", charSpacing: 2,
+    });
+
+    // Légende et compléments.
+    const textes = corps(publication);
+    if (textes.length > 0) {
+      diapo.addText("CAPTION", {
+        x: 0.4, y: 4.0, w: 2, h: 0.25,
+        fontSize: 8, bold: true, color: "5D7AA6", charSpacing: 1,
+      });
+      diapo.addText(textes.join("\n\n"), {
+        x: 0.4, y: 4.3, w: 9.2, h: 1.0,
+        fontSize: 11, color: "0B1B33", valign: "top",
+      });
+    }
   }
 
-  // pptxgenjs renvoie un ArrayBuffer/Uint8Array selon l'environnement.
-  const sortie = (await deck.write({ outputType: "nodebuffer" })) as Buffer;
-  return sortie;
+  return (await deck.write({ outputType: "nodebuffer" })) as Buffer;
 }
 
 // ---------------------------------------------------------------------------
-// PDF
+// PDF — une page par publication
 // ---------------------------------------------------------------------------
 
 export async function genererPdf(donnees: NonNullable<DonneesExport>) {
   const { default: PDFDocument } = await import("pdfkit");
 
   return new Promise<Buffer>((resoudre, rejeter) => {
-    const doc = new PDFDocument({ size: "A4", margin: 40 });
+    const doc = new PDFDocument({ size: "A4", layout: "landscape", margin: 0 });
     const morceaux: Buffer[] = [];
     doc.on("data", (m: Buffer) => morceaux.push(m));
     doc.on("end", () => resoudre(Buffer.concat(morceaux)));
     doc.on("error", rejeter);
 
-    // Bandeau de titre.
-    doc.rect(0, 0, doc.page.width, 90).fill(`#${NUIT}`);
+    const L = doc.page.width;
+    const H = doc.page.height;
+    const MARGE = 40;
+
+    // -- Couverture ---------------------------------------------------------
+    doc.rect(0, 0, L, H).fill(`#${NUIT}`);
     doc
       .fillColor(`#${ORANGE}`)
-      .fontSize(9)
       .font("Helvetica-Bold")
-      .text("AGENCE X", 40, 24, { characterSpacing: 2 });
+      .fontSize(11)
+      .text("AGENCE X", MARGE, H / 2 - 60, { characterSpacing: 3 });
     doc
       .fillColor("#FFFFFF")
-      .fontSize(20)
-      .text(donnees.calendrier.brand.name, 40, 38);
+      .fontSize(34)
+      .text(donnees.calendrier.brand.name, MARGE, H / 2 - 40);
     doc
       .fillColor("#94A9C9")
-      .fontSize(11)
       .font("Helvetica")
+      .fontSize(14)
       .text(
         `Calendrier éditorial — ${moisAnnee.format(donnees.calendrier.mois)}`,
-        40,
-        64,
+        MARGE,
+        H / 2 + 4,
       );
-
-    doc.y = 110;
-    doc.fillColor("#0B1B33");
-
     if (donnees.calendrier.objectifMensuel) {
       doc
-        .fontSize(10)
+        .fillColor("#C4D0E4")
         .font("Helvetica-Oblique")
-        .fillColor("#3B5C8F")
-        .text(donnees.calendrier.objectifMensuel, 40, doc.y, {
-          width: doc.page.width - 80,
-        })
-        .moveDown(1);
+        .fontSize(11)
+        .text(donnees.calendrier.objectifMensuel, MARGE, H / 2 + 32, {
+          width: L - MARGE * 2,
+        });
     }
 
-    let jourCourant = "";
+    // -- Une page par publication ------------------------------------------
     for (const publication of donnees.publications) {
-      const jour = dateLongue.format(publication.publishAt);
+      doc.addPage();
 
-      // Saut de page avant un bloc qui ne tiendrait pas.
-      if (doc.y > doc.page.height - 130) doc.addPage();
-
-      if (jour !== jourCourant) {
-        jourCourant = jour;
-        doc
-          .moveDown(0.6)
-          .fontSize(11)
-          .font("Helvetica-Bold")
-          .fillColor("#0B1B33")
-          .text(jour.charAt(0).toUpperCase() + jour.slice(1));
-        doc
-          .moveTo(40, doc.y + 2)
-          .lineTo(doc.page.width - 40, doc.y + 2)
-          .strokeColor("#E4E8EF")
-          .stroke();
-        doc.moveDown(0.4);
-      }
-
-      const entete = [
-        heureCourte.format(publication.publishAt),
-        PLATEFORME[publication.plateforme] ?? publication.plateforme,
-        FORMAT_PUBLICATION[publication.format] ?? publication.format,
-        publication.pillar?.label,
-        STATUT_PUBLICATION[publication.statut] ?? publication.statut,
-      ]
-        .filter(Boolean)
-        .join("  ·  ");
-
+      // Bandeau.
+      doc.rect(0, 0, L, 40).fill(`#${NUIT}`);
       doc
+        .fillColor("#94A9C9")
+        .font("Helvetica")
         .fontSize(9)
+        .text(
+          `${donnees.calendrier.brand.name}  ·  ${moisAnnee.format(donnees.calendrier.mois)}`,
+          MARGE,
+          15,
+        );
+      doc
+        .fillColor(`#${ORANGE}`)
         .font("Helvetica-Bold")
-        .fillColor("#F26522")
-        .text(entete, { width: doc.page.width - 80 });
+        .fontSize(9)
+        .text(
+          dateLongue.format(publication.publishAt).toUpperCase(),
+          L / 2,
+          15,
+          { width: L / 2 - MARGE, align: "right" },
+        );
 
-      if (publication.accroche) {
+      // Colonne d'étiquettes.
+      const largeurEtiquette = 105;
+      const largeurValeur = 220;
+      let y = 70;
+      for (const [etiquette, valeur] of etiquettes(publication)) {
         doc
-          .fontSize(10)
-          .font("Helvetica")
-          .fillColor("#0B1B33")
-          .text(publication.accroche, { width: doc.page.width - 80 });
-      }
-      if (publication.caption) {
-        doc
-          .fontSize(9)
-          .fillColor("#3B5C8F")
-          .text(publication.caption, { width: doc.page.width - 80 });
-      }
-
-      const responsables = [
-        publication.responsableTexteId &&
-          `Texte : ${donnees.nomParId.get(publication.responsableTexteId) ?? "—"}`,
-        publication.responsableVisuelId &&
-          `Visuel : ${donnees.nomParId.get(publication.responsableVisuelId) ?? "—"}`,
-      ].filter(Boolean);
-
-      if (responsables.length > 0) {
-        doc
-          .fontSize(8)
           .fillColor("#5D7AA6")
-          .text(responsables.join("  ·  "), { width: doc.page.width - 80 });
+          .font("Helvetica-Bold")
+          .fontSize(7.5)
+          .text(etiquette, MARGE, y + 2, {
+            width: largeurEtiquette,
+            characterSpacing: 1,
+          });
+        const hauteur = doc
+          .fillColor("#0B1B33")
+          .font("Helvetica")
+          .fontSize(10)
+          .heightOfString(valeur, { width: largeurValeur });
+        doc.text(valeur, MARGE + largeurEtiquette, y, {
+          width: largeurValeur,
+        });
+        y += Math.max(hauteur, 12) + 8;
       }
 
-      doc.moveDown(0.5);
+      // Emplacement réservé au visuel.
+      const cadreX = MARGE + largeurEtiquette + largeurValeur + 30;
+      const cadreL = L - cadreX - MARGE;
+      doc
+        .rect(cadreX, 70, cadreL, 230)
+        .fillAndStroke(`#${GRIS_CLAIR}`, "#CBD3E0");
+      doc
+        .fillColor("#94A9C9")
+        .font("Helvetica")
+        .fontSize(9)
+        .text("VISUEL", cadreX, 180, {
+          width: cadreL,
+          align: "center",
+          characterSpacing: 2,
+        });
+
+      // Légende, appel à l'action, hashtags.
+      const textes = corps(publication);
+      if (textes.length > 0) {
+        const yTexte = Math.max(y + 20, 320);
+        doc
+          .fillColor("#5D7AA6")
+          .font("Helvetica-Bold")
+          .fontSize(7.5)
+          .text("CAPTION", MARGE, yTexte, { characterSpacing: 1 });
+        doc
+          .fillColor("#0B1B33")
+          .font("Helvetica")
+          .fontSize(10.5)
+          .text(textes.join("\n\n"), MARGE, yTexte + 14, {
+            width: L - MARGE * 2,
+          });
+      }
     }
 
     if (donnees.publications.length === 0) {
+      doc.addPage();
       doc
-        .fontSize(10)
-        .font("Helvetica-Oblique")
         .fillColor("#5D7AA6")
-        .text("Aucune publication dans ce calendrier.");
+        .font("Helvetica-Oblique")
+        .fontSize(11)
+        .text("Aucune publication dans ce calendrier.", MARGE, 80);
     }
 
     doc.end();

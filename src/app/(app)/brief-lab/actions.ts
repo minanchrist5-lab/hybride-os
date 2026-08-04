@@ -52,12 +52,13 @@ const SchemaAnalyse = z.object({
 const SchemaFormulaire = z.object({
   brandId: z.string().min(1, "Choisissez une marque."),
   titre: z.string().trim().min(1, "Donnez un titre au brief.").max(160),
-  texteSource: z
-    .string()
-    .trim()
-    .min(30, "Collez le brief du client (au moins quelques phrases).")
-    .max(20000),
+  // Facultatif : le brief peut arriver par texte collé OU par fichier importé.
+  // La présence de l'un ou l'autre est vérifiée dans l'action.
+  texteSource: z.string().trim().max(20000).optional(),
 });
+
+/** Taille maximale d'un fichier de brief importé. */
+const TAILLE_MAX = 10_000_000; // 10 Mo
 
 const SYSTEME = `Tu es planneur stratégique senior dans une agence de communication ivoirienne (Abidjan). On te confie le brief brut d'un client. Ton rôle : le qualifier avant que l'équipe ne s'engage.
 
@@ -105,6 +106,70 @@ export async function qualifierBrief(
     marque.client?.sector ? ` — secteur : ${marque.client.sector}` : ""
   }.`;
 
+  // Le brief arrive par texte collé OU par fichier importé (PDF lu nativement
+  // par Claude, ou fichier texte). On construit le contenu du message en
+  // conséquence, et on retient une trace lisible pour l'affichage.
+  const fichier = formData.get("fichier");
+  let texteSourceStocke = (texteSource ?? "").trim();
+  let contenuMessage:
+    | string
+    | Array<
+        | { type: "text"; text: string }
+        | {
+            type: "document";
+            source: { type: "base64"; media_type: "application/pdf"; data: string };
+          }
+      >;
+
+  if (fichier instanceof File && fichier.size > 0) {
+    if (fichier.size > TAILLE_MAX) {
+      return { erreur: "Fichier trop volumineux (10 Mo maximum)." };
+    }
+    const octets = Buffer.from(await fichier.arrayBuffer());
+    const estPdf =
+      fichier.type === "application/pdf" ||
+      fichier.name.toLowerCase().endsWith(".pdf");
+    const estTexte =
+      fichier.type.startsWith("text/") ||
+      /\.(txt|md)$/i.test(fichier.name);
+
+    if (estPdf) {
+      texteSourceStocke = `Brief importé depuis le fichier « ${fichier.name} » (PDF).`;
+      contenuMessage = [
+        {
+          type: "document",
+          source: {
+            type: "base64",
+            media_type: "application/pdf",
+            data: octets.toString("base64"),
+          },
+        },
+        {
+          type: "text",
+          text: `${contexteMarque}\n\nLe brief du client est le document PDF joint. Qualifie-le.`,
+        },
+      ];
+    } else if (estTexte) {
+      texteSourceStocke = octets.toString("utf8").trim();
+      if (texteSourceStocke.length < 30) {
+        return { erreur: "Le fichier texte importé est trop court." };
+      }
+      contenuMessage = `${contexteMarque}\n\nVoici le brief du client à qualifier :\n\n"""\n${texteSourceStocke}\n"""`;
+    } else {
+      return {
+        erreur:
+          "Format non pris en charge. Importez un PDF ou un fichier texte (.txt), ou collez le brief.",
+      };
+    }
+  } else {
+    if (texteSourceStocke.length < 30) {
+      return {
+        erreur: "Collez le brief du client, ou importez un fichier.",
+      };
+    }
+    contenuMessage = `${contexteMarque}\n\nVoici le brief du client à qualifier :\n\n"""\n${texteSourceStocke}\n"""`;
+  }
+
   let resultat;
   try {
     const reponse = await claude().messages.parse({
@@ -112,12 +177,7 @@ export async function qualifierBrief(
       max_tokens: 8000,
       system: SYSTEME,
       output_config: { format: zodOutputFormat(SchemaAnalyse), effort: "medium" },
-      messages: [
-        {
-          role: "user",
-          content: `${contexteMarque}\n\nVoici le brief du client à qualifier :\n\n"""\n${texteSource}\n"""`,
-        },
-      ],
+      messages: [{ role: "user", content: contenuMessage }],
     });
 
     if (reponse.stop_reason === "refusal" || !reponse.parsed_output) {
@@ -139,7 +199,7 @@ export async function qualifierBrief(
       organizationId: acteur.organizationId,
       brandId,
       titre,
-      texteSource,
+      texteSource: texteSourceStocke,
       synthese: resultat.synthese,
       analyse: resultat,
       modele: MODELE_CLAUDE,
