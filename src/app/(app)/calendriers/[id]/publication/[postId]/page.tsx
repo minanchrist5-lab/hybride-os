@@ -10,6 +10,7 @@ import { EditeurPublication } from "../editeur";
 import { SupprimerPublication } from "../supprimer";
 import { VariantesPublication } from "../variantes";
 import { PerformancePublication } from "../performance";
+import { PlanMediaPublication } from "../plan-media";
 
 export const metadata = { title: "Publication — Hybride OS" };
 
@@ -49,6 +50,18 @@ export default async function PageEditionPublication({
       variants: {
         orderBy: { plateforme: "asc" },
         select: { id: true, plateforme: true, caption: true, hashtags: true },
+      },
+      media: {
+        orderBy: { plateforme: "asc" },
+        select: {
+          plateforme: true,
+          budgetPrevu: true,
+          budgetDepense: true,
+          dureeJours: true,
+          audience: true,
+          objectif: true,
+          boutonRedirection: true,
+        },
       },
       performance: {
         select: {
@@ -112,6 +125,7 @@ export default async function PageEditionPublication({
 
       <div className="mt-4 space-y-4">
         <VariantesPublication postId={post.id} variantes={post.variants} />
+        <PlanMediaPublication postId={post.id} lignes={post.media} />
         <PerformancePublication postId={post.id} performance={post.performance} />
       </div>
     </Page>

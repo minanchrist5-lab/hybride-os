@@ -113,8 +113,9 @@ model EditorialCalendar {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  brand Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
-  posts Post[]
+  brand   Brand            @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  posts   Post[]
+  budgets CalendarBudget[]
 
   @@unique([brandId, mois])
   @@index([organizationId])
@@ -156,6 +157,9 @@ model Post {
   /// URL de la publication en ligne, saisie après parution.
   urlPublication String?
 
+  /// Publication sponsorisée : conditionne l'existence d'un plan média.
+  sponsorise     Boolean           @default(false)
+
   position       Int               @default(0)
   createdById    String?
   createdAt      DateTime          @default(now())
@@ -166,6 +170,7 @@ model Post {
   campaign    Campaign?         @relation(fields: [campaignId], references: [id], onDelete: SetNull)
   pillar      ContentPillar?    @relation(fields: [pillarId], references: [id], onDelete: SetNull)
   variants    PostVariant[]
+  media       PostMedia[]
   performance PostPerformance?
 
   @@index([calendarId, publishAt])

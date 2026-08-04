@@ -1,0 +1,78 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : PLAN MÉDIA
+// Sponsoring des publications : budget, durée et audience par plateforme,
+// et pilotage budgétaire mensuel du calendrier.
+//
+// Modélisé d'après les plannings réellement utilisés par l'agence, où le
+// calendrier éditorial est aussi un plan d'achat média : chaque publication
+// sponsorisée porte un budget, une durée de diffusion et une audience,
+// distincts pour chaque plateforme.
+// ---------------------------------------------------------------------------
+
+/// Objectif publicitaire, repris du référentiel de l'agence.
+enum ObjectifPublicitaire {
+  NOTORIETE_MARQUE
+  COUVERTURE
+  TRAFIC_SITE
+  INTERACTIONS
+  RECRUTEMENT_FOLLOWERS
+  INSTALLATIONS_APPS
+  VUES_VIDEOS
+  GENERATION_PROSPECTS
+  MESSAGES
+  CONVERSIONS
+  VENTES_CATALOGUE
+  TRAFIC_POINT_VENTE
+  APPELS
+}
+
+/// Achat média d'une publication sur une plateforme donnée.
+///
+/// Distinct de PostVariant, qui porte l'adaptation éditoriale : le texte est
+/// écrit par le CM, l'achat est arbitré par le chef de publicité. Deux
+/// métiers, deux tables.
+model PostMedia {
+  id             String               @id @default(cuid())
+  postId         String
+  plateforme     Plateforme
+  /// Budget en devise de l'organisation (XOF par défaut). Entier : le franc
+  /// CFA n'a pas de subdivision.
+  budgetPrevu    Int                  @default(0)
+  /// Renseigné après la diffusion, pour comparer prévu et réel.
+  budgetDepense  Int?
+  dureeJours     Int?
+  audience       String?              @db.Text
+  objectif       ObjectifPublicitaire?
+  /// Bouton d'appel à l'action de la régie, ex. « FB/IG : En savoir plus ».
+  boutonRedirection String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, plateforme])
+  @@index([postId])
+  @@map("post_media")
+}
+
+/// Enveloppe budgétaire mensuelle, par plateforme et par objectif.
+///
+/// Reproduit la matrice de pilotage en tête des plannings : ce qui est
+/// prévu, ce qui a été dépensé, et le reliquat à reporter au mois suivant.
+model CalendarBudget {
+  id            String               @id @default(cuid())
+  calendarId    String
+  plateforme    Plateforme
+  objectif      ObjectifPublicitaire
+  budgetPrevu   Int                  @default(0)
+  budgetDepense Int?
+  /// Reliquat reporté depuis le mois précédent, saisi à l'ouverture.
+  deltaReporte  Int                  @default(0)
+  updatedAt     DateTime             @updatedAt
+
+  calendar EditorialCalendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+
+  @@unique([calendarId, plateforme, objectif])
+  @@index([calendarId])
+  @@map("calendar_budgets")
+}

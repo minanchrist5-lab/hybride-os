@@ -17,6 +17,7 @@ import {
   Plateforme,
   FormatPublication,
   StatutPublication,
+  ObjectifPublicitaire,
 } from "@/generated/prisma/enums";
 
 /**
@@ -560,4 +561,114 @@ export async function enregistrerPerformance(
 
   revalidatePath(`/calendriers/${post.calendarId}/publication/${postId}`);
   return {};
+}
+
+// ---------------------------------------------------------------------------
+// Plan média
+// ---------------------------------------------------------------------------
+
+/** Entier positif tolérant les espaces et séparateurs de milliers saisis. */
+const entierPositif = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[\s.]/g, ""))
+  .refine((v) => v === "" || /^\d+$/.test(v), "Montant invalide")
+  .transform((v) => (v === "" ? null : Number(v)));
+
+const SchemaPlanMedia = z.object({
+  postId: z.string().min(1),
+  plateforme: z.nativeEnum(Plateforme),
+  budgetPrevu: entierPositif,
+  budgetDepense: entierPositif,
+  dureeJours: entierPositif,
+  audience: z.string().trim().max(2000).optional(),
+  objectif: z.string().trim().optional(),
+  boutonRedirection: z.string().trim().max(200).optional(),
+});
+
+/**
+ * Crée ou met à jour l'achat média d'une publication sur une plateforme.
+ * Une seule ligne par couple publication × plateforme : réenregistrer
+ * remplace au lieu de dupliquer.
+ */
+export async function enregistrerPlanMedia(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const acteur = await exigerActeur();
+  const analyse = SchemaPlanMedia.safeParse(Object.fromEntries(formData));
+  if (!analyse.success) {
+    return { erreur: analyse.error.issues[0]?.message ?? "Saisie invalide." };
+  }
+
+  const donnees = analyse.data;
+  const post = await postAutorise(acteur, donnees.postId);
+  if (!post) return { erreur: "Publication introuvable." };
+
+  const objectif =
+    donnees.objectif && donnees.objectif in ObjectifPublicitaire
+      ? (donnees.objectif as ObjectifPublicitaire)
+      : null;
+
+  await prisma.postMedia.upsert({
+    where: {
+      postId_plateforme: {
+        postId: post.id,
+        plateforme: donnees.plateforme,
+      },
+    },
+    update: {
+      budgetPrevu: donnees.budgetPrevu ?? 0,
+      budgetDepense: donnees.budgetDepense,
+      dureeJours: donnees.dureeJours,
+      audience: donnees.audience || null,
+      objectif,
+      boutonRedirection: donnees.boutonRedirection || null,
+    },
+    create: {
+      postId: post.id,
+      plateforme: donnees.plateforme,
+      budgetPrevu: donnees.budgetPrevu ?? 0,
+      budgetDepense: donnees.budgetDepense,
+      dureeJours: donnees.dureeJours,
+      audience: donnees.audience || null,
+      objectif,
+      boutonRedirection: donnees.boutonRedirection || null,
+    },
+  });
+
+  // Une publication qui reçoit un budget est de fait sponsorisée.
+  await prisma.post.update({
+    where: { id: post.id },
+    data: { sponsorise: true },
+  });
+
+  revalidatePath(`/calendriers/${post.calendarId}/publication/${post.id}`);
+  revalidatePath(`/calendriers/${post.calendarId}`);
+  return {};
+}
+
+export async function supprimerPlanMedia(formData: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const postId = String(formData.get("postId") ?? "");
+  const plateforme = String(formData.get("plateforme") ?? "");
+
+  const post = await postAutorise(acteur, postId);
+  if (!post) return;
+
+  await prisma.postMedia.deleteMany({
+    where: { postId: post.id, plateforme: plateforme as Plateforme },
+  });
+
+  // Plus aucune ligne d'achat : la publication redevient organique.
+  const restantes = await prisma.postMedia.count({ where: { postId: post.id } });
+  if (restantes === 0) {
+    await prisma.post.update({
+      where: { id: post.id },
+      data: { sponsorise: false },
+    });
+  }
+
+  revalidatePath(`/calendriers/${post.calendarId}/publication/${post.id}`);
+  revalidatePath(`/calendriers/${post.calendarId}`);
 }

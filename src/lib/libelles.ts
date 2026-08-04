@@ -100,6 +100,26 @@ export const STATUT_PUBLICATION: Record<string, string> = {
   ANNULE: "Annulé",
 };
 
+/**
+ * Objectifs publicitaires, repris du référentiel de l'agence tel qu'il
+ * figure dans la feuille DATA des plannings.
+ */
+export const OBJECTIF_PUBLICITAIRE: Record<string, string> = {
+  NOTORIETE_MARQUE: "Notoriété de la marque",
+  COUVERTURE: "Couverture",
+  TRAFIC_SITE: "Trafic vers un site",
+  INTERACTIONS: "Interactions",
+  RECRUTEMENT_FOLLOWERS: "Recrutement followers",
+  INSTALLATIONS_APPS: "Installations apps",
+  VUES_VIDEOS: "Vues de vidéos",
+  GENERATION_PROSPECTS: "Génération de prospects",
+  MESSAGES: "Messages",
+  CONVERSIONS: "Conversions",
+  VENTES_CATALOGUE: "Ventes catalogue",
+  TRAFIC_POINT_VENTE: "Trafic en point de vente",
+  APPELS: "Appels",
+};
+
 /** Ordre des colonnes du Kanban éditorial : le flux de production. */
 export const FLUX_PUBLICATION = [
   "IDEE",
