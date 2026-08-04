@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Plus, Clock } from "lucide-react";
+import { ArrowLeft, Plus, Clock, Download } from "lucide-react";
 import { exigerActeur } from "@/lib/auth/session";
 import { peutVoirMarque, peut } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
@@ -123,6 +123,28 @@ export default async function PageCalendrier({
             <Settings2 className="size-4" /> Réglages éditoriaux
           </Link>
           <GenererCalendrier calendarId={calendrier.id} />
+
+          {/* Trois formats pour trois usages : Excel pour retravailler,
+              PowerPoint pour présenter au client, PDF pour joindre. */}
+          <div className="ml-auto flex flex-wrap items-center gap-1">
+            <span className="mr-1 text-xs text-nuit-500">Exporter</span>
+            {(
+              [
+                ["xlsx", "Excel"],
+                ["pptx", "PowerPoint"],
+                ["pdf", "PDF"],
+              ] as const
+            ).map(([extension, libelle]) => (
+              <a
+                key={extension}
+                href={`/api/calendriers/${calendrier.id}/export/${extension}`}
+                className="inline-flex h-10 items-center gap-1.5 rounded-[--radius-control] border border-border-strong bg-surface px-3 text-sm font-medium text-nuit-900 transition-colors hover:bg-surface-muted"
+              >
+                <Download className="size-4" aria-hidden />
+                {libelle}
+              </a>
+            ))}
+          </div>
         </div>
       )}
 
