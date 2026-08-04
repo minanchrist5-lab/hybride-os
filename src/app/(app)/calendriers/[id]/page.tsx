@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Plus, Clock, Download } from "lucide-react";
+import { ArrowLeft, Plus, Clock, Download, Wallet } from "lucide-react";
 import { exigerActeur } from "@/lib/auth/session";
 import { peutVoirMarque, peut } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
@@ -121,6 +121,12 @@ export default async function PageCalendrier({
             className="inline-flex h-10 items-center gap-2 rounded-[--radius-control] border border-border-strong bg-surface px-4 text-sm font-medium text-nuit-900 transition-colors hover:bg-surface-muted"
           >
             <Settings2 className="size-4" /> Réglages éditoriaux
+          </Link>
+          <Link
+            href={`/calendriers/${calendrier.id}/pilotage`}
+            className="inline-flex h-10 items-center gap-2 rounded-[--radius-control] border border-border-strong bg-surface px-4 text-sm font-medium text-nuit-900 transition-colors hover:bg-surface-muted"
+          >
+            <Wallet className="size-4" aria-hidden /> Pilotage budgétaire
           </Link>
           <GenererCalendrier calendarId={calendrier.id} />
 

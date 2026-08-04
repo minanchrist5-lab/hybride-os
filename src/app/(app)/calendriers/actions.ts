@@ -672,3 +672,82 @@ export async function supprimerPlanMedia(formData: FormData): Promise<void> {
   revalidatePath(`/calendriers/${post.calendarId}/publication/${post.id}`);
   revalidatePath(`/calendriers/${post.calendarId}`);
 }
+
+// ---------------------------------------------------------------------------
+// Pilotage budgétaire mensuel
+// ---------------------------------------------------------------------------
+
+const SchemaBudgetCalendrier = z.object({
+  calendarId: z.string().min(1),
+  plateforme: z.nativeEnum(Plateforme),
+  objectif: z.nativeEnum(ObjectifPublicitaire),
+  budgetPrevu: entierPositif,
+  budgetDepense: entierPositif,
+  deltaReporte: entierPositif,
+});
+
+/**
+ * Pose ou met à jour une enveloppe budgétaire du mois.
+ * Une seule ligne par couple plateforme × objectif.
+ */
+export async function enregistrerBudgetCalendrier(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const acteur = await exigerActeur();
+  const analyse = SchemaBudgetCalendrier.safeParse(
+    Object.fromEntries(formData),
+  );
+  if (!analyse.success) {
+    return { erreur: analyse.error.issues[0]?.message ?? "Saisie invalide." };
+  }
+
+  const donnees = analyse.data;
+  const calendrier = await calendrierAutorise(acteur, donnees.calendarId);
+  if (!calendrier) return { erreur: "Calendrier introuvable." };
+
+  await prisma.calendarBudget.upsert({
+    where: {
+      calendarId_plateforme_objectif: {
+        calendarId: calendrier.id,
+        plateforme: donnees.plateforme,
+        objectif: donnees.objectif,
+      },
+    },
+    update: {
+      budgetPrevu: donnees.budgetPrevu ?? 0,
+      budgetDepense: donnees.budgetDepense,
+      deltaReporte: donnees.deltaReporte ?? 0,
+    },
+    create: {
+      calendarId: calendrier.id,
+      plateforme: donnees.plateforme,
+      objectif: donnees.objectif,
+      budgetPrevu: donnees.budgetPrevu ?? 0,
+      budgetDepense: donnees.budgetDepense,
+      deltaReporte: donnees.deltaReporte ?? 0,
+    },
+  });
+
+  revalidatePath(`/calendriers/${calendrier.id}/pilotage`);
+  return {};
+}
+
+export async function supprimerBudgetCalendrier(
+  formData: FormData,
+): Promise<void> {
+  const acteur = await exigerActeur();
+  const calendarId = String(formData.get("calendarId") ?? "");
+  const calendrier = await calendrierAutorise(acteur, calendarId);
+  if (!calendrier) return;
+
+  await prisma.calendarBudget.deleteMany({
+    where: {
+      calendarId: calendrier.id,
+      plateforme: String(formData.get("plateforme") ?? "") as Plateforme,
+      objectif: String(formData.get("objectif") ?? "") as ObjectifPublicitaire,
+    },
+  });
+
+  revalidatePath(`/calendriers/${calendrier.id}/pilotage`);
+}
