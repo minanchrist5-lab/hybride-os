@@ -36,7 +36,14 @@ export const NAVIGATION: EntreeNavigation[] = [
     disponible: true,
     permission: "brief.creer",
   },
-  { libelle: "Brainstormings", href: "/brainstormings", icone: "Lightbulb", phase: 2 },
+  {
+    libelle: "Brainstormings",
+    href: "/brainstormings",
+    icone: "Lightbulb",
+    phase: 2,
+    disponible: true,
+    permission: "brainstorm.animer",
+  },
   {
     libelle: "Recommandations",
     href: "/recommandations",

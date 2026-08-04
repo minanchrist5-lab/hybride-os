@@ -9,7 +9,7 @@ import Anthropic from "@anthropic-ai/sdk";
  * peut ainsi basculer vers un modèle plus rapide ou moins cher au besoin.
  */
 
-export const MODELE_CLAUDE = process.env.CLAUDE_MODELE ?? "claude-opus-5";
+export const MODELE_CLAUDE = process.env.CLAUDE_MODELE ?? "claude-sonnet-5";
 
 /** Vrai si l'API est configurée. Les écrans IA se désactivent proprement sinon. */
 export const IA_CONFIGUREE = Boolean(process.env.ANTHROPIC_API_KEY);
