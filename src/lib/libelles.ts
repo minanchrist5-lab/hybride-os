@@ -147,6 +147,13 @@ export const STATUT_BRIEF: Record<string, string> = {
   ARCHIVE: "Archivé",
 };
 
+export const STATUT_RECOMMANDATION: Record<string, string> = {
+  BROUILLON: "Brouillon",
+  A_VALIDER: "À valider",
+  VALIDEE: "Validée",
+  ARCHIVE: "Archivée",
+};
+
 /** Couleur de badge par statut : le rouge est réservé à ce qui bloque. */
 export function tonStatut(statut: string): "neutre" | "info" | "succes" | "attention" | "alerte" {
   switch (statut) {
@@ -159,10 +166,12 @@ export function tonStatut(statut: string): "neutre" | "info" | "succes" | "atten
     case "VALIDATION_INTERNE":
     case "VALIDATION_CLIENT":
     case "EN_VALIDATION":
+    case "A_VALIDER":
       return "attention";
     case "APPROUVE":
     case "LIVRE":
     case "QUALIFIE":
+    case "VALIDEE":
       return "succes";
     case "EN_COURS":
     case "EN_PRODUCTION":

@@ -1,0 +1,42 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : RECOMMANDATIONS
+// Recommandation stratégique éclairée par Claude, à partir d'un brief
+// qualifié. Générée, puis relue, amendée et validée par l'équipe avant
+// présentation au client.
+// ---------------------------------------------------------------------------
+
+enum StatutRecommandation {
+  BROUILLON
+  A_VALIDER
+  VALIDEE
+  ARCHIVE
+}
+
+model Recommandation {
+  id             String               @id @default(cuid())
+  organizationId String
+  brandId        String
+  /// Brief d'origine, s'il y en a un. La reco survit à sa suppression.
+  briefId        String?
+  titre          String
+  /// Consignes libres passées par l'équipe pour orienter la génération.
+  consignes      String?              @db.Text
+  synthese       String?              @db.Text
+  /// Corps structuré : insight, idée directrice, axes, dispositif, phases…
+  contenu        Json?
+  modele         String?
+  genereLe       DateTime?
+  statut         StatutRecommandation @default(A_VALIDER)
+  valideePar     String?
+  valideeLe      DateTime?
+  createdById    String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  brand Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  brief Brief? @relation(fields: [briefId], references: [id], onDelete: SetNull)
+
+  @@index([brandId, statut])
+  @@index([organizationId])
+  @@map("recommandations")
+}

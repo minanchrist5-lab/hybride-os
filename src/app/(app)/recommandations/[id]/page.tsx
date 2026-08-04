@@ -1,0 +1,231 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Sparkles, Check, Lightbulb } from "lucide-react";
+import { exigerActeur } from "@/lib/auth/session";
+import { peutVoirMarque, peut } from "@/lib/auth/permissions";
+import { prisma } from "@/lib/db";
+import { Page } from "@/components/ui/page";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { STATUT_RECOMMANDATION, tonStatut } from "@/lib/libelles";
+import { formaterDate } from "@/lib/utils";
+import { SupprimerRecommandation } from "./supprimer-recommandation";
+import { validerRecommandation } from "../actions";
+
+export const metadata = { title: "Recommandation — Hybride OS" };
+
+type Contenu = {
+  synthese?: string;
+  insight?: string;
+  ideeDirectrice?: string;
+  axesStrategiques?: string[];
+  dispositif?: { canal: string; role: string; actions: string[] }[];
+  phases?: { nom: string; objectif: string }[];
+  prochainEtapes?: string[];
+};
+
+export default async function PageRecommandation({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const acteur = await exigerActeur();
+
+  const reco = await prisma.recommandation.findFirst({
+    where: { id, organizationId: acteur.organizationId },
+    select: {
+      id: true,
+      titre: true,
+      statut: true,
+      synthese: true,
+      contenu: true,
+      consignes: true,
+      modele: true,
+      genereLe: true,
+      brandId: true,
+      brand: { select: { name: true } },
+      brief: { select: { id: true, titre: true } },
+    },
+  });
+
+  if (!reco || !peutVoirMarque(acteur, reco.brandId)) notFound();
+
+  const peutModifier = peut(acteur, "recommandation.creer", {
+    brandId: reco.brandId,
+  });
+  const peutValider =
+    reco.statut === "A_VALIDER" &&
+    peut(acteur, "recommandation.valider", { brandId: reco.brandId });
+  const contenu = (reco.contenu ?? {}) as Contenu;
+
+  return (
+    <Page
+      titre={reco.titre}
+      sousTitre={reco.brand.name}
+      action={
+        <div className="flex flex-wrap items-center gap-2">
+          {peutValider && (
+            <form action={validerRecommandation}>
+              <input type="hidden" name="id" value={reco.id} />
+              <Button type="submit">
+                <Check /> Valider
+              </Button>
+            </form>
+          )}
+          {peutModifier && <SupprimerRecommandation id={reco.id} />}
+        </div>
+      }
+    >
+      <Link
+        href="/recommandations"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm text-nuit-500 hover:text-nuit-900"
+      >
+        <ArrowLeft className="size-4" /> Toutes les recommandations
+      </Link>
+
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <Badge ton={tonStatut(reco.statut)}>
+          {STATUT_RECOMMANDATION[reco.statut] ?? reco.statut}
+        </Badge>
+        {reco.brief && (
+          <Link
+            href={`/brief-lab/${reco.brief.id}`}
+            className="text-xs text-action-600 hover:underline"
+          >
+            ← à partir du brief « {reco.brief.titre} »
+          </Link>
+        )}
+        {reco.modele && (
+          <span className="inline-flex items-center gap-1 text-xs text-nuit-400">
+            <Sparkles className="size-3.5" />
+            {reco.modele}
+            {reco.genereLe && ` · ${formaterDate(reco.genereLe)}`}
+          </span>
+        )}
+      </div>
+
+      {reco.synthese && (
+        <Card className="mb-4">
+          <CardBody>
+            <p className="text-xs font-medium uppercase tracking-wide text-nuit-500">
+              En bref
+            </p>
+            <p className="mt-1 text-sm leading-relaxed text-nuit-800">
+              {reco.synthese}
+            </p>
+          </CardBody>
+        </Card>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        {contenu.insight && (
+          <Card>
+            <CardHeader titre="Insight" />
+            <CardBody>
+              <p className="text-sm leading-relaxed text-nuit-800">
+                {contenu.insight}
+              </p>
+            </CardBody>
+          </Card>
+        )}
+        {contenu.ideeDirectrice && (
+          <Card>
+            <CardHeader titre="Idée directrice" />
+            <CardBody>
+              <p className="flex gap-2 text-sm leading-relaxed text-nuit-800">
+                <Lightbulb className="mt-0.5 size-4 shrink-0 text-action-500" />
+                {contenu.ideeDirectrice}
+              </p>
+            </CardBody>
+          </Card>
+        )}
+      </div>
+
+      {contenu.axesStrategiques && contenu.axesStrategiques.length > 0 && (
+        <Card className="mt-4">
+          <CardHeader titre="Axes stratégiques" />
+          <CardBody>
+            <ul className="space-y-2">
+              {contenu.axesStrategiques.map((axe, i) => (
+                <li key={i} className="flex gap-2 text-sm text-nuit-800">
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-nuit-300" />
+                  <span className="leading-relaxed">{axe}</span>
+                </li>
+              ))}
+            </ul>
+          </CardBody>
+        </Card>
+      )}
+
+      {contenu.dispositif && contenu.dispositif.length > 0 && (
+        <Card className="mt-4">
+          <CardHeader titre="Dispositif" sousTitre="Canal par canal." />
+          <CardBody className="space-y-3">
+            {contenu.dispositif.map((d, i) => (
+              <div
+                key={i}
+                className="rounded-[--radius-control] border border-border-subtle p-3"
+              >
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-sm font-semibold text-nuit-900">
+                    {d.canal}
+                  </span>
+                  <span className="text-xs text-nuit-500">{d.role}</span>
+                </div>
+                {d.actions?.length > 0 && (
+                  <ul className="mt-2 space-y-1">
+                    {d.actions.map((a, j) => (
+                      <li key={j} className="flex gap-2 text-sm text-nuit-700">
+                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-nuit-300" />
+                        <span className="leading-relaxed">{a}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </CardBody>
+        </Card>
+      )}
+
+      {contenu.phases && contenu.phases.length > 0 && (
+        <Card className="mt-4">
+          <CardHeader titre="Déroulé" />
+          <CardBody>
+            <ol className="space-y-3">
+              {contenu.phases.map((p, i) => (
+                <li key={i} className="flex gap-3">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-semibold text-nuit-600">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium text-nuit-900">{p.nom}</p>
+                    <p className="text-sm text-nuit-600">{p.objectif}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </CardBody>
+        </Card>
+      )}
+
+      {contenu.prochainEtapes && contenu.prochainEtapes.length > 0 && (
+        <Card className="mt-4">
+          <CardHeader titre="Prochaines étapes" />
+          <CardBody>
+            <ul className="space-y-2">
+              {contenu.prochainEtapes.map((e, i) => (
+                <li key={i} className="flex gap-2 text-sm text-nuit-800">
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-nuit-300" />
+                  <span className="leading-relaxed">{e}</span>
+                </li>
+              ))}
+            </ul>
+          </CardBody>
+        </Card>
+      )}
+    </Page>
+  );
+}

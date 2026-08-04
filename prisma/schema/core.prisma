@@ -193,6 +193,7 @@ model Brand {
   calendars    EditorialCalendar[]
   posts        Post[]
   briefs       Brief[]
+  recommandations Recommandation[]
 
   @@unique([organizationId, slug])
   @@index([organizationId, isActive])
