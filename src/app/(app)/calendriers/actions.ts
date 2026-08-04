@@ -437,3 +437,127 @@ async function utilisateurDeLOrga(
   });
   return utilisateur?.id ?? null;
 }
+
+// ---------------------------------------------------------------------------
+// Déclinaisons et performance d'une publication
+// ---------------------------------------------------------------------------
+
+/** Résout une publication et rejoue la portée marque. Rend le calendrier
+ *  parent pour savoir quelle page revalider. */
+async function postAutorise(
+  acteur: Awaited<ReturnType<typeof exigerActeur>>,
+  postId: string,
+) {
+  const post = await prisma.post.findFirst({
+    where: { id: postId, organizationId: acteur.organizationId },
+    select: { id: true, calendarId: true, brandId: true },
+  });
+  if (!post || !peut(acteur, "editorial.produire", { brandId: post.brandId })) {
+    return null;
+  }
+  return post;
+}
+
+const SchemaVariante = z.object({
+  postId: z.string().min(1),
+  plateforme: z.nativeEnum(Plateforme),
+  caption: z.string().trim().max(65000).optional(),
+  hashtags: z.string().max(2000).optional(),
+});
+
+export async function enregistrerVariante(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const acteur = await exigerActeur();
+  const analyse = SchemaVariante.safeParse({
+    postId: formData.get("postId"),
+    plateforme: formData.get("plateforme"),
+    caption: formData.get("caption") || undefined,
+    hashtags: formData.get("hashtags") || undefined,
+  });
+  if (!analyse.success) {
+    return { erreur: analyse.error.issues[0]?.message ?? "Formulaire invalide." };
+  }
+  const { postId, plateforme, caption, hashtags } = analyse.data;
+
+  const post = await postAutorise(acteur, postId);
+  if (!post) return { erreur: "Publication introuvable." };
+
+  const tags = hashtags ? analyserHashtags(hashtags) : [];
+
+  // Une seule déclinaison par plateforme : on remplace si elle existe déjà.
+  await prisma.postVariant.upsert({
+    where: { postId_plateforme: { postId, plateforme } },
+    create: { postId, plateforme, caption: caption || null, hashtags: tags },
+    update: { caption: caption || null, hashtags: tags },
+  });
+
+  revalidatePath(`/calendriers/${post.calendarId}/publication/${postId}`);
+  return {};
+}
+
+export async function supprimerVariante(formData: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(formData.get("id") ?? "");
+  const postId = String(formData.get("postId") ?? "");
+  if (!id || !postId) return;
+  const post = await postAutorise(acteur, postId);
+  if (!post) return;
+  await prisma.postVariant.deleteMany({ where: { id, postId } });
+  revalidatePath(`/calendriers/${post.calendarId}/publication/${postId}`);
+}
+
+/** Champ métrique : vide → non renseigné, sinon entier positif. */
+const metrique = z.coerce.number().int().min(0).optional();
+
+const SchemaPerformance = z.object({
+  postId: z.string().min(1),
+  impressions: metrique,
+  portee: metrique,
+  engagements: metrique,
+  clics: metrique,
+  note: z.string().trim().max(2000).optional(),
+});
+
+export async function enregistrerPerformance(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const acteur = await exigerActeur();
+  const brut = Object.fromEntries(formData);
+  const analyse = SchemaPerformance.safeParse({
+    postId: brut.postId,
+    impressions: brut.impressions || undefined,
+    portee: brut.portee || undefined,
+    engagements: brut.engagements || undefined,
+    clics: brut.clics || undefined,
+    note: brut.note || undefined,
+  });
+  if (!analyse.success) {
+    return { erreur: analyse.error.issues[0]?.message ?? "Formulaire invalide." };
+  }
+  const { postId, impressions, portee, engagements, clics, note } = analyse.data;
+
+  const post = await postAutorise(acteur, postId);
+  if (!post) return { erreur: "Publication introuvable." };
+
+  const valeurs = {
+    impressions: impressions ?? null,
+    portee: portee ?? null,
+    engagements: engagements ?? null,
+    clics: clics ?? null,
+    note: note || null,
+    saisiParId: acteur.id,
+  };
+
+  await prisma.postPerformance.upsert({
+    where: { postId },
+    create: { postId, ...valeurs },
+    // La date de saisie suit la dernière mise à jour.
+    update: { ...valeurs, saisiLe: new Date() },
+  });
+
+  revalidatePath(`/calendriers/${post.calendarId}/publication/${postId}`);
+  return {};
+}

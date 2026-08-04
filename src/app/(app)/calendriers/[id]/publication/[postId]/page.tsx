@@ -8,6 +8,8 @@ import { formaterMois } from "@/lib/editorial";
 import { chargerContexteEdition } from "../contexte";
 import { EditeurPublication } from "../editeur";
 import { SupprimerPublication } from "../supprimer";
+import { VariantesPublication } from "../variantes";
+import { PerformancePublication } from "../performance";
 
 export const metadata = { title: "Publication — Hybride OS" };
 
@@ -44,6 +46,19 @@ export default async function PageEditionPublication({
       responsableTexteId: true,
       responsableVisuelId: true,
       urlPublication: true,
+      variants: {
+        orderBy: { plateforme: "asc" },
+        select: { id: true, plateforme: true, caption: true, hashtags: true },
+      },
+      performance: {
+        select: {
+          impressions: true,
+          portee: true,
+          engagements: true,
+          clics: true,
+          note: true,
+        },
+      },
     },
   });
   if (!post) notFound();
@@ -93,6 +108,11 @@ export default async function PageEditionPublication({
           urlPublication: post.urlPublication ?? "",
         }}
       />
+
+      <div className="mt-4 space-y-4">
+        <VariantesPublication postId={post.id} variantes={post.variants} />
+        <PerformancePublication postId={post.id} performance={post.performance} />
+      </div>
     </Page>
   );
 }
