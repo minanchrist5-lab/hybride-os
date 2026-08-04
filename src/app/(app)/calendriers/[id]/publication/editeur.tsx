@@ -11,6 +11,10 @@ import {
   STATUT_PUBLICATION,
   LIMITE_CAPTION,
 } from "@/lib/libelles";
+import {
+  controlerConformite,
+  type ReglesMarque,
+} from "@/lib/editorial/conformite";
 import { enregistrerPublication, type EtatFormulaire } from "../../actions";
 
 export type ValeursPublication = {
@@ -41,6 +45,7 @@ export function EditeurPublication({
   piliers,
   campagnes,
   membres,
+  regles,
 }: {
   calendarId: string;
   retourHref: string;
@@ -48,6 +53,7 @@ export function EditeurPublication({
   piliers: { id: string; label: string }[];
   campagnes: { id: string; name: string }[];
   membres: { id: string; name: string }[];
+  regles: ReglesMarque;
 }) {
   const [etat, action, enCours] = useActionState<EtatFormulaire, FormData>(
     enregistrerPublication,
@@ -60,6 +66,26 @@ export function EditeurPublication({
   const [caption, setCaption] = useState(valeurs.caption);
   const limite = LIMITE_CAPTION[plateforme];
   const tropLongue = limite !== undefined && caption.length > limite;
+
+  // Contrôlés eux aussi : le contrôle de conformité doit réagir à la frappe,
+  // pas seulement à l'enregistrement.
+  const [accroche, setAccroche] = useState(valeurs.accroche);
+  const [texteVisuel, setTexteVisuel] = useState(valeurs.texteVisuel);
+  const [hashtags, setHashtags] = useState(valeurs.hashtags);
+
+  const constats = controlerConformite(
+    {
+      plateforme,
+      accroche,
+      texteVisuel,
+      caption,
+      hashtags: hashtags
+        .split(/[\s,]+/)
+        .map((h) => h.trim())
+        .filter(Boolean),
+    },
+    regles,
+  );
 
   return (
     <form action={action} className="space-y-4">
@@ -184,7 +210,8 @@ export function EditeurPublication({
             id="accroche"
             label="Accroche"
             rows={2}
-            defaultValue={valeurs.accroche}
+            value={accroche}
+            onChange={(e) => setAccroche(e.target.value)}
             placeholder="La première phrase qui arrête le défilement"
           />
 
@@ -192,7 +219,8 @@ export function EditeurPublication({
             id="texteVisuel"
             label="Texte du visuel"
             rows={2}
-            defaultValue={valeurs.texteVisuel}
+            value={texteVisuel}
+            onChange={(e) => setTexteVisuel(e.target.value)}
             aide="Le texte incrusté dans l'image ou la vidéo, distinct de la légende."
           />
 
@@ -231,7 +259,8 @@ export function EditeurPublication({
             <ChampTexte
               id="hashtags"
               label="Hashtags"
-              defaultValue={valeurs.hashtags}
+              value={hashtags}
+              onChange={(e) => setHashtags(e.target.value)}
               placeholder="lancement gamme abidjan"
               aide="Séparés par des espaces ou des virgules ; le « # » est facultatif."
             />
@@ -279,6 +308,42 @@ export function EditeurPublication({
           />
         </CardBody>
       </Card>
+
+      {/* Conformité aux règles du passeport de la marque. Consultatif :
+          il signale, il ne bloque pas l'enregistrement. */}
+      {constats.length > 0 && (
+        <Card>
+          <CardHeader
+            titre="Conformité à la marque"
+            sousTitre="D'après le passeport. À vous de juger : rien n'est bloqué."
+          />
+          <CardBody>
+            <ul className="space-y-2">
+              {constats.map((constat, index) => (
+                <li
+                  key={index}
+                  className={
+                    constat.gravite === "alerte"
+                      ? "flex gap-2 rounded bg-alerte-50 px-3 py-2 text-sm text-alerte-700"
+                      : constat.gravite === "attention"
+                        ? "flex gap-2 rounded bg-attention-50 px-3 py-2 text-sm text-attention-700"
+                        : "flex gap-2 rounded bg-surface-sunken px-3 py-2 text-sm text-nuit-600"
+                  }
+                >
+                  <span aria-hidden>
+                    {constat.gravite === "alerte"
+                      ? "●"
+                      : constat.gravite === "attention"
+                        ? "▲"
+                        : "○"}
+                  </span>
+                  {constat.message}
+                </li>
+              ))}
+            </ul>
+          </CardBody>
+        </Card>
+      )}
 
       {etat.erreur && (
         <p role="alert" className="text-sm text-alerte-500">

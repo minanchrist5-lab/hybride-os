@@ -87,6 +87,7 @@ export default async function PageEditionPublication({
         piliers={piliers}
         campagnes={campagnes}
         membres={membres}
+        regles={contexte.regles}
         valeurs={{
           id: post.id,
           date: iso.slice(0, 10),

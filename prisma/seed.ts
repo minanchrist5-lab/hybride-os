@@ -275,10 +275,18 @@ async function main() {
           kind: "EDITORIAL",
           data: {
             ton: "Proche, direct, optimiste",
-            vocabulaireRecommande: [],
-            expressionsInterdites: [],
+            vocabulaireRecommande: ["soin", "quotidien", "proximité"],
+            // Renseignées pour que le contrôle de conformité de l'éditeur
+            // de publication ait matière à signaler dès la démonstration.
+            expressionsInterdites: [
+              "miracle",
+              "pas cher",
+              "garanti",
+              "révolutionnaire",
+            ],
             plateformes: ["Facebook", "Instagram", "TikTok", "LinkedIn"],
             piliers: ["Marque", "Produit", "Communauté", "Utilité"],
+            hashtags: [`#${d.marque.replace(/[^A-Za-zÀ-ÿ0-9]/g, "")}`],
           },
         },
         {
@@ -297,7 +305,7 @@ async function main() {
           kind: "PRODUCTION",
           data: {
             formats: ["1:1", "4:5", "9:16", "16:9"],
-            mentionsObligatoires: [],
+            mentionsObligatoires: ["Voir conditions en magasin"],
             reglesDeNommage: "AAAAMMJJ_Marque_Campagne_Format_Version",
             delaisHabituels: "Validation client sous 48 h ouvrées",
           },

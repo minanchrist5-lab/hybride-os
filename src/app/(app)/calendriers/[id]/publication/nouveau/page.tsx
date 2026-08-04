@@ -41,6 +41,7 @@ export default async function PageNouvellePublication({
         piliers={piliers}
         campagnes={campagnes}
         membres={membres}
+        regles={contexte.regles}
         valeurs={{
           date: new Date(calendrier.mois).toISOString().slice(0, 10),
           heure: "09:00",

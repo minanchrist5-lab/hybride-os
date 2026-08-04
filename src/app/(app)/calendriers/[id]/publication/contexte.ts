@@ -1,5 +1,27 @@
 import { prisma } from "@/lib/db";
 import { peut, type Acteur } from "@/lib/auth/permissions";
+import {
+  listeDepuisPasseport,
+  type ReglesMarque,
+} from "@/lib/editorial/conformite";
+
+/**
+ * Lit une règle du passeport en tolérant les deux conventions de nommage
+ * qui coexistent : le jeu de démonstration écrit « expressionsInterdites »,
+ * l'import de masse « expressions_interdites ». Plutôt que de migrer les
+ * données existantes, on accepte les deux à la lecture.
+ */
+function lireRegle(
+  section: Record<string, unknown> | null | undefined,
+  ...clefs: string[]
+): string[] {
+  if (!section) return [];
+  for (const clef of clefs) {
+    const valeur = listeDepuisPasseport(section[clef]);
+    if (valeur.length > 0) return valeur;
+  }
+  return [];
+}
 
 /**
  * Charge le calendrier et ce dont l'éditeur de publication a besoin :
@@ -28,7 +50,7 @@ export async function chargerContexteEdition(acteur: Acteur, calendarId: string)
     return null;
   }
 
-  const [piliers, campagnes, membres] = await Promise.all([
+  const [piliers, campagnes, membres, sections] = await Promise.all([
     prisma.contentPillar.findMany({
       where: { brandId: calendrier.brandId, isActive: true },
       orderBy: { position: "asc" },
@@ -44,7 +66,40 @@ export async function chargerContexteEdition(acteur: Acteur, calendarId: string)
       orderBy: { name: "asc" },
       select: { id: true, name: true },
     }),
+    prisma.passportSection.findMany({
+      where: {
+        passport: { brandId: calendrier.brandId },
+        kind: { in: ["EDITORIAL", "PRODUCTION"] },
+      },
+      select: { kind: true, data: true },
+    }),
   ]);
 
-  return { calendrier, piliers, campagnes, membres };
+  const parKind = new Map(
+    sections.map((s) => [s.kind, s.data as Record<string, unknown>]),
+  );
+  const editorial = parKind.get("EDITORIAL");
+  const production = parKind.get("PRODUCTION");
+
+  const regles: ReglesMarque = {
+    expressionsInterdites: lireRegle(
+      editorial,
+      "expressions_interdites",
+      "expressionsInterdites",
+    ),
+    vocabulaireRecommande: lireRegle(
+      editorial,
+      "vocabulaire_recommande",
+      "vocabulaireRecommande",
+    ),
+    hashtags: lireRegle(editorial, "hashtags"),
+    plateformes: lireRegle(editorial, "plateformes"),
+    mentionsObligatoires: lireRegle(
+      production,
+      "mentions_obligatoires",
+      "mentionsObligatoires",
+    ),
+  };
+
+  return { calendrier, piliers, campagnes, membres, regles };
 }
