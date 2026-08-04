@@ -12,6 +12,7 @@ import { STATUT_LIVRABLE, tonStatut } from "@/lib/libelles";
 import { formaterDate } from "@/lib/utils";
 import { CircuitValidation } from "./circuit";
 import { Discussion } from "./discussion";
+import { PartageClient } from "./partage";
 
 export const metadata = { title: "Livrable — Hybride OS" };
 
@@ -98,6 +99,24 @@ export default async function PageLivrable({
   const nomParId = new Map(membres.map((m) => [m.id, m.name]));
   void ids;
 
+  const liensPartage = await prisma.shareLink.findMany({
+    where: {
+      organizationId: acteur.organizationId,
+      items: { some: { deliverableId: livrable.id } },
+    },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      label: true,
+      purpose: true,
+      expiresAt: true,
+      revokedAt: true,
+      passcodeHash: true,
+      viewCount: true,
+      lastViewedAt: true,
+    },
+  });
+
   const enAttente = livrable.approvals.find((a) => a.status === "EN_ATTENTE");
   const approuveInterne = livrable.approvals.some(
     (a) => a.level === "INTERNE" && a.status === "APPROUVE",
@@ -155,6 +174,24 @@ export default async function PageLivrable({
             peutPartager={peut(acteur, "livrable.partager", {
               brandId: livrable.brandId,
             })}
+          />
+
+          <PartageClient
+            deliverableId={livrable.id}
+            peutPartager={peut(acteur, "livrable.partager", {
+              brandId: livrable.brandId,
+            })}
+            liens={liensPartage.map((l) => ({
+              id: l.id,
+              label: l.label,
+              purpose: l.purpose,
+              expiresAt: formaterDate(l.expiresAt),
+              revoke: Boolean(l.revokedAt),
+              expire: l.expiresAt < new Date(),
+              protege: Boolean(l.passcodeHash),
+              vues: l.viewCount,
+              derniereVue: l.lastViewedAt ? formaterDate(l.lastViewedAt) : null,
+            }))}
           />
 
           <Card>
