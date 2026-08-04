@@ -48,6 +48,7 @@ export default async function PageAujourdhui() {
         level: true,
         round: true,
         dueAt: true,
+        deliverableId: true,
         deliverable: {
           select: { title: true, project: { select: { name: true } } },
         },
@@ -167,9 +168,12 @@ export default async function PageAujourdhui() {
               <ul className="divide-y divide-border-subtle">
                 {validations.map((validation) => (
                   <li key={validation.id} className="px-5 py-3">
-                    <p className="truncate text-sm font-medium text-nuit-900">
+                    <Link
+                      href={`/livrables/${validation.deliverableId}`}
+                      className="block truncate text-sm font-medium text-nuit-900 hover:text-action-600"
+                    >
                       {validation.deliverable?.title ?? "Élément à valider"}
-                    </p>
+                    </Link>
                     <p className="mt-0.5 text-xs text-nuit-500">
                       {validation.deliverable?.project.name} ·{" "}
                       {validation.level === "INTERNE"

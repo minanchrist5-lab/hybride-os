@@ -223,9 +223,12 @@ export default async function PageProjet({
                 <ul className="divide-y divide-border-subtle">
                   {projet.deliverables.map((livrable) => (
                     <li key={livrable.id} className="px-5 py-3">
-                      <p className="text-sm font-medium text-nuit-900">
+                      <Link
+                        href={`/livrables/${livrable.id}`}
+                        className="text-sm font-medium text-nuit-900 hover:text-action-600"
+                      >
                         {livrable.title}
-                      </p>
+                      </Link>
                       <div className="mt-1.5 flex flex-wrap items-center gap-2">
                         <Badge ton={tonStatut(livrable.status)}>
                           {STATUT_LIVRABLE[livrable.status]}
