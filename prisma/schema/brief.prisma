@@ -1,0 +1,40 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : BRIEF LAB
+// Qualification assistée d'un brief client. Le texte brut du client entre ;
+// une analyse structurée (synthèse, objectifs, cible, questions à poser)
+// en ressort, produite par Claude puis relue et amendée par l'équipe.
+// ---------------------------------------------------------------------------
+
+enum StatutBrief {
+  BROUILLON
+  QUALIFIE
+  ARCHIVE
+}
+
+model Brief {
+  id             String      @id @default(cuid())
+  organizationId String
+  brandId        String
+  titre          String
+  /// Le brief tel que reçu du client, avant toute interprétation.
+  texteSource    String      @db.Text
+  /// Synthèse en quelques phrases, produite par l'assistant.
+  synthese       String?     @db.Text
+  /// Analyse structurée : objectifs, cible, messages-clés, questions au
+  /// client, angles créatifs, risques, indicateurs. Forme souple parce que
+  /// l'assistant peut faire évoluer les rubriques ; l'écran sait les lire.
+  analyse        Json?
+  /// Modèle ayant produit l'analyse, pour la traçabilité.
+  modele         String?
+  genereLe       DateTime?
+  statut         StatutBrief @default(BROUILLON)
+  createdById    String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  brand Brand @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@index([brandId, statut])
+  @@index([organizationId])
+  @@map("briefs")
+}

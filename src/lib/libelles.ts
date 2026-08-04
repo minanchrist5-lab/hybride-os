@@ -141,6 +141,12 @@ export const LIMITE_CAPTION: Partial<Record<string, number>> = {
   FACEBOOK: 63206,
 };
 
+export const STATUT_BRIEF: Record<string, string> = {
+  BROUILLON: "Brouillon",
+  QUALIFIE: "Qualifié",
+  ARCHIVE: "Archivé",
+};
+
 /** Couleur de badge par statut : le rouge est réservé à ce qui bloque. */
 export function tonStatut(statut: string): "neutre" | "info" | "succes" | "attention" | "alerte" {
   switch (statut) {
@@ -156,6 +162,7 @@ export function tonStatut(statut: string): "neutre" | "info" | "succes" | "atten
       return "attention";
     case "APPROUVE":
     case "LIVRE":
+    case "QUALIFIE":
       return "succes";
     case "EN_COURS":
     case "EN_PRODUCTION":
