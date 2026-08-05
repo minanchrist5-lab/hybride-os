@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { exigerActeur, exiger } from "@/lib/auth/session";
 import { filtreMarquesVisibles } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
@@ -77,6 +78,14 @@ export default async function PageRapports() {
   return (
     <Page
       titre="Rapports"
+      action={
+        <Link
+          href="/rapports/digital"
+          className="inline-flex h-9 items-center rounded-[--radius-control] border border-border-strong px-3 text-sm font-medium text-nuit-800 transition-colors hover:border-action-500"
+        >
+          Bilans digitaux
+        </Link>
+      }
       sousTitre="Charge à venir, calculée sur les durées estimées des tâches non terminées"
     >
       {chargeTotale === 0 ? (

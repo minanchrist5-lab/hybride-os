@@ -138,6 +138,16 @@ export const MODULES: Module[] = [
     pour: "Direction",
   },
   {
+    nom: "Rapports digitaux",
+    href: "/rapports/digital",
+    role: "Le bilan mensuel de chaque marque : portée, engagement, budget sponsorisé, meilleures publications. C'est le livrable que le client attend chaque mois.",
+    prerequis:
+      "Des publications marquées « Publiée » dans un calendrier, avec leurs chiffres saisis. Sans relevé, le bilan le dit au lieu d'afficher zéro.",
+    premierPas:
+      "Choisissez la marque et le mois, puis « Produire le bilan ». Les chiffres sont agrégés, le commentaire vous est proposé — réécrivez-le, c'est vous qui le signez.",
+    pour: "Community managers",
+  },
+  {
     nom: "Rapports",
     href: "/rapports",
     role: "Activité, charge et performance par marque et par personne.",

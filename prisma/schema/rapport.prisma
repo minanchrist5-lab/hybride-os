@@ -1,0 +1,51 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : RAPPORT DIGITAL
+// Le bilan mensuel qu'un community manager produit par marque et présente au
+// client. C'est un livrable récurrent du métier — « Reporting RS » dans le
+// Loop de l'agence — et il n'existait nulle part dans l'application.
+// ---------------------------------------------------------------------------
+
+enum StatutRapport {
+  BROUILLON
+  VALIDE
+  ENVOYE
+}
+
+model RapportDigital {
+  id             String        @id @default(cuid())
+  organizationId String
+  brandId        String
+  /// Premier jour du mois couvert. Un rapport par marque et par mois.
+  mois           DateTime
+
+  /// Chiffres figés au moment de la génération.
+  ///
+  /// Volontairement recopiés plutôt que recalculés à l'affichage : un rapport
+  /// présenté au client le 5 août doit montrer ce qu'il montrait ce jour-là.
+  /// S'il se recalculait, corriger une publication un mois plus tard
+  /// réécrirait un document déjà envoyé — et personne ne pourrait plus dire
+  /// ce qui avait été annoncé.
+  chiffres       Json
+
+  /// Commentaire rédigé, proposé par l'assistant puis retravaillé.
+  /// Ce sont les seuls champs que l'équipe modifie : les chiffres, non.
+  synthese       String?       @db.Text
+  faitsMarquants Json          @default("[]")
+  recommandations Json         @default("[]")
+
+  modele         String?
+  genereLe       DateTime?
+  statut         StatutRapport @default(BROUILLON)
+  valideParId    String?
+  valideLe       DateTime?
+  envoyeLe       DateTime?
+  createdById    String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  brand Brand @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, mois])
+  @@index([organizationId, statut])
+  @@map("rapports_digitaux")
+}

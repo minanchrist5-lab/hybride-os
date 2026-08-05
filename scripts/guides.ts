@@ -54,27 +54,63 @@ const LIBELLE_METIER: Record<string, string> = {
   ADMINISTRATION: "Administration",
 };
 
-/** Trois premières actions, par métier. Rien de générique. */
+/**
+ * Prise en main par métier.
+ *
+ * Trois premières actions pour démarrer, puis le rythme du poste. La seconde
+ * partie est celle qui manquait : savoir par où commencer ne dit pas ce qu'on
+ * fera chaque semaine, et un outil dont on ignore la cadence n'entre pas dans
+ * les habitudes.
+ */
 const PREMIERS_PAS: Record<string, string[]> = {
   CHEF_DE_PUBLICITE: [
     "Ouvrir **Clients** et relire le passeport de chacune de vos marques : ce qui y figure alimentera automatiquement vos briefs.",
     "Corriger ou confirmer les points signalés « à confirmer » sur vos marques — ils sont listés plus bas.",
-    "Créer un premier brief depuis **Brief Lab** pour voir comment il hérite du passeport.",
+    "Qualifier un brief dans **Brief Lab**, puis le lancer : c'est le seul chemin qui ouvre un projet.",
   ],
   COMMUNITY_MANAGEMENT: [
     "Ouvrir **Calendriers** et repérer les marques dont vous avez la charge.",
     "Vérifier, dans le passeport de chaque marque, les piliers éditoriaux et le ton : ils sont proposés, pas validés.",
-    "Signaler à votre chef de publicité toute contrainte de modération absente.",
+    "Ouvrir **Rapports digitaux** et produire le bilan du mois écoulé sur une de vos marques, pour voir ce que l'outil sait déjà faire.",
   ],
   DIRECTION_ARTISTIQUE: [
     "Ouvrir **Création** et parcourir les demandes qui vous sont adressées.",
     "Contrôler, dans le passeport de vos marques, la section visuelle : chartes et formats restent à verser.",
-    "Ouvrir **Production** pour voir les tournages et prises de vue rattachés à vos marques.",
+    "Ouvrir **Progress** : les recommandations validées y ouvrent vos tâches automatiquement, par phase.",
   ],
   DIRECTION: [
     "Ouvrir **Aujourd'hui** : la charge de l'équipe et les points bloquants y sont regroupés.",
     "Passer en revue **Administration → Utilisateurs** pour confirmer les identités encore marquées « à confirmer ».",
     "Ouvrir **Automatisations** : les règles livrées sont toutes désactivées, à vous de décider lesquelles activer.",
+  ],
+};
+
+/** Le rythme du poste : ce qui revient, et à quelle fréquence. */
+const RYTHME: Record<string, { quand: string; quoi: string }[]> = {
+  CHEF_DE_PUBLICITE: [
+    { quand: "À réception d'un brief", quoi: "Le qualifier dans **Brief Lab**, poser au client les questions que l'analyse fait remonter, puis lancer le projet." },
+    { quand: "Chaque semaine", quoi: "Réimporter votre Loop dans **Progress** : vos tâches s'actualisent, celles des autres marques vous sont proposées." },
+    { quand: "Avant toute présentation", quoi: "Valider la recommandation. Sa validation ouvre d'elle-même les tâches de la création et de la production." },
+    { quand: "Chaque mois", quoi: "Valider le **bilan digital** de vos marques avant qu'il parte au client — c'est vous qui en répondez." },
+    { quand: "En continu", quoi: "Tenir le passeport de vos marques à jour. Tout ce qui y est faux se propage dans les briefs suivants." },
+  ],
+  COMMUNITY_MANAGEMENT: [
+    { quand: "En début de mois", quoi: "Construire le **calendrier éditorial** : publications, plateformes, formats, et le plan média pour ce qui est sponsorisé." },
+    { quand: "Après chaque parution", quoi: "Saisir les chiffres de la publication (portée, impressions, engagements, clics) depuis le calendrier. Sans ce relevé, le bilan du mois sera incomplet — et il le dira." },
+    { quand: "En fin de mois", quoi: "Produire le **bilan digital** de chaque marque, réécrire l'analyse proposée, le faire valider par le chef de publicité, puis le marquer comme envoyé." },
+    { quand: "Chaque semaine", quoi: "Réimporter votre Loop dans **Progress** pour actualiser vos échéances." },
+  ],
+  DIRECTION_ARTISTIQUE: [
+    { quand: "À l'ouverture d'un projet", quoi: "Écrire la note d'intention, puis la direction artistique dans **Création**." },
+    { quand: "Quand une reco est validée", quoi: "Vos tâches s'ouvrent seules dans **Progress**, une par phase du dispositif. Vous n'avez pas à relire la reco pour savoir ce qui vous revient." },
+    { quand: "Avant tournage", quoi: "Vérifier le dossier de **Production** : planning, équipe, matériel." },
+    { quand: "En continu", quoi: "Verser chartes, formats et packshots dans le passeport des marques : c'est ce qui évite de les redemander à chaque projet." },
+  ],
+  DIRECTION: [
+    { quand: "Chaque matin", quoi: "**Aujourd'hui** : retards, validations en attente, charge de l'équipe." },
+    { quand: "Chaque semaine", quoi: "**Rapports** pour la charge par personne et par marque, avant d'arbitrer les affectations." },
+    { quand: "Chaque mois", quoi: "Relire les **bilans digitaux** avant envoi client, et vérifier les marges dans **Budgets**." },
+    { quand: "Ponctuellement", quoi: "**Automatisations** : n'activer qu'une règle à la fois et observer ce qu'elle produit avant d'en activer une autre." },
   ],
 };
 
@@ -210,6 +246,12 @@ ${alertes.join("\n")}
 `
     : ""
 }
+## Votre rythme
+
+${(RYTHME[u.metier] ?? RYTHME.CHEF_DE_PUBLICITE)
+  .map((r) => `**${r.quand}** — ${r.quoi}`)
+  .join("\n\n")}
+
 ## Votre Loop, chaque semaine
 
 Exportez votre planning Microsoft Loop en PDF (**Imprimer → Enregistrer en PDF**)

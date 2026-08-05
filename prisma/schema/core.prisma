@@ -196,6 +196,7 @@ model Brand {
   briefs       Brief[]
   recommandations Recommandation[]
   brainstormings  Brainstorming[]
+  rapportsDigitaux RapportDigital[]
 
   @@unique([organizationId, slug])
   @@index([organizationId, isActive])
