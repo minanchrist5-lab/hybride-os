@@ -45,11 +45,11 @@
    "aConfirmer": false
   },
   {
-   "alias": "MC",
-   "email": "mc@lagencex.com",
+   "alias": "ORIANE ARIKOOA",
+   "email": "oriane@lagencex.com",
    "metier": "COMMUNITY_MANAGEMENT",
    "role": "community_manager",
-   "aConfirmer": true
+   "aConfirmer": false
   },
   {
    "alias": "PRESLEY",
@@ -64,13 +64,6 @@
    "metier": "DIRECTION_ARTISTIQUE",
    "role": "direction_artistique",
    "aConfirmer": false
-  },
-  {
-   "alias": "DA",
-   "email": "da@lagencex.com",
-   "metier": "DIRECTION_ARTISTIQUE",
-   "role": "direction_artistique",
-   "aConfirmer": true
   }
  ],
  "clients": [
@@ -113,6 +106,18 @@
   {
    "nom": "Grey Search Africa",
    "secteur": "Conseil RH et recrutement"
+  },
+  {
+   "nom": "KEOLIS",
+   "secteur": "À confirmer"
+  },
+  {
+   "nom": "PARIS EXPRESS",
+   "secteur": "À confirmer"
+  },
+  {
+   "nom": "UGECI",
+   "secteur": "À confirmer"
   }
  ],
  "marques": [
@@ -157,7 +162,7 @@
      "GAËLLE"
     ],
     "directionArtistique": [
-     "DA"
+     "PRESLEY"
     ]
    }
   },
@@ -202,7 +207,7 @@
      "GAËLLE"
     ],
     "directionArtistique": [
-     "DA"
+     "PRESLEY"
     ]
    }
   },
@@ -290,7 +295,7 @@
      "DARRYL"
     ],
     "directionArtistique": [
-     "DA"
+     "PRESLEY"
     ]
    }
   },
@@ -517,7 +522,7 @@
      "DARRYL"
     ],
     "directionArtistique": [
-     "DA"
+     "PRESLEY"
     ]
    }
   },
@@ -609,7 +614,6 @@
      "GAËLLE"
     ],
     "directionArtistique": [
-     "DA",
      "PRESLEY"
     ]
    }
@@ -697,7 +701,7 @@
      "LE NOUVEAU"
     ],
     "communityManager": [
-     "MC"
+     "ORIANE ARIKOOA"
     ],
     "directionArtistique": [
      "SAMIRA"
@@ -745,7 +749,7 @@
      "LE NOUVEAU"
     ],
     "communityManager": [
-     "MC"
+     "ORIANE ARIKOOA"
     ],
     "directionArtistique": [
      "SAMIRA"
@@ -790,6 +794,102 @@
     "chefDePublicite": [
      "LE NOUVEAU"
     ],
+    "communityManager": [],
+    "directionArtistique": []
+   }
+  },
+  {
+   "nom": "KEOLIS",
+   "slug": "keolis",
+   "client": "KEOLIS",
+   "statutCadrage": "Repéré dans le Loop du 05/08/2026, hors dispatching",
+   "observationSource": "Compte actif dans Microsoft Loop, absent du dispatching initial.",
+   "identite": {
+    "categorie": "À confirmer",
+    "marchePerimetre": "À confirmer",
+    "offreRole": "À confirmer",
+    "audiencePrioritaire": "À confirmer",
+    "promesseDeTravail": "À confirmer",
+    "sourcePublique": "",
+    "statutDeCadrage": "Repéré dans le Loop, à cadrer"
+   },
+   "strategie": {
+    "tonalite": "",
+    "contraintesCles": "",
+    "kpiSuggeres": "",
+    "fiabilite": "Aucun cadrage : ce compte vient du Loop, pas du dispatching."
+   },
+   "editorial": {
+    "piliersEditoriaux": [],
+    "fiabilite": "Aucun cadrage : ce compte vient du Loop, pas du dispatching."
+   },
+   "aCompleter": "Tout reste à renseigner : catégorie, positionnement, équipe, contraintes, KPI.",
+   "equipe": {
+    "chefDePublicite": [],
+    "communityManager": [],
+    "directionArtistique": []
+   }
+  },
+  {
+   "nom": "PARIS EXPRESS",
+   "slug": "paris-express",
+   "client": "PARIS EXPRESS",
+   "statutCadrage": "Repéré dans le Loop du 05/08/2026, hors dispatching",
+   "observationSource": "Compte actif dans Microsoft Loop, absent du dispatching initial.",
+   "identite": {
+    "categorie": "À confirmer",
+    "marchePerimetre": "À confirmer",
+    "offreRole": "À confirmer",
+    "audiencePrioritaire": "À confirmer",
+    "promesseDeTravail": "À confirmer",
+    "sourcePublique": "",
+    "statutDeCadrage": "Repéré dans le Loop, à cadrer"
+   },
+   "strategie": {
+    "tonalite": "",
+    "contraintesCles": "",
+    "kpiSuggeres": "",
+    "fiabilite": "Aucun cadrage : ce compte vient du Loop, pas du dispatching."
+   },
+   "editorial": {
+    "piliersEditoriaux": [],
+    "fiabilite": "Aucun cadrage : ce compte vient du Loop, pas du dispatching."
+   },
+   "aCompleter": "Tout reste à renseigner : catégorie, positionnement, équipe, contraintes, KPI.",
+   "equipe": {
+    "chefDePublicite": [],
+    "communityManager": [],
+    "directionArtistique": []
+   }
+  },
+  {
+   "nom": "UGECI",
+   "slug": "ugeci",
+   "client": "UGECI",
+   "statutCadrage": "Repéré dans le Loop du 05/08/2026, hors dispatching",
+   "observationSource": "Compte actif dans Microsoft Loop, absent du dispatching initial.",
+   "identite": {
+    "categorie": "À confirmer",
+    "marchePerimetre": "À confirmer",
+    "offreRole": "À confirmer",
+    "audiencePrioritaire": "À confirmer",
+    "promesseDeTravail": "À confirmer",
+    "sourcePublique": "",
+    "statutDeCadrage": "Repéré dans le Loop, à cadrer"
+   },
+   "strategie": {
+    "tonalite": "",
+    "contraintesCles": "",
+    "kpiSuggeres": "",
+    "fiabilite": "Aucun cadrage : ce compte vient du Loop, pas du dispatching."
+   },
+   "editorial": {
+    "piliersEditoriaux": [],
+    "fiabilite": "Aucun cadrage : ce compte vient du Loop, pas du dispatching."
+   },
+   "aCompleter": "Tout reste à renseigner : catégorie, positionnement, équipe, contraintes, KPI.",
+   "equipe": {
+    "chefDePublicite": [],
     "communityManager": [],
     "directionArtistique": []
    }
