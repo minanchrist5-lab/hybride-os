@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { Bell, LogOut } from "lucide-react";
 import { signOut } from "@/auth";
 import { acteurCourant } from "@/lib/auth/session";
 import { peut } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
 import { NAVIGATION } from "@/lib/navigation";
 import { NavigationLaterale, NavigationMobile } from "@/components/navigation";
+import { PaletteRecherche } from "@/components/palette-recherche";
 
 const LIBELLES_METIER: Record<string, string> = {
   DIRECTION: "Direction",
@@ -24,10 +26,13 @@ export default async function LayoutApplication({
   const acteur = await acteurCourant();
   if (!acteur) redirect("/connexion");
 
-  const utilisateur = await prisma.user.findUnique({
-    where: { id: acteur.id },
-    select: { name: true, jobTitle: true, metier: true },
-  });
+  const [utilisateur, notificationsNonLues] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: acteur.id },
+      select: { name: true, jobTitle: true, metier: true },
+    }),
+    prisma.notification.count({ where: { userId: acteur.id, readAt: null } }),
+  ]);
 
   // La navigation est filtrée par permission côté serveur : une entrée
   // invisible ici reste de toute façon refusée par la page elle-même.
@@ -45,11 +50,27 @@ export default async function LayoutApplication({
           <p className="mt-1 text-base font-semibold text-white">Hybride OS</p>
         </div>
 
+        <div className="px-3 pb-3">
+          <PaletteRecherche />
+        </div>
+
         <div className="flex-1 overflow-y-auto px-3 defilement-discret">
           <NavigationLaterale entrees={entrees} />
         </div>
 
         <div className="border-t border-nuit-800 px-3 py-3">
+          <Link
+            href="/notifications"
+            className="mb-2 flex items-center gap-2 rounded-[--radius-control] px-2 py-2 text-sm text-nuit-300 transition-colors hover:bg-nuit-800 hover:text-white"
+          >
+            <Bell className="size-4" aria-hidden />
+            Notifications
+            {notificationsNonLues > 0 && (
+              <span className="ml-auto rounded-full bg-action-500 px-1.5 py-0.5 text-[11px] font-medium text-white">
+                {notificationsNonLues}
+              </span>
+            )}
+          </Link>
           <div className="px-2 pb-2">
             <p className="truncate text-sm font-medium text-white">
               {utilisateur?.name}
@@ -80,9 +101,18 @@ export default async function LayoutApplication({
       <div className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0">
         <header className="flex items-center gap-3 bg-nuit-900 px-4 py-3 lg:hidden">
           <p className="text-sm font-semibold text-white">Hybride OS</p>
-          <span className="ml-auto truncate text-xs text-nuit-400">
-            {utilisateur?.name}
-          </span>
+          <Link
+            href="/notifications"
+            aria-label={`Notifications${notificationsNonLues > 0 ? ` (${notificationsNonLues} non lues)` : ""}`}
+            className="relative ml-auto p-1 text-nuit-300"
+          >
+            <Bell className="size-5" aria-hidden />
+            {notificationsNonLues > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-action-500 text-[10px] font-medium text-white">
+                {notificationsNonLues > 9 ? "9+" : notificationsNonLues}
+              </span>
+            )}
+          </Link>
         </header>
 
         <main className="min-w-0 flex-1">{children}</main>
