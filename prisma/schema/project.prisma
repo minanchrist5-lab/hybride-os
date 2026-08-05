@@ -31,10 +31,14 @@ model Project {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
-  brand        Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
-  tasks        Task[]
-  deliverables Deliverable[]
-  shareLinks   ShareLink[]
+  brand         Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  tasks         Task[]
+  deliverables  Deliverable[]
+  shareLinks    ShareLink[]
+  budget        Budget?
+  intentNotes   IntentNote[]
+  artDirections ArtDirection[]
+  productions   ProductionDossier[]
 
   @@unique([organizationId, code])
   @@index([brandId, status])

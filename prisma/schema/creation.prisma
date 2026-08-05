@@ -1,0 +1,153 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : CRÉATION
+// Notes d'intention et directions artistiques.
+// ---------------------------------------------------------------------------
+
+/// Les treize rubriques d'une note d'intention, dans l'ordre de lecture :
+/// de la vision d'ensemble jusqu'à la justification de la piste.
+enum RubriqueIntention {
+  VISION
+  INTENTION_STRATEGIQUE
+  INTENTION_CREATIVE
+  INTENTION_REALISATION
+  DIRECTION_PHOTO
+  DIRECTION_VIDEO
+  DIRECTION_CASTING
+  DIRECTION_LUMIERE
+  DIRECTION_DECOR
+  DIRECTION_SON
+  DIRECTION_MONTAGE
+  DIRECTION_COLORIMETRIE
+  JUSTIFICATION
+}
+
+enum StatutCreation {
+  BROUILLON
+  EN_RELECTURE
+  VALIDEE
+  ARCHIVEE
+}
+
+model IntentNote {
+  id             String         @id @default(cuid())
+  organizationId String
+  projectId      String
+  brandId        String
+  titre          String
+  statut         StatutCreation @default(BROUILLON)
+  version        Int            @default(1)
+  auteurId       String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  project  Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sections IntentNoteSection[]
+
+  @@index([projectId])
+  @@index([brandId, statut])
+  @@map("intent_notes")
+}
+
+model IntentNoteSection {
+  id       String            @id @default(cuid())
+  noteId   String
+  rubrique RubriqueIntention
+  contenu  String            @db.Text
+  /// Distingue ce qui a été rédigé de ce qui a été proposé par l'assistant
+  /// et pas encore relu.
+  origine  FieldOrigin       @default(HUMAIN)
+  updatedAt DateTime         @updatedAt
+
+  note IntentNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@unique([noteId, rubrique])
+  @@map("intent_note_sections")
+}
+
+/// Direction artistique d'un projet : un ou plusieurs territoires visuels
+/// entre lesquels le client tranche.
+model ArtDirection {
+  id             String         @id @default(cuid())
+  organizationId String
+  projectId      String
+  brandId        String
+  titre          String
+  statut         StatutCreation @default(BROUILLON)
+  /// Territoire finalement retenu, une fois la décision prise.
+  territoireRetenuId String?
+  auteurId       String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  project     Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  territoires VisualTerritory[]
+
+  @@index([projectId])
+  @@map("art_directions")
+}
+
+/// Un territoire visuel : palette, typographies, mots-clés, principes.
+model VisualTerritory {
+  id             String   @id @default(cuid())
+  artDirectionId String
+  nom            String
+  intention      String?  @db.Text
+  motsCles       String[]
+  /// Codes hexadécimaux, dans l'ordre d'importance.
+  palette        String[]
+  typographies   String[]
+  principesComposition String? @db.Text
+  reglesDeclinaison    String? @db.Text
+  /// Points à vérifier avant de sortir une déclinaison.
+  checklistCoherence   String[]
+  position       Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  artDirection ArtDirection  @relation(fields: [artDirectionId], references: [id], onDelete: Cascade)
+  prompts      ImagePrompt[]
+  references   VisualReference[]
+
+  @@index([artDirectionId, position])
+  @@map("visual_territories")
+}
+
+/// Référence visuelle : image d'inspiration ou exemple validé.
+model VisualReference {
+  id          String   @id @default(cuid())
+  territoryId String
+  legende     String?
+  /// Fichier déposé, ou URL externe si la référence vit ailleurs.
+  assetId     String?
+  url         String?
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  territory VisualTerritory @relation(fields: [territoryId], references: [id], onDelete: Cascade)
+
+  @@index([territoryId])
+  @@map("visual_references")
+}
+
+/// Prompt de génération d'image, rattaché à un territoire.
+///
+/// L'outil est une chaîne libre et non une énumération : le paysage change
+/// trop vite pour qu'une liste fermée tienne plus de quelques mois.
+model ImagePrompt {
+  id          String   @id @default(cuid())
+  territoryId String
+  outil       String   @default("Générique")
+  prompt      String   @db.Text
+  promptNegatif String? @db.Text
+  ratio       String?
+  note        String?  @db.Text
+  /// Rendu obtenu, une fois généré et réimporté.
+  assetId     String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  territory VisualTerritory @relation(fields: [territoryId], references: [id], onDelete: Cascade)
+
+  @@index([territoryId])
+  @@map("image_prompts")
+}

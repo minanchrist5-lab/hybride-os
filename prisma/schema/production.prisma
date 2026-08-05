@@ -1,0 +1,236 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : PRODUCTION
+// Dossiers de tournage : storyboard, shot list, casting, lieux, équipe,
+// matériel, feuille de service, autorisations, postproduction.
+// ---------------------------------------------------------------------------
+
+/// Le type conditionne la checklist : on ne prépare pas un film publicitaire
+/// comme une interview.
+enum TypeProduction {
+  SHOOTING_PHOTO
+  FILM_PUBLICITAIRE
+  SNACK_CONTENT
+  INTERVIEW
+  EVENEMENT
+  MOTION_DESIGN
+  VIDEO_VERTICALE
+  PRODUCTION_IA
+}
+
+enum StatutProduction {
+  PREPARATION
+  PRET_A_TOURNER
+  EN_TOURNAGE
+  POSTPRODUCTION
+  LIVRE
+  ARCHIVE
+}
+
+enum StatutCasting {
+  PRESSENTI
+  CONTACTE
+  RETENU
+  ECARTE
+}
+
+model ProductionDossier {
+  id             String           @id @default(cuid())
+  organizationId String
+  projectId      String
+  brandId        String
+  titre          String
+  type           TypeProduction
+  statut         StatutProduction @default(PREPARATION)
+  resume         String?          @db.Text
+  objectifs      String?          @db.Text
+  concept        String?          @db.Text
+  /// Note d'intention et direction artistique dont découle le dossier.
+  intentNoteId   String?
+  artDirectionId String?
+  reglesNommage  String?
+  responsableId  String?
+  dateTournage   DateTime?
+  createdById    String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  project    Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scenes     ProductionScene[]
+  castings   CastingCandidate[]
+  lieux      ProductionLocation[]
+  equipe     CrewAssignment[]
+  materiel   EquipmentItem[]
+  feuilles   CallSheet[]
+  releases   ImageRelease[]
+  checklist  ProductionChecklistItem[]
+
+  @@index([projectId])
+  @@index([brandId, statut])
+  @@map("production_dossiers")
+}
+
+/// Une scène du storyboard. Les plans sont ses enfants.
+model ProductionScene {
+  id         String   @id @default(cuid())
+  dossierId  String
+  numero     Int
+  titre      String
+  description String? @db.Text
+  lieu       String?
+  position   Int      @default(0)
+
+  dossier ProductionDossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  plans   ProductionShot[]
+
+  @@unique([dossierId, numero])
+  @@map("production_scenes")
+}
+
+/// Un plan de la shot list.
+model ProductionShot {
+  id          String   @id @default(cuid())
+  sceneId     String
+  numero      String
+  valeurPlan  String?
+  mouvement   String?
+  duree       String?
+  description String?  @db.Text
+  /// Vignette de storyboard, dessinée ou générée.
+  assetId     String?
+  tourne      Boolean  @default(false)
+  position    Int      @default(0)
+
+  scene ProductionScene @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+
+  @@index([sceneId, position])
+  @@map("production_shots")
+}
+
+model CastingCandidate {
+  id        String        @id @default(cuid())
+  dossierId String
+  nom       String
+  role      String?
+  statut    StatutCasting @default(PRESSENTI)
+  contact   String?
+  cachet    Int?
+  note      String?       @db.Text
+  photoAssetId String?
+  /// Autorisation de droit à l'image signée et déposée.
+  releaseId String?
+  createdAt DateTime      @default(now())
+
+  dossier ProductionDossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+
+  @@index([dossierId, statut])
+  @@map("casting_candidates")
+}
+
+model ProductionLocation {
+  id            String   @id @default(cuid())
+  dossierId     String
+  nom           String
+  adresse       String?  @db.Text
+  contact       String?
+  cout          Int?
+  autorisationRequise Boolean @default(false)
+  autorisationObtenue Boolean @default(false)
+  note          String?  @db.Text
+  createdAt     DateTime @default(now())
+
+  dossier ProductionDossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+
+  @@index([dossierId])
+  @@map("production_locations")
+}
+
+model CrewAssignment {
+  id        String   @id @default(cuid())
+  dossierId String
+  poste     String
+  nom       String
+  /// Renseigné quand c'est un collaborateur de l'agence.
+  userId    String?
+  contact   String?
+  cachet    Int?
+  createdAt DateTime @default(now())
+
+  dossier ProductionDossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+
+  @@index([dossierId])
+  @@map("crew_assignments")
+}
+
+model EquipmentItem {
+  id         String   @id @default(cuid())
+  dossierId  String
+  libelle    String
+  quantite   Int      @default(1)
+  fournisseur String?
+  cout       Int?
+  confirme   Boolean  @default(false)
+
+  dossier ProductionDossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+
+  @@index([dossierId])
+  @@map("equipment_items")
+}
+
+/// Feuille de service : le document que chacun reçoit la veille.
+model CallSheet {
+  id           String   @id @default(cuid())
+  dossierId    String
+  jour         DateTime
+  lieuPrincipal String?
+  heureAppel   String?
+  heureFin     String?
+  meteo        String?
+  transport    String?  @db.Text
+  restauration String?  @db.Text
+  hebergement  String?  @db.Text
+  contactUrgence String?
+  consignes    String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  dossier ProductionDossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+
+  @@unique([dossierId, jour])
+  @@map("call_sheets")
+}
+
+/// Autorisation de droit à l'image, pour une personne ou un lieu.
+model ImageRelease {
+  id         String   @id @default(cuid())
+  dossierId  String
+  sujet      String
+  type       String   @default("PERSONNE")
+  signe      Boolean  @default(false)
+  signeLe    DateTime?
+  /// Document signé, déposé dans le stockage de fichiers.
+  assetId    String?
+  note       String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  dossier ProductionDossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+
+  @@index([dossierId, signe])
+  @@map("image_releases")
+}
+
+/// Point de checklist, instancié à la création du dossier selon son type.
+model ProductionChecklistItem {
+  id        String    @id @default(cuid())
+  dossierId String
+  rubrique  String
+  libelle   String
+  fait      Boolean   @default(false)
+  faitLe    DateTime?
+  faitParId String?
+  position  Int       @default(0)
+
+  dossier ProductionDossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+
+  @@index([dossierId, fait])
+  @@map("production_checklist_items")
+}

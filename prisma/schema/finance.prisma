@@ -1,0 +1,205 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : FINANCE
+// Budgets à scénarios, lignes budgétaires, devis versionnés, coûts réels.
+//
+// Devise pivot : le franc CFA. Tous les montants sont des entiers — le XOF
+// n'a pas de subdivision, et travailler en entiers évite les erreurs
+// d'arrondi qui font qu'un devis ne tombe pas juste.
+// ---------------------------------------------------------------------------
+
+enum NiveauScenario {
+  ESSENTIEL
+  RECOMMANDE
+  PREMIUM
+}
+
+enum CategorieBudget {
+  HONORAIRES
+  PRODUCTION
+  ACHAT_MEDIA
+  PRESTATAIRE
+  DEPLACEMENT
+  MATERIEL
+  IMPRESSION
+  IMPREVUS
+  AUTRE
+}
+
+enum StatutLigne {
+  PREVUE
+  ENGAGEE
+  FACTUREE
+  ANNULEE
+}
+
+enum StatutDevis {
+  BROUILLON
+  VALIDATION_INTERNE
+  ENVOYE
+  ACCEPTE
+  REFUSE
+  EXPIRE
+}
+
+/// Fournisseur ou prestataire. Réutilisé d'un projet à l'autre.
+model Supplier {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  categorie      CategorieBudget?
+  contactNom     String?
+  contactEmail   String?
+  contactTel     String?
+  note           String?  @db.Text
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  lignes BudgetLine[]
+
+  @@index([organizationId, isActive])
+  @@map("suppliers")
+}
+
+/// Taux de taxe configurable. En Côte d'Ivoire, la TVA est à 18 %.
+model TaxRate {
+  id             String   @id @default(cuid())
+  organizationId String
+  label          String
+  /// Pourcentage en centièmes : 1800 = 18,00 %. Entier pour la même raison
+  /// que les montants.
+  tauxCentiemes  Int
+  isDefault      Boolean  @default(false)
+  isActive       Boolean  @default(true)
+
+  lignes BudgetLine[]
+
+  @@index([organizationId, isActive])
+  @@map("tax_rates")
+}
+
+/// Budget d'un projet. Porte plusieurs scénarios comparables.
+model Budget {
+  id             String   @id @default(cuid())
+  organizationId String
+  projectId      String
+  brandId        String
+  devise         String   @default("XOF")
+  note           String?  @db.Text
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  project   Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scenarios BudgetScenario[]
+  devis     Quote[]
+
+  @@unique([projectId])
+  @@index([brandId])
+  @@map("budgets")
+}
+
+/// Un des trois niveaux d'offre. Le client choisit entre des périmètres,
+/// pas entre des remises.
+model BudgetScenario {
+  id        String         @id @default(cuid())
+  budgetId  String
+  niveau    NiveauScenario
+  name      String
+  resume    String?        @db.Text
+  createdAt DateTime       @default(now())
+
+  budget Budget       @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  lignes BudgetLine[]
+  devis  Quote[]
+
+  @@unique([budgetId, niveau])
+  @@map("budget_scenarios")
+}
+
+/// Ligne budgétaire : les douze colonnes demandées.
+///
+/// Le coût est ce que l'agence paie, le prix de vente ce que le client
+/// paie. La marge se déduit — elle n'est jamais saisie, pour qu'elle ne
+/// puisse pas contredire les deux autres.
+model BudgetLine {
+  id            String          @id @default(cuid())
+  scenarioId    String
+  categorie     CategorieBudget
+  description   String          @db.Text
+  quantite      Int             @default(1)
+  unite         String          @default("forfait")
+  coutUnitaire  Int             @default(0)
+  prixVente     Int             @default(0)
+  /// Remise en centièmes de pourcent : 500 = 5,00 %.
+  remiseCentiemes Int           @default(0)
+  taxRateId     String?
+  supplierId    String?
+  responsableId String?
+  statut        StatutLigne     @default(PREVUE)
+  /// Devis fournisseur, facture ou bon de commande.
+  justificatifAssetId String?
+  position      Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  scenario BudgetScenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  taxRate  TaxRate?       @relation(fields: [taxRateId], references: [id], onDelete: SetNull)
+  supplier Supplier?      @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  couts    ActualCost[]
+
+  @@index([scenarioId, position])
+  @@map("budget_lines")
+}
+
+/// Coût réellement engagé, à comparer au prévisionnel de la ligne.
+model ActualCost {
+  id           String   @id @default(cuid())
+  budgetLineId String
+  montant      Int
+  dateDepense  DateTime
+  note         String?  @db.Text
+  justificatifAssetId String?
+  saisiParId   String?
+  createdAt    DateTime @default(now())
+
+  ligne BudgetLine @relation(fields: [budgetLineId], references: [id], onDelete: Cascade)
+
+  @@index([budgetLineId])
+  @@map("actual_costs")
+}
+
+/// Devis client, figé à partir d'un scénario.
+///
+/// Le contenu est recopié dans `lignesFigees` à l'émission : un devis
+/// envoyé ne doit pas changer parce que quelqu'un a retouché le budget
+/// derrière.
+model Quote {
+  id             String      @id @default(cuid())
+  organizationId String
+  budgetId       String
+  scenarioId     String?
+  numero         String
+  version        Int         @default(1)
+  statut         StatutDevis @default(BROUILLON)
+  objet          String?
+  conditions     String?     @db.Text
+  validJusquau   DateTime?
+  lignesFigees   Json?
+  totalHT        Int         @default(0)
+  totalTaxes     Int         @default(0)
+  totalTTC       Int         @default(0)
+  clientContactId String?
+  emisLe         DateTime?
+  decideLe       DateTime?
+  decisionNote   String?     @db.Text
+  createdById    String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  budget   Budget          @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  scenario BudgetScenario? @relation(fields: [scenarioId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, numero, version])
+  @@index([budgetId])
+  @@map("quotes")
+}
