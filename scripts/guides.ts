@@ -190,6 +190,18 @@ ${alertes.join("\n")}
 `
     : ""
 }
+## Où trouver le reste
+
+Tous les modules sont ouverts dès votre première connexion — il n'y a rien à
+activer. Ce qui change de l'un à l'autre, c'est ce qu'il faut avoir avant d'y
+entrer : **${URL_APPLICATION}/guide** liste chaque module, son prérequis et sa
+première action.
+
+Le point qui bloque le plus souvent : **un projet ne se crée pas à la main**.
+Il naît d'un brief qualifié que l'on lance. Tant qu'aucun brief n'a été lancé,
+Création, Budgets et Production restent vides — il leur manque un projet, ce
+n'est pas une panne.
+
 ## Deux choses à savoir
 
 **Les passeports de marque sont des propositions.** Ton, piliers éditoriaux,

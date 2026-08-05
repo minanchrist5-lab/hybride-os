@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { exigerActeur } from "@/lib/auth/session";
-import { peut } from "@/lib/auth/permissions";
+import { peut, peutVoirMarque } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
 import { claude, MODELE_CLAUDE, IA_CONFIGUREE, messageErreurIA } from "@/lib/claude";
 
@@ -179,4 +179,133 @@ export async function supprimerBrainstorming(formData: FormData): Promise<void> 
   await prisma.brainstorming.delete({ where: { id: seance.id } });
   revalidatePath("/brainstormings");
   redirect("/brainstormings");
+}
+
+// ---------------------------------------------------------------------------
+// Contributions de l'équipe
+//
+// L'assistant amorce la séance ; l'équipe la nourrit. Toute personne qui voit
+// la marque peut contribuer — restreindre l'idéation aux seuls animateurs
+// viderait l'exercice de son sens. En revanche, trier ce qui est retenu est
+// une décision d'animation : elle demande « brainstorm.animer ».
+// ---------------------------------------------------------------------------
+
+export type EtatContribution = { erreur?: string };
+
+const TYPES_CONTRIBUTION = ["IDEE", "QUESTION", "REFERENCE", "RISQUE"] as const;
+type TypeContribution = (typeof TYPES_CONTRIBUTION)[number];
+
+/** Séance visible par l'acteur, ou null. Facteur commun aux trois actions. */
+async function seanceAccessible(id: string, organizationId: string) {
+  const seance = await prisma.brainstorming.findFirst({
+    where: { id, organizationId },
+    select: { id: true, brandId: true },
+  });
+  if (!seance) return null;
+  return seance;
+}
+
+export async function ajouterContribution(
+  _precedent: EtatContribution,
+  data: FormData,
+): Promise<EtatContribution> {
+  const acteur = await exigerActeur();
+
+  const brainstormingId = String(data.get("brainstormingId") ?? "");
+  const contenu = String(data.get("contenu") ?? "").trim();
+  const typeBrut = String(data.get("type") ?? "IDEE");
+  const type: TypeContribution = TYPES_CONTRIBUTION.includes(
+    typeBrut as TypeContribution,
+  )
+    ? (typeBrut as TypeContribution)
+    : "IDEE";
+
+  if (contenu.length < 3) {
+    return { erreur: "Écrivez votre idée avant de l'ajouter." };
+  }
+  if (contenu.length > 2000) {
+    return { erreur: "Contribution trop longue (2000 caractères maximum)." };
+  }
+
+  const seance = await seanceAccessible(brainstormingId, acteur.organizationId);
+  if (!seance) return { erreur: "Séance introuvable." };
+
+  // Voir la marque suffit pour contribuer ; c'est la portée du portefeuille
+  // qui protège, pas une permission d'écriture supplémentaire.
+  if (!peutVoirMarque(acteur, seance.brandId)) {
+    return { erreur: "Séance introuvable." };
+  }
+
+  await prisma.brainstormingContribution.create({
+    data: {
+      brainstormingId: seance.id,
+      authorId: acteur.id,
+      type,
+      contenu,
+    },
+  });
+
+  revalidatePath(`/brainstormings/${seance.id}`);
+  return {};
+}
+
+/** Marque ou démarque une contribution comme retenue. Réservé à l'animation. */
+export async function basculerRetenue(data: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(data.get("id") ?? "");
+  if (!id) return;
+
+  const contribution = await prisma.brainstormingContribution.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      retenue: true,
+      brainstorming: { select: { id: true, brandId: true, organizationId: true } },
+    },
+  });
+  if (!contribution) return;
+  if (contribution.brainstorming.organizationId !== acteur.organizationId) return;
+  if (!peut(acteur, "brainstorm.animer", { brandId: contribution.brainstorming.brandId })) {
+    return;
+  }
+
+  await prisma.brainstormingContribution.update({
+    where: { id },
+    data: { retenue: !contribution.retenue },
+  });
+
+  revalidatePath(`/brainstormings/${contribution.brainstorming.id}`);
+}
+
+/**
+ * Retire une contribution.
+ *
+ * Chacun peut retirer la sienne ; l'animateur peut retirer celles des autres,
+ * parce qu'il lui faut pouvoir nettoyer une séance. Personne d'autre.
+ */
+export async function supprimerContribution(data: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(data.get("id") ?? "");
+  if (!id) return;
+
+  const contribution = await prisma.brainstormingContribution.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      authorId: true,
+      brainstorming: { select: { id: true, brandId: true, organizationId: true } },
+    },
+  });
+  if (!contribution) return;
+  if (contribution.brainstorming.organizationId !== acteur.organizationId) return;
+
+  const sienne = contribution.authorId === acteur.id;
+  const anime = peut(acteur, "brainstorm.animer", {
+    brandId: contribution.brainstorming.brandId,
+  });
+  if (!sienne && !anime) return;
+
+  await prisma.brainstormingContribution.delete({ where: { id } });
+
+  revalidatePath(`/brainstormings/${contribution.brainstorming.id}`);
 }

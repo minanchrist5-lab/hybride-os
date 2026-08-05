@@ -230,3 +230,125 @@ export async function supprimerBrief(formData: FormData): Promise<void> {
   revalidatePath("/brief-lab");
   redirect("/brief-lab");
 }
+
+/**
+ * Lance un projet depuis un brief qualifié.
+ *
+ * C'est le passage de l'analyse au travail : le brief cesse d'être un
+ * document et devient un dossier avec un code, un responsable et un
+ * échéancier. Le lien est conservé dans les deux sens — on doit toujours
+ * pouvoir remonter du projet au brief qui l'a déclenché.
+ *
+ * Un brief ne se lance qu'une fois. La contrainte d'unicité sur `briefId`
+ * le garantit en base ; la vérification ci-dessous évite simplement de
+ * présenter une erreur technique à qui double-clique.
+ */
+export async function lancerProjet(formData: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+
+  const brief = await prisma.brief.findFirst({
+    where: { id, organizationId: acteur.organizationId },
+    select: {
+      id: true,
+      titre: true,
+      statut: true,
+      synthese: true,
+      brandId: true,
+      brand: { select: { name: true } },
+      projet: { select: { id: true } },
+    },
+  });
+
+  if (!brief) return;
+  if (!peut(acteur, "brief.qualifier", { brandId: brief.brandId })) return;
+
+  // Déjà lancé : on renvoie vers le projet plutôt que d'en créer un second.
+  if (brief.projet) redirect(`/projets/${brief.projet.id}`);
+
+  // Un brief encore en brouillon n'a pas été analysé : le lancer
+  // reviendrait à ouvrir un dossier sur une intention non qualifiée.
+  if (brief.statut !== "QUALIFIE") return;
+
+  // Code lisible : préfixe marque, année, numéro d'ordre dans l'année.
+  const annee = new Date().getFullYear();
+  const prefixe = brief.brand.name
+    .toUpperCase()
+    // NFD sépare la lettre de son accent ; le filtre suivant supprime
+    // l'accent au même titre que tout caractère hors A-Z0-9.
+    .normalize("NFD")
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 6) || "PROJ";
+
+  const deja = await prisma.project.count({
+    where: {
+      organizationId: acteur.organizationId,
+      code: { startsWith: `${prefixe}-${annee}-` },
+    },
+  });
+
+  let code = `${prefixe}-${annee}-${String(deja + 1).padStart(3, "0")}`;
+  // Un projet supprimé laisse un trou dans le compteur : on avance jusqu'au
+  // premier code réellement libre plutôt que d'échouer sur un doublon.
+  for (let essai = deja + 1; essai < deja + 100; essai += 1) {
+    const candidat = `${prefixe}-${annee}-${String(essai).padStart(3, "0")}`;
+    const pris = await prisma.project.findFirst({
+      where: { organizationId: acteur.organizationId, code: candidat },
+      select: { id: true },
+    });
+    if (!pris) {
+      code = candidat;
+      break;
+    }
+  }
+
+  const projet = await prisma.project.create({
+    data: {
+      organizationId: acteur.organizationId,
+      brandId: brief.brandId,
+      briefId: brief.id,
+      code,
+      name: brief.titre,
+      description: brief.synthese,
+      status: "A_QUALIFIER",
+      // Celui qui lance le projet en devient responsable par défaut ;
+      // cela se change ensuite depuis la fiche projet.
+      ownerId: acteur.id,
+      createdById: acteur.id,
+    },
+    select: { id: true },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      organizationId: acteur.organizationId,
+      actorType: "USER",
+      actorId: acteur.id,
+      action: "projet.lance_depuis_brief",
+      entityType: "Project",
+      entityId: projet.id,
+      after: { code, briefId: brief.id, titre: brief.titre },
+    },
+  });
+
+  // Événement de domaine : le moteur d'automatisation peut s'en saisir
+  // (créer les tâches d'amorçage, prévenir le DA, poser une échéance).
+  await prisma.domainEvent.create({
+    data: {
+      organizationId: acteur.organizationId,
+      type: "projet.lance",
+      entityType: "Project",
+      entityId: projet.id,
+      brandId: brief.brandId,
+      projectId: projet.id,
+      actorType: "USER",
+      actorId: acteur.id,
+      payload: { code, briefId: brief.id },
+    },
+  });
+
+  revalidatePath("/projets");
+  revalidatePath(`/brief-lab/${brief.id}`);
+  redirect(`/projets/${projet.id}`);
+}

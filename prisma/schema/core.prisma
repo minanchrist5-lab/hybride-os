@@ -72,6 +72,7 @@ model User {
   sessions          Session[]
   roles             UserRole[]
   brandAssignments  BrandAssignment[]
+  contributions     BrainstormingContribution[]
 
   @@index([organizationId, status])
   @@map("users")

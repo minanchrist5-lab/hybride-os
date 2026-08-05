@@ -24,10 +24,46 @@ model Brainstorming {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  brand Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
-  brief Brief? @relation(fields: [briefId], references: [id], onDelete: SetNull)
+  brand         Brand                       @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  brief         Brief?                      @relation(fields: [briefId], references: [id], onDelete: SetNull)
+  contributions BrainstormingContribution[]
 
   @@index([brandId])
   @@index([organizationId])
   @@map("brainstormings")
+}
+
+enum TypeContribution {
+  IDEE
+  QUESTION
+  REFERENCE
+  RISQUE
+}
+
+/// Apport d'un membre de l'équipe à une séance.
+///
+/// L'assistant amorce, l'équipe complète : une séance dont les idées ne
+/// viendraient que de la machine ne serait pas un brainstorming. Les
+/// contributions humaines sont donc des lignes à part entière, attribuées à
+/// leur auteur, et non un commentaire libre au bas d'un texte généré.
+model BrainstormingContribution {
+  id              String           @id @default(cuid())
+  brainstormingId String
+  /// Nul si l'auteur a quitté l'agence : l'idée reste, la séance garde son
+  /// historique complet.
+  authorId        String?
+  type            TypeContribution @default(IDEE)
+  contenu         String           @db.Text
+  /// Retenue par l'animateur pour la suite (recommandation, création).
+  /// C'est le tri qui fait la valeur d'une séance, pas le volume d'idées.
+  retenue         Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  brainstorming Brainstorming @relation(fields: [brainstormingId], references: [id], onDelete: Cascade)
+  author        User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([brainstormingId, retenue])
+  @@index([authorId])
+  @@map("brainstorming_contributions")
 }

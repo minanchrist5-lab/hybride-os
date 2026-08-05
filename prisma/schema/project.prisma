@@ -17,6 +17,10 @@ model Project {
   id             String        @id @default(cuid())
   organizationId String
   brandId        String
+  /// Brief dont ce projet est issu. Un brief ne se lance qu'une fois : la
+  /// contrainte d'unicité empêche qu'un double clic crée deux projets pour
+  /// le même brief, et le lien reste consultable dans les deux sens.
+  briefId        String?       @unique
   code           String
   name           String
   description    String?       @db.Text
@@ -32,6 +36,9 @@ model Project {
   updatedAt      DateTime      @updatedAt
 
   brand         Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  // Le projet survit à la suppression de son brief : le travail lancé ne
+  // disparaît pas parce qu'on a fait le ménage dans les briefs.
+  brief         Brief?        @relation(fields: [briefId], references: [id], onDelete: SetNull)
   tasks         Task[]
   deliverables  Deliverable[]
   shareLinks    ShareLink[]

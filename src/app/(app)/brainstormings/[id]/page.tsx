@@ -8,6 +8,7 @@ import { Page } from "@/components/ui/page";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { formaterDate } from "@/lib/utils";
 import { SupprimerBrainstorming } from "./supprimer-brainstorming";
+import { Contributions } from "./contributions";
 
 export const metadata = { title: "Brainstorming — Hybride OS" };
 
@@ -38,6 +39,18 @@ export default async function PageBrainstorming({
       brandId: true,
       brand: { select: { name: true } },
       brief: { select: { id: true, titre: true } },
+      contributions: {
+        orderBy: [{ retenue: "desc" }, { createdAt: "asc" }],
+        select: {
+          id: true,
+          type: true,
+          contenu: true,
+          retenue: true,
+          authorId: true,
+          createdAt: true,
+          author: { select: { name: true } },
+        },
+      },
     },
   });
 
@@ -47,6 +60,16 @@ export default async function PageBrainstorming({
     brandId: seance.brandId,
   });
   const contenu = (seance.contenu ?? {}) as Contenu;
+
+  const contributions = seance.contributions.map((c) => ({
+    id: c.id,
+    type: c.type,
+    contenu: c.contenu,
+    retenue: c.retenue,
+    auteur: c.author?.name ?? null,
+    sienne: c.authorId === acteur.id,
+    createdAt: formaterDate(c.createdAt),
+  }));
 
   return (
     <Page
@@ -143,6 +166,20 @@ export default async function PageBrainstorming({
           </CardBody>
         </Card>
       )}
+
+      <Card className="mt-4">
+        <CardHeader
+          titre="Apports de l'équipe"
+          sousTitre="L'assistant amorce, l'équipe complète. Chacun peut ajouter une idée, une question, une référence ou signaler un risque."
+        />
+        <CardBody>
+          <Contributions
+            brainstormingId={seance.id}
+            contributions={contributions}
+            peutAnimer={peutSupprimer}
+          />
+        </CardBody>
+      </Card>
     </Page>
   );
 }

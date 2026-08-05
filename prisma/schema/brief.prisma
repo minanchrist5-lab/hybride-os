@@ -35,6 +35,8 @@ model Brief {
   brand           Brand            @relation(fields: [brandId], references: [id], onDelete: Cascade)
   recommandations Recommandation[]
   brainstormings  Brainstorming[]
+  /// Projet lancé depuis ce brief, s'il l'a été.
+  projet          Project?
 
   @@index([brandId, statut])
   @@index([organizationId])

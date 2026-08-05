@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { STATUT_BRIEF, tonStatut } from "@/lib/libelles";
 import { formaterDate } from "@/lib/utils";
 import { SupprimerBrief } from "./supprimer-brief";
+import { LancerProjet } from "./lancer-projet";
 
 export const metadata = { title: "Brief — Hybride OS" };
 
@@ -45,12 +46,17 @@ export default async function PageBrief({
       genereLe: true,
       brandId: true,
       brand: { select: { name: true } },
+      projet: { select: { id: true, code: true, name: true } },
     },
   });
 
   if (!brief || !peutVoirMarque(acteur, brief.brandId)) notFound();
 
   const peutSupprimer = peut(acteur, "brief.creer", { brandId: brief.brandId });
+  const peutLancer =
+    peut(acteur, "brief.qualifier", { brandId: brief.brandId }) &&
+    brief.statut === "QUALIFIE" &&
+    !brief.projet;
   const analyse = (brief.analyse ?? {}) as Analyse;
 
   return (
@@ -65,6 +71,45 @@ export default async function PageBrief({
       >
         <ArrowLeft className="size-4" /> Tous les briefs
       </Link>
+
+      {/* Suite du brief : soit on lance le projet, soit on rejoint celui
+          qui l'a déjà été. Un brief qualifié sans suite visible est une
+          impasse — l'écran doit toujours montrer le pas suivant. */}
+      {brief.projet ? (
+        <Card className="mb-4 border-succes-500/30">
+          <CardBody className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-nuit-900">
+                Projet lancé depuis ce brief
+              </p>
+              <p className="mt-0.5 text-sm text-nuit-500">
+                <code className="text-xs">{brief.projet.code}</code> ·{" "}
+                {brief.projet.name}
+              </p>
+            </div>
+            <Link
+              href={`/projets/${brief.projet.id}`}
+              className="text-sm font-medium text-action-500 hover:underline"
+            >
+              Ouvrir le projet
+            </Link>
+          </CardBody>
+        </Card>
+      ) : peutLancer ? (
+        <Card className="mb-4">
+          <CardBody className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-nuit-900">
+                Ce brief est qualifié
+              </p>
+              <p className="mt-0.5 text-sm text-nuit-500">
+                Le lancer crée un projet rattaché, dont vous serez responsable.
+              </p>
+            </div>
+            <LancerProjet id={brief.id} />
+          </CardBody>
+        </Card>
+      ) : null}
 
       <div className="mb-4 flex items-center gap-2">
         <Badge ton={tonStatut(brief.statut)}>

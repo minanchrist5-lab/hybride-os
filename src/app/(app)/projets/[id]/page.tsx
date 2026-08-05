@@ -43,6 +43,9 @@ export default async function PageProjet({
     where: { id, organizationId: acteur.organizationId },
     include: {
       brand: { select: { id: true, name: true, slug: true } },
+      // Le brief d'origine, quand le projet en vient : savoir ce que le
+      // client a réellement demandé vaut mieux que le titre du projet.
+      brief: { select: { id: true, titre: true } },
       tasks: {
         orderBy: [{ position: "asc" }, { dueDate: "asc" }],
         select: {
@@ -113,6 +116,18 @@ export default async function PageProjet({
         <ArrowLeft className="size-4" aria-hidden />
         Tous les projets
       </Link>
+
+      {projet.brief && (
+        <p className="mb-4 text-sm text-nuit-500">
+          Lancé depuis le brief{" "}
+          <Link
+            href={`/brief-lab/${projet.brief.id}`}
+            className="font-medium text-action-500 hover:underline"
+          >
+            {projet.brief.titre}
+          </Link>
+        </p>
+      )}
 
       <header className="mb-6">
         <div className="flex flex-wrap items-center gap-2">

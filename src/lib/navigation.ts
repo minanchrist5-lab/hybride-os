@@ -92,4 +92,6 @@ export const NAVIGATION: EntreeNavigation[] = [
     phase: 1,
     permission: "admin.utilisateurs",
   },
+  // Sans permission : comprendre comment l'outil s'utilise ne se restreint pas.
+  { libelle: "Guide", href: "/guide", icone: "BookOpen", phase: 1 },
 ];
