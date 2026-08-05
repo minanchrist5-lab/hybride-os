@@ -61,7 +61,7 @@ export const NAVIGATION: EntreeNavigation[] = [
     disponible: true,
     permission: "editorial.produire",
   },
-  { libelle: "Production", href: "/production", icone: "Clapperboard", phase: 2 },
+  { libelle: "Production", href: "/production", icone: "Clapperboard", phase: 1 },
   {
     libelle: "Budgets et devis",
     href: "/budgets",
