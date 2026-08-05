@@ -52,7 +52,7 @@ export const NAVIGATION: EntreeNavigation[] = [
     disponible: true,
     permission: "recommandation.creer",
   },
-  { libelle: "Création", href: "/creation", icone: "Palette", phase: 2 },
+  { libelle: "Création", href: "/creation", icone: "Palette", phase: 1 },
   {
     libelle: "Calendriers",
     href: "/calendriers",
