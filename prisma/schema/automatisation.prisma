@@ -1,0 +1,84 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : AUTOMATISATION
+// Déclencheur → conditions → action → responsable → délai → journal.
+//
+// Le moteur consomme les événements de domaine : rien n'est déclenché par
+// un appel direct depuis un écran, sans quoi une même règle se
+// déclencherait ou non selon le chemin emprunté par l'utilisateur.
+// ---------------------------------------------------------------------------
+
+enum StatutExecution {
+  SUCCES
+  ECHEC
+  IGNOREE
+}
+
+/// Règle d'automatisation.
+///
+/// `actions` est un tableau JSON d'actions du catalogue
+/// (src/lib/automatisation/catalogue.ts), exécutées dans l'ordre.
+model AutomationRule {
+  id             String   @id @default(cuid())
+  organizationId String
+  libelle        String
+  description    String?  @db.Text
+
+  /// Type d'événement écouté, ex. « brief.analyse ». Nul si la règle est
+  /// déclenchée par planification plutôt que par événement.
+  declencheur    String?
+  /// Expression cron pour les règles planifiées (revue du vendredi…).
+  cron           String?
+  timezone       String   @default("Africa/Abidjan")
+
+  /// Conditions évaluées sur la charge utile de l'événement.
+  conditions     Json     @default("[]")
+  actions        Json     @default("[]")
+
+  /// Destinataire par défaut des notifications produites.
+  responsableId  String?
+  /// Report en minutes entre le déclenchement et l'exécution.
+  delaiMinutes   Int      @default(0)
+
+  /// Une règle produisant un effet hors de l'agence (email, publication)
+  /// reste inactive tant qu'un administrateur ne l'a pas explicitement
+  /// activée. C'est la garantie qu'aucun message ne part tout seul.
+  effetExterne   Boolean  @default(false)
+  active         Boolean  @default(false)
+  isSystem       Boolean  @default(false)
+
+  dernierLancement DateTime?
+  prochainLancement DateTime?
+
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  executions AutomationRun[]
+
+  @@index([organizationId, active])
+  @@index([declencheur])
+  @@map("automation_rules")
+}
+
+/// Trace d'exécution : ce qui a été produit, ou pourquoi rien ne l'a été.
+model AutomationRun {
+  id             String          @id @default(cuid())
+  ruleId         String
+  organizationId String
+  /// Événement déclencheur, nul pour une exécution planifiée.
+  eventId        String?
+  statut         StatutExecution
+  /// Description lisible de ce qui a été fait, action par action.
+  actionsProduites Json          @default("[]")
+  erreur         String?         @db.Text
+  /// Motif d'un IGNOREE : conditions non remplies, règle inactive…
+  motif          String?
+  dureeMs        Int?
+  executeLe      DateTime        @default(now())
+
+  rule AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+
+  @@index([ruleId, executeLe])
+  @@index([organizationId, executeLe])
+  @@map("automation_runs")
+}

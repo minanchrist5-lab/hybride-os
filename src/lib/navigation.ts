@@ -75,7 +75,7 @@ export const NAVIGATION: EntreeNavigation[] = [
     libelle: "Automatisations",
     href: "/automatisations",
     icone: "Workflow",
-    phase: 3,
+    phase: 1,
     permission: "automatisation.gerer",
   },
   {
