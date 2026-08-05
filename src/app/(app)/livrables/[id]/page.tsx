@@ -8,6 +8,7 @@ import { Page } from "@/components/ui/page";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EtatVide } from "@/components/ui/states";
+import { DeposerVersion } from "./deposer";
 import { STATUT_LIVRABLE, tonStatut } from "@/lib/libelles";
 import { formaterDate } from "@/lib/utils";
 import { CircuitValidation } from "./circuit";
@@ -39,7 +40,13 @@ export default async function PageLivrable({
       project: { select: { id: true, name: true, code: true } },
       versions: {
         orderBy: { version: "desc" },
-        select: { id: true, version: true, notes: true, createdAt: true },
+        select: {
+          id: true,
+          version: true,
+          notes: true,
+          createdAt: true,
+          assetId: true,
+        },
       },
       approvals: {
         orderBy: [{ requestedAt: "desc" }],
@@ -90,6 +97,10 @@ export default async function PageLivrable({
       ...commentaires.map((c) => c.authorId),
     ]),
   ].filter((x): x is string => Boolean(x));
+
+  const peutDeposer = peut(acteur, "livrable.soumettre", {
+    brandId: livrable.brandId,
+  });
 
   const membres = await prisma.user.findMany({
     where: { organizationId: acteur.organizationId, status: { not: "SUSPENDU" } },
@@ -281,12 +292,26 @@ export default async function PageLivrable({
               <ul className="divide-y divide-border-subtle">
                 {livrable.versions.map((version) => (
                   <li key={version.id} className="px-5 py-2.5">
-                    <p className="text-sm font-medium text-nuit-900">
-                      Version {version.version}
-                    </p>
-                    <p className="text-xs text-nuit-500">
-                      {formaterDate(version.createdAt)}
-                    </p>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-nuit-900">
+                          Version {version.version}
+                        </p>
+                        <p className="text-xs text-nuit-500">
+                          {formaterDate(version.createdAt)}
+                        </p>
+                      </div>
+                      {version.assetId && (
+                        <a
+                          href={`/api/fichiers/${version.assetId}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="shrink-0 text-sm font-medium text-action-600 hover:text-action-700"
+                        >
+                          Ouvrir
+                        </a>
+                      )}
+                    </div>
                     {version.notes && (
                       <p className="mt-1 text-sm text-nuit-600">
                         {version.notes}
@@ -298,6 +323,18 @@ export default async function PageLivrable({
             )}
           </CardBody>
         </Card>
+
+        {peutDeposer && (
+          <Card>
+            <CardHeader
+              titre="Déposer une version"
+              sousTitre="Le dépôt n'écrase rien : les versions précédentes restent consultables."
+            />
+            <CardBody>
+              <DeposerVersion livrableId={livrable.id} />
+            </CardBody>
+          </Card>
+        )}
       </div>
     </Page>
   );

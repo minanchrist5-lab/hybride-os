@@ -5,6 +5,7 @@ import { z } from "zod";
 import { exigerActeur } from "@/lib/auth/session";
 import { peut } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
+import { deposerFichier } from "@/lib/fichiers";
 import { ApprovalLevel, DeliverableStatus } from "@/generated/prisma/enums";
 
 /**
@@ -462,4 +463,74 @@ export async function ajouterCommentaire(
 
   rafraichir(livrable.projectId, livrable.id);
   return {};
+}
+
+// ---------------------------------------------------------------------------
+// Dépôt de fichiers
+// ---------------------------------------------------------------------------
+
+export type EtatDepot = { erreur?: string; message?: string };
+
+/**
+ * Dépose une version de création sur un livrable.
+ *
+ * Chaque dépôt crée une `DeliverableVersion` numérotée ET une version du
+ * fichier : le livrable avance d'un cran, l'historique reste intact.
+ */
+export async function deposerVersionLivrable(
+  _etat: EtatDepot,
+  formData: FormData,
+): Promise<EtatDepot> {
+  const acteur = await exigerActeur();
+  const livrableId = String(formData.get("livrableId") ?? "");
+
+  const livrable = await livrableAutorise(acteur, livrableId);
+  if (!livrable) return { erreur: "Livrable introuvable." };
+
+  if (!peut(acteur, "livrable.soumettre", { brandId: livrable.brandId })) {
+    return { erreur: "Vous n'avez pas le droit de déposer une version." };
+  }
+
+  const note = String(formData.get("note") ?? "").trim();
+
+  const depot = await deposerFichier(
+    acteur,
+    formData.get("fichier"),
+    { entityType: "Deliverable", entityId: livrable.id },
+    note,
+  );
+  if (!depot.ok) return { erreur: depot.message };
+
+  const version = livrable.currentVersion + 1;
+
+  await prisma.deliverableVersion.create({
+    data: {
+      deliverableId: livrable.id,
+      version,
+      assetId: depot.assetId,
+      notes: note || null,
+      createdById: acteur.id,
+    },
+  });
+
+  await prisma.deliverable.update({
+    where: { id: livrable.id },
+    data: { currentVersion: version },
+  });
+
+  await prisma.domainEvent.create({
+    data: {
+      organizationId: acteur.organizationId,
+      type: "livrable.version_deposee",
+      entityType: "Deliverable",
+      entityId: livrable.id,
+      brandId: livrable.brandId,
+      projectId: livrable.projectId,
+      actorId: acteur.id,
+      payload: { version, assetId: depot.assetId },
+    },
+  });
+
+  rafraichir(livrable.projectId, livrable.id);
+  return { message: `Version ${version} déposée.` };
 }

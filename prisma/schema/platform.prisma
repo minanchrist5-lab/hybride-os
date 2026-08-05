@@ -4,7 +4,12 @@
 // ---------------------------------------------------------------------------
 
 enum AssetStorage {
+  /// Disque local du serveur. Convient au développement ; sur Vercel le
+  /// système de fichiers est éphémère, donc jamais en production.
+  LOCAL
+  /// Stockage objet (Vercel Blob).
   BLOB
+  /// SharePoint via Microsoft Graph, quand l'App Registration sera prête.
   SHAREPOINT
 }
 

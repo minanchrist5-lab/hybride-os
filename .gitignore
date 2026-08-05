@@ -47,3 +47,6 @@ next-env.d.ts
 # Client Prisma généré : recréé par « prisma generate » au postinstall.
 /src/generated/
 
+
+# Fichiers déposés en développement (stockage LOCAL).
+/.stockage/
