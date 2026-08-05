@@ -46,7 +46,7 @@ export const MODULES: Module[] = [
     role: "Le suivi des tâches : cocher, réaffecter, redater. C'est le seul écran où une tâche se modifie.",
     prerequis: null,
     premierPas:
-      "Ajoutez une tâche en une ligne, ou importez un tableur. Les tâches repérées dans un fichier ou un email arrivent en propositions : rien n'entre au tableau sans votre accord.",
+      "Importez votre export PDF de Microsoft Loop. Les tâches de vos marques entrent directement dans votre espace ; celles des autres marques attendent votre décision. Réimportez chaque semaine : les échéances s'actualisent au lieu de se dupliquer.",
     pour: "Tout le monde",
   },
   {

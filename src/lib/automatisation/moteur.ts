@@ -168,6 +168,87 @@ async function executerAction(
       return `Tâche créée : « ${tache.title} ».`;
     }
 
+    case "taches.pour_metier": {
+      // La recommandation dit ce qu'il faut faire ; la création et la
+      // production n'ont pas à la relire pour en extraire ce qui les
+      // concerne. Chaque phase du déroulé devient une tâche, ouverte au
+      // métier visé et affectée à la personne qui tient ce métier sur la
+      // marque.
+      if (evenement.entityType !== "Recommandation") {
+        return "Action réservée à la validation d'une recommandation.";
+      }
+
+      const reco = await prisma.recommandation.findUnique({
+        where: { id: evenement.entityId },
+        select: { titre: true, brandId: true, contenu: true, briefId: true },
+      });
+      if (!reco) return "Recommandation introuvable : aucune tâche ouverte.";
+
+      const corps = (reco.contenu ?? {}) as {
+        phases?: { nom?: string; objectif?: string }[];
+      };
+      const phases = Array.isArray(corps.phases) ? corps.phases : [];
+      if (phases.length === 0) {
+        return "Recommandation sans phases : aucune tâche ouverte.";
+      }
+
+      const metiers = String(p.metiers ?? "DIRECTION_ARTISTIQUE,PRODUCTION")
+        .split(",")
+        .map((m) => m.trim().toUpperCase())
+        .filter(Boolean);
+
+      const delai = Number(p.delaiJours ?? 7);
+      const projet = await prisma.project.findFirst({
+        where: { brandId: reco.brandId, briefId: reco.briefId ?? undefined },
+        select: { id: true },
+      });
+
+      let ouvertes = 0;
+      for (const metier of metiers) {
+        // Le titulaire du métier sur cette marque, s'il existe.
+        const affectation = await prisma.brandAssignment.findFirst({
+          where: { brandId: reco.brandId, metier: metier as never },
+          select: { userId: true },
+        });
+
+        for (const [i, phase] of phases.entries()) {
+          const nom = String(phase.nom ?? `Phase ${i + 1}`).slice(0, 120);
+          const echeance = new Date();
+          echeance.setDate(
+            echeance.getDate() + (Number.isFinite(delai) ? delai : 7) * (i + 1),
+          );
+
+          // Clé stable : rejouer la règle sur la même reco ne recrée rien.
+          const clef = `reco:${evenement.entityId}:${metier}:${i}`;
+          const existante = await prisma.task.findFirst({
+            where: { organizationId: evenement.organizationId, origineRef: clef },
+            select: { id: true },
+          });
+          if (existante) continue;
+
+          await prisma.task.create({
+            data: {
+              organizationId: evenement.organizationId,
+              projectId: projet?.id ?? null,
+              brandId: reco.brandId,
+              title: `${reco.titre} — ${nom}`,
+              description: phase.objectif ? String(phase.objectif) : null,
+              metier: metier as never,
+              assigneeId: affectation?.userId ?? null,
+              dueDate: echeance,
+              status: "A_FAIRE",
+              origineRef: clef,
+            },
+          });
+          ouvertes += 1;
+        }
+      }
+
+      return ouvertes === 0
+        ? "Tâches déjà ouvertes pour cette recommandation."
+        : `${ouvertes} tâche(s) ouverte(s) pour ${metiers.join(" et ")}.`;
+    }
+
     case "projet.changer_statut": {
       if (!evenement.projectId) return "Événement sans projet : statut inchangé.";
       const statut = String(p.statut ?? "");

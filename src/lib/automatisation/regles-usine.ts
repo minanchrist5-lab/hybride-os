@@ -168,4 +168,21 @@ export const REGLES_USINE: RegleUsine[] = [
     conditions: [],
     actions: [{ type: "rapport.hebdomadaire" }],
   },
+  {
+    key: "reco_validee_taches_metiers",
+    libelle: "Recommandation validée : ouvrir les tâches création et production",
+    description:
+      "Dès qu'une recommandation est validée, chaque phase du déroulé devient une tâche pour la direction artistique et pour la production, affectée au titulaire du métier sur la marque. Les deux métiers n'ont plus à relire la reco pour savoir ce qui leur revient.",
+    declencheur: "recommandation.validee",
+    conditions: [],
+    actions: [
+      {
+        type: "taches.pour_metier",
+        parametres: {
+          metiers: "DIRECTION_ARTISTIQUE,PRODUCTION",
+          delaiJours: "7",
+        },
+      },
+    ],
+  },
 ];

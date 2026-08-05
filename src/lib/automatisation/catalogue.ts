@@ -14,6 +14,7 @@ export const DECLENCHEURS = {
   "projet.cree": "Un projet est créé",
   "projet.livre": "Un projet est livré",
   "piste.retenue": "Une piste créative est retenue",
+  "recommandation.validee": "Une recommandation est validée",
   "devis.emis": "Un devis est émis",
   "devis.approuve": "Un devis est approuvé",
   "livrable.soumis": "Un livrable part en validation",
@@ -52,6 +53,13 @@ export const ACTIONS = {
     detail: "Crée une tâche sur le projet concerné.",
     effetExterne: false,
     parametres: ["titre", "metier", "delaiJours"],
+  },
+  "taches.pour_metier": {
+    libelle: "Ouvrir les tâches d'un métier depuis la recommandation",
+    detail:
+      "Crée, pour chaque métier visé, une tâche par phase du dispositif recommandé. La création et la production n'ont plus à relire la reco pour savoir ce qui leur revient.",
+    effetExterne: false,
+    parametres: ["metiers", "delaiJours"],
   },
   "taches.depuis_modele": {
     libelle: "Créer un lot de tâches depuis un modèle",

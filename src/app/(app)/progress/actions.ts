@@ -6,7 +6,12 @@ import { peut, peutVoirMarque, type Acteur } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
 import type { TaskStatus } from "@/generated/prisma/enums";
 import { extraireDepuisExcel, extraireDepuisPdf } from "@/lib/progress/extraction";
-import { enregistrerPropositions } from "@/lib/progress/ingestion";
+import {
+  enregistrerPropositions,
+  appliquerExportLoop,
+} from "@/lib/progress/ingestion";
+import { lireExportLoop } from "@/lib/progress/loop";
+import { extractText, getDocumentProxy } from "unpdf";
 import { balayerBoiteMail } from "@/lib/progress/email";
 
 /**
@@ -340,6 +345,54 @@ export async function importerFichier(
   }
 
   try {
+    // Un PDF Loop se lit littéralement, sans assistant : c'est plus fiable,
+    // gratuit, et reproductible. On ne bascule sur l'extraction assistée que
+    // si le fichier ne suit pas ce format.
+    if (estPdf) {
+      const pdf = await getDocumentProxy(new Uint8Array(contenu));
+      const { text } = await extractText(pdf, { mergePages: true });
+      const lignes = lireExportLoop(String(text));
+
+      if (lignes.length > 0) {
+        const marques = await prisma.brand.findMany({
+          where: { organizationId: acteur.organizationId },
+          select: { id: true, name: true, client: { select: { name: true } } },
+        });
+
+        const r = await appliquerExportLoop({
+          organizationId: acteur.organizationId,
+          acteurId: acteur.id,
+          mesMarques: acteur.brandIds,
+          nomFichier: nom,
+          lignes,
+          candidats: marques.map((m) => ({
+            id: m.id,
+            nom: m.name,
+            client: m.client?.name ?? null,
+          })),
+          debutMs: debut,
+        });
+
+        revalidatePath("/progress");
+        revalidatePath("/mon-espace");
+
+        const parts: string[] = [];
+        if (r.ajoutees > 0) parts.push(`${r.ajoutees} ajoutée(s) à votre espace`);
+        if (r.actualisees > 0) parts.push(`${r.actualisees} actualisée(s)`);
+        if (r.proposees > 0) parts.push(`${r.proposees} en attente de votre décision`);
+        if (r.ignorees > 0) parts.push(`${r.ignorees} inchangée(s)`);
+
+        const inconnues =
+          r.sectionsInconnues.length > 0
+            ? ` Sections sans marque connue : ${r.sectionsInconnues.join(", ")}.`
+            : "";
+
+        return {
+          succes: `${lignes.length} tâche(s) lue(s) dans « ${nom} » : ${parts.join(", ")}.${inconnues}`,
+        };
+      }
+    }
+
     const extraction = estExcel
       ? await extraireDepuisExcel(contenu, nom)
       : await extraireDepuisPdf(contenu, nom);

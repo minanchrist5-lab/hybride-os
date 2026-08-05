@@ -193,7 +193,7 @@ export async function validerRecommandation(formData: FormData): Promise<void> {
 
   const reco = await prisma.recommandation.findFirst({
     where: { id, organizationId: acteur.organizationId },
-    select: { id: true, brandId: true },
+    select: { id: true, brandId: true, titre: true },
   });
   if (!reco || !peut(acteur, "recommandation.valider", { brandId: reco.brandId })) {
     return;
@@ -202,6 +202,22 @@ export async function validerRecommandation(formData: FormData): Promise<void> {
   await prisma.recommandation.update({
     where: { id: reco.id },
     data: { statut: "VALIDEE", valideePar: acteur.id, valideeLe: new Date() },
+  });
+
+  // Événement de domaine : c'est lui que guette la règle qui ouvre les
+  // tâches de création et de production. La validation reste une décision
+  // humaine ; ce qu'elle déclenche ensuite dépend des règles activées.
+  await prisma.domainEvent.create({
+    data: {
+      organizationId: acteur.organizationId,
+      type: "recommandation.validee",
+      entityType: "Recommandation",
+      entityId: reco.id,
+      brandId: reco.brandId,
+      actorType: "USER",
+      actorId: acteur.id,
+      payload: { titre: reco.titre },
+    },
   });
 
   revalidatePath(`/recommandations/${reco.id}`);

@@ -190,6 +190,14 @@ ${alertes.join("\n")}
 `
     : ""
 }
+## Votre Loop, chaque semaine
+
+Exportez votre planning Microsoft Loop en PDF (**Imprimer → Enregistrer en PDF**)
+et déposez-le dans **Progress**. Les tâches de vos marques entrent directement
+dans votre espace ; celles des autres marques vous sont proposées, à accepter
+ou non. Réimportez la semaine suivante : les échéances s'actualisent, rien ne
+se duplique.
+
 ## Où trouver le reste
 
 Tous les modules sont ouverts dès votre première connexion — il n'y a rien à

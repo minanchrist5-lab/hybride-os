@@ -104,6 +104,11 @@ model Task {
   deliverableId  String?
   /// Ligne budgétaire associée. Relation câblée en phase 2 (module Finance).
   budgetLineId   String?
+  /// Ligne d'origine dans une source externe (export Loop, tableur).
+  /// Stable d'un export à l'autre : elle repose sur la section et le libellé,
+  /// jamais sur le numéro de ligne, qui change à chaque réexport. C'est ce
+  /// qui permet de réimporter un Loop pour actualiser plutôt que dupliquer.
+  origineRef     String?
   createdById    String?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
@@ -118,6 +123,7 @@ model Task {
   blockedBy    TaskDependency[]  @relation("TacheBloquee")
   blocks       TaskDependency[]  @relation("TacheBloquante")
 
+  @@unique([organizationId, origineRef])
   @@index([assigneeId, status])
   @@index([brandId, status])
   @@index([projectId, status])

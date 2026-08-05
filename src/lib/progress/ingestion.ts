@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import type { SourceProposition } from "@/generated/prisma/enums";
 import type { PropositionExtraite, ResultatExtraction } from "./extraction";
+import { rattacherMarque, clefOrigine, type Candidat } from "./rattachement";
 
 /**
  * Enregistrement des propositions issues d'une source.
@@ -108,4 +109,160 @@ async function creerSiNouvelle(
     },
   });
   return true;
+}
+
+// ---------------------------------------------------------------------------
+// Export Loop : actualiser ce qui est à moi, proposer le reste
+// ---------------------------------------------------------------------------
+
+export type ResultatLoop = {
+  actualisees: number;
+  ajoutees: number;
+  proposees: number;
+  ignorees: number;
+  /** Sections du Loop qui ne correspondent à aucune marque connue. */
+  sectionsInconnues: string[];
+};
+
+/**
+ * Applique un export Loop.
+ *
+ * Trois sorts possibles pour une ligne, et un seul principe pour les
+ * départager : **ce qui est déjà à moi s'actualise, ce qui ne l'est pas se
+ * propose.** Un chef de publicité qui réimporte son Loop chaque lundi ne
+ * doit pas avoir à réaccepter quarante tâches qu'il connaît déjà ; mais il
+ * ne doit pas non plus voir apparaître sans son accord le travail d'une
+ * marque qui n'est pas la sienne.
+ *
+ *  1. La tâche existe déjà (même clé d'origine) → on met à jour son échéance.
+ *     C'est le cas courant d'un réimport hebdomadaire.
+ *  2. Elle porte sur une de mes marques → elle entre directement au tableau.
+ *  3. Sinon → proposition, à accepter ou écarter.
+ */
+export async function appliquerExportLoop(options: {
+  organizationId: string;
+  acteurId: string;
+  /** Marques de l'acteur : celles dont les tâches entrent directement. */
+  mesMarques: ReadonlySet<string>;
+  nomFichier: string;
+  lignes: {
+    section: string;
+    titre: string;
+    echeance?: Date;
+    statut?: string;
+  }[];
+  candidats: Candidat[];
+  debutMs: number;
+}): Promise<ResultatLoop> {
+  const {
+    organizationId,
+    acteurId,
+    mesMarques,
+    nomFichier,
+    lignes,
+    candidats,
+    debutMs,
+  } = options;
+
+  let actualisees = 0;
+  let ajoutees = 0;
+  let proposees = 0;
+  let ignorees = 0;
+  const inconnues = new Set<string>();
+
+  for (const ligne of lignes) {
+    const clef = clefOrigine(ligne.section, ligne.titre);
+    const brandId = rattacherMarque(ligne.section, candidats);
+    if (!brandId) inconnues.add(ligne.section);
+
+    // 1. Déjà présente : on actualise plutôt que de dupliquer.
+    const existante = await prisma.task.findFirst({
+      where: { organizationId, origineRef: clef },
+      select: { id: true, dueDate: true },
+    });
+
+    if (existante) {
+      const memeDate =
+        (existante.dueDate?.getTime() ?? null) === (ligne.echeance?.getTime() ?? null);
+      if (!memeDate) {
+        await prisma.task.update({
+          where: { id: existante.id },
+          data: { dueDate: ligne.echeance ?? null },
+        });
+        actualisees += 1;
+      } else {
+        ignorees += 1;
+      }
+      continue;
+    }
+
+    // 2. Une de mes marques : elle entre directement dans mon espace.
+    if (brandId && mesMarques.has(brandId)) {
+      await prisma.task.create({
+        data: {
+          organizationId,
+          title: ligne.titre.slice(0, 300),
+          brandId,
+          dueDate: ligne.echeance ?? null,
+          status: "A_FAIRE",
+          assigneeId: acteurId,
+          createdById: acteurId,
+          origineRef: clef,
+        },
+      });
+      ajoutees += 1;
+      continue;
+    }
+
+    // 3. Le reste attend une décision.
+    const dejaProposee = await prisma.taskProposal.findFirst({
+      where: { organizationId, source: "LOOP_PDF", origineRef: clef },
+      select: { id: true },
+    });
+    if (dejaProposee) {
+      ignorees += 1;
+      continue;
+    }
+
+    await prisma.taskProposal.create({
+      data: {
+        organizationId,
+        source: "LOOP_PDF",
+        origine: `${nomFichier} — ${ligne.section}`,
+        origineRef: clef,
+        titre: ligne.titre.slice(0, 300),
+        echeance: ligne.echeance ?? null,
+        brandId,
+        // Lu littéralement dans un tableau structuré : ce n'est pas une
+        // interprétation, contrairement à ce que produit l'assistant.
+        confiance: "CONFIRME",
+      },
+    });
+    proposees += 1;
+  }
+
+  await prisma.progressScan.create({
+    data: {
+      organizationId,
+      source: "LOOP_PDF",
+      origine: nomFichier,
+      lanceParId: acteurId,
+      examines: lignes.length,
+      proposes: proposees + ajoutees,
+      ignores: ignorees,
+      erreur:
+        inconnues.size > 0
+          ? `Sections sans marque correspondante : ${[...inconnues].join(", ")}.`
+          : null,
+      dureeMs: Date.now() - debutMs,
+    },
+  });
+
+  return {
+    actualisees,
+    ajoutees,
+    proposees,
+    ignorees,
+    sectionsInconnues: [...inconnues],
+  };
 }
