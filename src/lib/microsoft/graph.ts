@@ -1,4 +1,9 @@
 import { prisma } from "@/lib/db";
+import {
+  profilActif,
+  sharepointDisponible,
+  type ProfilScopes,
+} from "./scopes";
 
 /**
  * Client Microsoft Graph.
@@ -21,6 +26,10 @@ export type EtatIntegration = {
   configuree: boolean;
   /** Ce qui manque, en clair, pour l'écran d'administration. */
   manquant: string[];
+  /** Profil d'autorisations demandé à Microsoft. */
+  profil: ProfilScopes;
+  /** SharePoint est-il couvert par ce profil ? */
+  sharepoint: boolean;
 };
 
 export function etatIntegration(): EtatIntegration {
@@ -34,7 +43,12 @@ export function etatIntegration(): EtatIntegration {
   if (!process.env.AUTH_MICROSOFT_ENTRA_ID_TENANT_ID) {
     manquant.push("AUTH_MICROSOFT_ENTRA_ID_TENANT_ID");
   }
-  return { configuree: manquant.length === 0, manquant };
+  return {
+    configuree: manquant.length === 0,
+    manquant,
+    profil: profilActif(),
+    sharepoint: sharepointDisponible(),
+  };
 }
 
 export type ResultatGraph<T> =

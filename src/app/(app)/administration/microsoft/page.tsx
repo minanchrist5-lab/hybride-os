@@ -30,20 +30,37 @@ export default async function PageMicrosoft() {
       detail:
         "Détecter les emails contenant un brief, importer les pièces jointes, préparer des brouillons de réponse.",
       scope: "Mail.ReadWrite, Mail.Send",
+      couverte: true,
     },
     {
       titre: "Outlook — calendrier",
       detail:
         "Créer les réunions de projet, poser les jalons, consulter les disponibilités de l'équipe.",
       scope: "Calendars.ReadWrite",
+      couverte: true,
     },
     {
       titre: "SharePoint",
       detail:
         "Créer l'arborescence d'un projet, y archiver les livrables approuvés, y stocker les fichiers.",
       scope: "Sites.ReadWrite.All",
+      couverte: etat.sharepoint,
     },
   ];
+
+  /**
+   * Trois états, et non deux : une capacité peut être hors profil sans que
+   * l'intégration soit en panne. Le dire explicitement évite qu'on cherche
+   * une erreur là où il n'y a qu'un choix de configuration.
+   */
+  function statut(couverte: boolean) {
+    if (!couverte) {
+      return { ton: "attention" as const, texte: "Consentement admin requis" };
+    }
+    return etat.configuree
+      ? { ton: "succes" as const, texte: "Disponible" }
+      : { ton: "neutre" as const, texte: "En attente" };
+  }
 
   return (
     <Page
@@ -112,8 +129,8 @@ export default async function PageMicrosoft() {
                 <p className="text-sm font-medium text-nuit-900">
                   {capacite.titre}
                 </p>
-                <Badge ton={etat.configuree ? "succes" : "neutre"}>
-                  {etat.configuree ? "Disponible" : "En attente"}
+                <Badge ton={statut(capacite.couverte).ton}>
+                  {statut(capacite.couverte).texte}
                 </Badge>
               </div>
               <p className="mt-0.5 text-sm text-nuit-500">{capacite.detail}</p>
@@ -153,20 +170,38 @@ export default async function PageMicrosoft() {
               </code>
             </li>
             <li>
-              2. Déclarer les scopes délégués listés plus haut, plus{" "}
-              <code className="text-xs">offline_access</code> — sans lui,
-              l&apos;intégration cesse de fonctionner au bout d&apos;une heure.
+              2. Déclarer les autorisations <strong>déléguées</strong> listées
+              plus haut, plus <code className="text-xs">offline_access</code> —
+              sans lui, l&apos;intégration cesse de fonctionner au bout
+              d&apos;une heure.
             </li>
             <li>
-              3. Obtenir le <strong>consentement administrateur</strong> du
-              tenant : c&apos;est l&apos;étape qui demande un administrateur
-              Microsoft 365.
-            </li>
-            <li>
-              4. Renseigner les trois variables manquantes sur le projet Vercel,
+              3. Renseigner les trois variables manquantes sur le projet Vercel,
               puis redéployer.
             </li>
+            {!etat.sharepoint && (
+              <li>
+                4. <em>Pour SharePoint seulement :</em> obtenir le{" "}
+                <strong>consentement administrateur</strong> du tenant sur{" "}
+                <code className="text-xs">Sites.ReadWrite.All</code>, puis
+                passer <code className="text-xs">AUTH_MICROSOFT_PROFIL</code> à{" "}
+                <code className="text-xs">COMPLET</code>.
+              </li>
+            )}
           </ol>
+
+          {!etat.sharepoint && (
+            <p className="mt-4 rounded border border-attention-500/30 bg-attention-500/5 px-3 py-2 text-sm text-nuit-700">
+              <strong>Profil réduit actif.</strong> Outlook et Calendar ne
+              demandent aucun droit administrateur : chaque collaborateur
+              consent pour lui-même à la première connexion. Seul SharePoint
+              attend un administrateur Microsoft 365 — les autres fonctions
+              marchent sans lui. Demander{" "}
+              <code className="text-xs">Sites.ReadWrite.All</code> sans
+              consentement ferait échouer la connexion <em>entière</em>, courrier
+              compris : c&apos;est pourquoi le profil réduit est le défaut.
+            </p>
+          )}
           <p className="mt-4 rounded bg-surface-sunken px-3 py-2 text-sm text-nuit-600">
             Aucun email ne partira jamais sans qu&apos;une règle
             d&apos;automatisation à effet externe ait été activée

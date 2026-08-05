@@ -5,6 +5,7 @@ import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
+import { chaineScopes } from "@/lib/microsoft/scopes";
 
 /**
  * Authentification.
@@ -47,10 +48,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             issuer: `https://login.microsoftonline.com/${process.env.AUTH_MICROSOFT_ENTRA_ID_TENANT_ID}/v2.0`,
             authorization: {
               params: {
-                // Scopes Graph nécessaires en phase 3. `offline_access`
-                // est indispensable pour obtenir un jeton de rafraîchissement.
-                scope:
-                  "openid profile email offline_access User.Read Mail.ReadWrite Mail.Send Calendars.ReadWrite Sites.ReadWrite.All",
+                // Le profil décide si SharePoint est demandé : c'est la
+                // seule autorisation qui exige un consentement
+                // administrateur. Voir `lib/microsoft/scopes`.
+                scope: chaineScopes(),
               },
             },
           }),

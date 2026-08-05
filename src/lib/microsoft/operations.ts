@@ -1,4 +1,8 @@
 import { appelerGraph, type ResultatGraph } from "./graph";
+import {
+  sharepointDisponible,
+  MOTIF_SHAREPOINT_INDISPONIBLE,
+} from "./scopes";
 
 /**
  * Opérations Outlook, Calendar et SharePoint.
@@ -193,6 +197,10 @@ export async function creerArborescence(
   siteId: string,
   chemin: string,
 ): Promise<ResultatGraph<{ crees: string[]; existants: string[] }>> {
+  if (!sharepointDisponible()) {
+    return { ok: false, motif: MOTIF_SHAREPOINT_INDISPONIBLE };
+  }
+
   const crees: string[] = [];
   const existants: string[] = [];
 
@@ -222,6 +230,10 @@ export async function televerserFichier(
   nomFichier: string,
   contenu: Buffer,
 ): Promise<ResultatGraph<{ id: string; webUrl?: string }>> {
+  if (!sharepointDisponible()) {
+    return { ok: false, motif: MOTIF_SHAREPOINT_INDISPONIBLE };
+  }
+
   // Le téléversement simple couvre jusqu'à 4 Mo ; au-delà, Graph impose une
   // session de téléversement fractionné, qui n'est pas encore implantée.
   if (contenu.byteLength > 4_000_000) {
