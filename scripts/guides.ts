@@ -9,8 +9,12 @@
  * Conséquence à assumer : relancer le script invalide les guides précédents.
  * Il est donc conçu pour être lancé une fois, au moment de la distribution.
  *
- *   npm run guides                     (base locale)
- *   DATABASE_URL="..." npm run guides  (base de production)
+ *   npm run guides                            (tous)
+ *   npm run guides -- --seulement <email>     (une seule personne)
+ *   DATABASE_URL="..." npm run guides         (base de production)
+ *
+ * L'option `--seulement` existe pour un cas précis : ajouter quelqu'un à
+ * l'équipe sans invalider les guides déjà distribués aux autres.
  *
  * Les fichiers produits contiennent des mots de passe : le dossier `guides/`
  * est exclu du dépôt, et ces documents se transmettent par un canal privé.
@@ -70,7 +74,7 @@ const PREMIERS_PAS: Record<string, string[]> = {
   DIRECTION: [
     "Ouvrir **Aujourd'hui** : la charge de l'équipe et les points bloquants y sont regroupés.",
     "Passer en revue **Administration → Utilisateurs** pour confirmer les identités encore marquées « à confirmer ».",
-    "Ouvrir **Automatisations** : les neuf règles livrées sont désactivées, à vous de décider lesquelles activer.",
+    "Ouvrir **Automatisations** : les règles livrées sont toutes désactivées, à vous de décider lesquelles activer.",
   ],
 };
 
@@ -80,8 +84,14 @@ async function main() {
     `\nGénération des guides depuis ${distante ? "la base DISTANTE" : "la base locale"}.\n`,
   );
 
+  // `--seulement <email>` restreint la génération à une personne.
+  const drapeau = process.argv.indexOf("--seulement");
+  const cible = drapeau > -1 ? process.argv[drapeau + 1]?.toLowerCase() : null;
+
   const utilisateurs = await prisma.user.findMany({
-    where: { status: "ACTIF", email: { endsWith: "@lagencex.com" } },
+    where: cible
+      ? { status: "ACTIF", email: cible }
+      : { status: "ACTIF", email: { endsWith: "@lagencex.com" } },
     select: {
       id: true,
       name: true,
@@ -97,8 +107,17 @@ async function main() {
   });
 
   if (utilisateurs.length === 0) {
-    console.log("Aucun compte @lagencex.com actif. Lancer d'abord `npm run importer`.\n");
+    console.log(
+      cible
+        ? `Aucun compte actif pour ${cible}.\n`
+        : "Aucun compte @lagencex.com actif. Lancer d'abord `npm run importer`.\n",
+    );
     return;
+  }
+  if (cible) {
+    console.log(
+      `Génération restreinte à ${cible} : les guides des autres restent valides.\n`,
+    );
   }
 
   const dossier = join(process.cwd(), "guides");
@@ -130,6 +149,9 @@ async function main() {
       .join("\n");
 
     const identiteIncertaine = u.name.includes("à confirmer");
+    const estBuManager = u.roles.some((r) =>
+      r.role.label.toLowerCase().includes("bu manager"),
+    );
 
     const guide = `# Prise en main — ${u.name}
 
@@ -159,7 +181,9 @@ ${
 ## Ce que vous voyez
 
 ${
-  u.brandAssignments.length === 0
+  estBuManager
+    ? "Votre rôle de **BU Manager** vous donne accès à **toutes les marques** et à l'administration, sans qu'aucune affectation soit nécessaire."
+    : u.brandAssignments.length === 0
     ? "Aucune marque ne vous est affectée pour l'instant. Vous verrez l'application, mais aucun portefeuille."
     : `Vous avez accès à **${u.brandAssignments.length} marque(s)**. Toute marque absente de
 cette liste n'existe pas pour vous : l'application répond « page introuvable »
@@ -170,11 +194,7 @@ plutôt que « accès refusé », y compris si vous en connaissez l'adresse.
 ${marques}`
 }
 
-${
-  u.roles.some((r) => r.role.label.toLowerCase().includes("bu manager"))
-    ? "\nVotre rôle de BU Manager vous donne accès à **toutes** les marques et à l'administration.\n"
-    : ""
-}
+
 ## Vos trois premières actions
 
 ${(PREMIERS_PAS[u.metier] ?? PREMIERS_PAS.CHEF_DE_PUBLICITE).map((p, i) => `${i + 1}. ${p}`).join("\n")}
@@ -233,6 +253,11 @@ changement de celui-ci.*
       `| ${u.name} | ${LIBELLE_METIER[u.metier] ?? u.metier} | ${u.email} | ${u.brandAssignments.length} | guides/${fichier} |`,
     );
     console.log(`  ✓ guides/${fichier}`);
+  }
+
+  if (cible) {
+    console.log(`\n1 guide écrit. Le récapitulatif d'ensemble reste inchangé.\n`);
+    return;
   }
 
   writeFileSync(

@@ -3,6 +3,13 @@
  "dateReference": "2026-08-05",
  "personnes": [
   {
+   "alias": "ISMAEL OUATTARA",
+   "email": "ismael@lagencex.com",
+   "metier": "DIRECTION",
+   "role": "bu_manager",
+   "aConfirmer": false
+  },
+  {
    "alias": "CHRIST",
    "email": "christ@lagencex.com",
    "metier": "CHEF_DE_PUBLICITE",
