@@ -7,7 +7,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { exigerActeur } from "@/lib/auth/session";
 import { peut } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
-import { claude, MODELE_CLAUDE, IA_CONFIGUREE } from "@/lib/claude";
+import { claude, MODELE_CLAUDE, IA_CONFIGUREE, messageErreurIA } from "@/lib/claude";
 
 /**
  * Brief Lab : qualification assistée d'un brief client.
@@ -190,7 +190,7 @@ export async function qualifierBrief(
   } catch (erreur) {
     console.error("Échec de la qualification du brief", erreur);
     return {
-      erreur: "L'assistant est momentanément indisponible. Réessayez.",
+      erreur: messageErreurIA(erreur),
     };
   }
 
