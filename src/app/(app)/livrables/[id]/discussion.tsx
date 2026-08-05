@@ -66,7 +66,7 @@ export function Discussion({
             id="body"
             label="Votre commentaire"
             rows={3}
-            placeholder="Ex. : @da@agencex.ci peux-tu regarder le cadrage ?"
+            placeholder="Ex. : @presley@lagencex.com peux-tu regarder le cadrage ?"
           />
           {etat.erreur && (
             <p role="alert" className="text-sm text-alerte-500">

@@ -1,0 +1,853 @@
+{
+ "source": "MAISON_HYBRIDE_OS_Cadrage_et_Passeports_Marques_2026.docx",
+ "dateReference": "2026-08-05",
+ "personnes": [
+  {
+   "alias": "CHRIST",
+   "email": "christ@lagencex.com",
+   "metier": "CHEF_DE_PUBLICITE",
+   "role": "bu_manager",
+   "aConfirmer": false
+  },
+  {
+   "alias": "ANNE-SARAH",
+   "email": "anne-sarah@lagencex.com",
+   "metier": "CHEF_DE_PUBLICITE",
+   "role": "chef_de_publicite",
+   "aConfirmer": false
+  },
+  {
+   "alias": "LE NOUVEAU",
+   "email": "le-nouveau@lagencex.com",
+   "metier": "CHEF_DE_PUBLICITE",
+   "role": "chef_de_publicite",
+   "aConfirmer": true
+  },
+  {
+   "alias": "GAËLLE",
+   "email": "gaelle@lagencex.com",
+   "metier": "COMMUNITY_MANAGEMENT",
+   "role": "community_manager",
+   "aConfirmer": false
+  },
+  {
+   "alias": "DARRYL",
+   "email": "darryl@lagencex.com",
+   "metier": "COMMUNITY_MANAGEMENT",
+   "role": "community_manager",
+   "aConfirmer": false
+  },
+  {
+   "alias": "MC",
+   "email": "mc@lagencex.com",
+   "metier": "COMMUNITY_MANAGEMENT",
+   "role": "community_manager",
+   "aConfirmer": true
+  },
+  {
+   "alias": "PRESLEY",
+   "email": "presley@lagencex.com",
+   "metier": "DIRECTION_ARTISTIQUE",
+   "role": "direction_artistique",
+   "aConfirmer": false
+  },
+  {
+   "alias": "SAMIRA",
+   "email": "samira@lagencex.com",
+   "metier": "DIRECTION_ARTISTIQUE",
+   "role": "direction_artistique",
+   "aConfirmer": false
+  },
+  {
+   "alias": "DA",
+   "email": "da@lagencex.com",
+   "metier": "DIRECTION_ARTISTIQUE",
+   "role": "direction_artistique",
+   "aConfirmer": true
+  }
+ ],
+ "clients": [
+  {
+   "nom": "SOLIBRA",
+   "secteur": "Brasserie, limonaderie et boissons"
+  },
+  {
+   "nom": "GIM-UEMOA",
+   "secteur": "Monétique et infrastructure de paiement"
+  },
+  {
+   "nom": "ADVANS Côte d'Ivoire",
+   "secteur": "Microfinance et services financiers"
+  },
+  {
+   "nom": "GIG",
+   "secteur": "Eaux et boissons"
+  },
+  {
+   "nom": "NOVAGO",
+   "secteur": "Mobilité et gestion de flotte"
+  },
+  {
+   "nom": "dipndip",
+   "secteur": "Café-restauration"
+  },
+  {
+   "nom": "EBAN Real Estate",
+   "secteur": "Immobilier d'investissement"
+  },
+  {
+   "nom": "MAJESTIC CINEMA",
+   "secteur": "Cinéma et divertissement"
+  },
+  {
+   "nom": "Wave",
+   "secteur": "Mobile money"
+  },
+  {
+   "nom": "Grey Search Africa",
+   "secteur": "Conseil RH et recrutement"
+  }
+ ],
+ "marques": [
+  {
+   "nom": "GIM-UEMOA",
+   "slug": "gim-uemoa",
+   "client": "GIM-UEMOA",
+   "statutCadrage": "Compte dédié côté chef de publicité",
+   "observationSource": "Compte dédié côté chef de publicité",
+   "identite": {
+    "categorie": "Infrastructure régionale de paiement / monétique",
+    "marchePerimetre": "UEMOA - 8 pays",
+    "offreRole": "Interopérabilité, traitement des transactions électroniques, solutions TPE, e-commerce, prépayé et services de paiement.",
+    "audiencePrioritaire": "Banques, établissements financiers et postaux, SFD, institutions publiques, commerçants et usagers des paiements.",
+    "promesseDeTravail": "Moderniser et sécuriser les paiements régionaux tout en favorisant l’inclusion financière.",
+    "sourcePublique": "https://www.gim-uemoa.org/",
+    "statutDeCadrage": "Compte dédié côté chef de publicité"
+   },
+   "strategie": {
+    "tonalite": "Institutionnel, pédagogique, régional, rassurant et orienté innovation.",
+    "contraintesCles": "Validation institutionnelle forte ; exactitude réglementaire ; vocabulaire monétique ; représentation équilibrée des pays UEMOA.",
+    "kpiSuggeres": "Portée qualifiée, engagement des professionnels, trafic vers les solutions, demandes de contact, couverture média, participation aux événements.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Interopérabilité",
+     "transformation digitale",
+     "sécurité",
+     "inclusion financière",
+     "pédagogie des paiements",
+     "actualité institutionnelle."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Remplacer l’intitulé générique « DA » par l’identité complète. Renseigner les validateurs GIM-UEMOA et les délais d’approbation.",
+   "equipe": {
+    "chefDePublicite": [
+     "CHRIST"
+    ],
+    "communityManager": [
+     "GAËLLE"
+    ],
+    "directionArtistique": [
+     "DA"
+    ]
+   }
+  },
+  {
+   "nom": "BOCK",
+   "slug": "bock",
+   "client": "SOLIBRA",
+   "statutCadrage": "Marque active",
+   "observationSource": "Marque active",
+   "identite": {
+    "categorie": "Bière blonde",
+    "marchePerimetre": "Côte d’Ivoire",
+    "offreRole": "Bière blonde populaire associée aux moments de convivialité, aux rassemblements et au football.",
+    "audiencePrioritaire": "Adultes en âge légal de consommer, publics populaires et amateurs de moments collectifs.",
+    "promesseDeTravail": "Une bière familière et rassembleuse, ancrée dans le quotidien ivoirien.",
+    "sourcePublique": "https://www.solibra.ci/bock-100.html",
+    "statutDeCadrage": "Marque active"
+   },
+   "strategie": {
+    "tonalite": "Populaire, chaleureux, festif, ivoirien et complice.",
+    "contraintesCles": "Ciblage majeur ; mentions légales ; consommation responsable ; contrôle des situations de consommation et des partenariats.",
+    "kpiSuggeres": "Portée, vues vidéo, engagement, partages, couverture d’activation, participation, sentiment de marque.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Convivialité",
+     "culture populaire",
+     "football",
+     "musique",
+     "événements",
+     "consommation responsable."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Renseigner le responsable DA. Centraliser les formats produits, mentions obligatoires et règles de modération alcool.",
+   "equipe": {
+    "chefDePublicite": [
+     "CHRIST"
+    ],
+    "communityManager": [
+     "GAËLLE"
+    ],
+    "directionArtistique": [
+     "DA"
+    ]
+   }
+  },
+  {
+   "nom": "BEAUFORT",
+   "slug": "beaufort",
+   "client": "SOLIBRA",
+   "statutCadrage": "Marque active - DA non renseigné dans le dispatching",
+   "observationSource": "Marque active - DA non renseigné dans le dispatching",
+   "identite": {
+    "categorie": "Bière premium",
+    "marchePerimetre": "Côte d’Ivoire / territoire africain premium",
+    "offreRole": "Bière premium légère et raffinée, portée par une expérience de consommation élégante.",
+    "audiencePrioritaire": "Adultes urbains en âge légal, jeunes actifs, amateurs d’expériences premium, culture et lifestyle.",
+    "promesseDeTravail": "Élever les moments de célébration grâce à une expérience premium africaine.",
+    "sourcePublique": "https://www.solibra.ci/nos-marques/bieres-97.html",
+    "statutDeCadrage": "Marque active - DA non renseigné dans le dispatching"
+   },
+   "strategie": {
+    "tonalite": "Élégant, moderne, lifestyle, confiant et culturellement connecté.",
+    "contraintesCles": "Ciblage majeur ; cohérence premium ; droits des talents ; mentions légales ; validation des partenariats culturels.",
+    "kpiSuggeres": "Vues vidéo, engagement qualitatif, portée, contenus enregistrés/partagés, couverture d’événement, perception premium.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Premium lifestyle",
+     "mode et élégance",
+     "musique",
+     "événements",
+     "expérience produit",
+     "consommation responsable."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Affecter un DA dans l’application avant ouverture des briefs. Ajouter les guidelines talents et événements.",
+   "equipe": {
+    "chefDePublicite": [
+     "CHRIST"
+    ],
+    "communityManager": [
+     "DARRYL"
+    ],
+    "directionArtistique": []
+   }
+  },
+  {
+   "nom": "CHILL",
+   "slug": "chill",
+   "client": "SOLIBRA",
+   "statutCadrage": "Marque active",
+   "observationSource": "Marque active",
+   "identite": {
+    "categorie": "Bière aromatisée au citron, faiblement alcoolisée",
+    "marchePerimetre": "Côte d’Ivoire",
+    "offreRole": "Boisson bière légère et aromatisée destinée aux amateurs de goûts doux et rafraîchissants.",
+    "audiencePrioritaire": "Adultes en âge légal, jeunes urbains recherchant une boisson légère et des moments détendus.",
+    "promesseDeTravail": "Installer une pause fraîche, légère et décontractée.",
+    "sourcePublique": "https://www.solibra.ci/chill-citron-174841.html",
+    "statutDeCadrage": "Marque active"
+   },
+   "strategie": {
+    "tonalite": "Cool, spontané, jeune, solaire et conversationnel.",
+    "contraintesCles": "Ciblage majeur ; éviter toute communication destinée aux mineurs ; mentions légales ; cohérence du territoire « chill ».",
+    "kpiSuggeres": "Engagement, vues, usage des formats courts, participation aux activations, UGC, portée auprès de la cible adulte.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Moments chill",
+     "fraîcheur",
+     "musique",
+     "sorties",
+     "tendances",
+     "consommation responsable."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Remplacer « DA » par le nom complet et documenter les limites de tonalité ainsi que les claims autorisés.",
+   "equipe": {
+    "chefDePublicite": [
+     "CHRIST"
+    ],
+    "communityManager": [
+     "DARRYL"
+    ],
+    "directionArtistique": [
+     "DA"
+    ]
+   }
+  },
+  {
+   "nom": "ADVANS",
+   "slug": "advans",
+   "client": "ADVANS Côte d'Ivoire",
+   "statutCadrage": "Affectations CM et DA à confirmer",
+   "observationSource": "Affectations CM et DA à confirmer",
+   "identite": {
+    "categorie": "Microfinance / services financiers",
+    "marchePerimetre": "Côte d’Ivoire",
+    "offreRole": "Crédit, épargne, comptes et canaux digitaux pour entrepreneurs, commerçants, artisans, PME et familles.",
+    "audiencePrioritaire": "Entrepreneurs, TPE/PME, commerçants, artisans, femmes entrepreneures, particuliers et familles.",
+    "promesseDeTravail": "Rendre des services financiers simples, adaptés, responsables et accessibles pour soutenir la croissance.",
+    "sourcePublique": "https://www.advanscotedivoire.com/",
+    "statutDeCadrage": "Affectations CM et DA à confirmer"
+   },
+   "strategie": {
+    "tonalite": "Accessible, rassurant, utile, pédagogique et responsable.",
+    "contraintesCles": "Claims financiers à valider ; transparence tarifaire ; confidentialité ; conformité ; pas de promesse de crédit automatique.",
+    "kpiSuggeres": "Leads qualifiés, demandes d’information, trafic, taux de conversion, engagement éducatif, satisfaction et réactivité.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Éducation financière",
+     "financement",
+     "épargne",
+     "entrepreneuriat",
+     "inclusion",
+     "services digitaux",
+     "proximité."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Confirmer l’affectation DA grisée et nommer un CM. Ajouter un circuit de validation conformité obligatoire.",
+   "equipe": {
+    "chefDePublicite": [
+     "CHRIST"
+    ],
+    "communityManager": [],
+    "directionArtistique": [
+     "PRESLEY"
+    ]
+   }
+  },
+  {
+   "nom": "AKWABAO'",
+   "slug": "akwabao",
+   "client": "GIG",
+   "statutCadrage": "Marque active",
+   "observationSource": "Marque active",
+   "identite": {
+    "categorie": "Eau minérale naturelle",
+    "marchePerimetre": "Côte d’Ivoire",
+    "offreRole": "Eau minérale naturelle ivoirienne, pure, légère et faible en sodium, adaptée à toute la famille.",
+    "audiencePrioritaire": "Familles, actifs, sportifs occasionnels, consommateurs recherchant hydratation et origine locale.",
+    "promesseDeTravail": "Une hydratation saine, locale et accessible au quotidien.",
+    "sourcePublique": "https://gig.ci/nos-produits/",
+    "statutDeCadrage": "Marque active"
+   },
+   "strategie": {
+    "tonalite": "Pur, frais, familial, positif et fier de l’ancrage ivoirien.",
+    "contraintesCles": "Valider les allégations santé ; respecter les informations produit et les formats disponibles.",
+    "kpiSuggeres": "Portée, engagement, préférence, mémorisation, trafic vers points de vente, participation aux activations.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Hydratation",
+     "bien-être",
+     "famille",
+     "origine ivoirienne",
+     "quotidien",
+     "sport et moments de vie."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Ajouter la charte, les packshots validés, les formats et le propriétaire officiel de la marque dans le référentiel.",
+   "equipe": {
+    "chefDePublicite": [
+     "ANNE-SARAH"
+    ],
+    "communityManager": [
+     "DARRYL"
+    ],
+    "directionArtistique": [
+     "PRESLEY"
+    ]
+   }
+  },
+  {
+   "nom": "NOVAGO",
+   "slug": "novago",
+   "client": "NOVAGO",
+   "statutCadrage": "Marque active",
+   "observationSource": "Marque active",
+   "identite": {
+    "categorie": "Mobilité B2B / location et gestion de flotte",
+    "marchePerimetre": "Afrique de l’Ouest",
+    "offreRole": "Location courte, moyenne et longue durée, gestion de flotte, maintenance, assistance, assurance et services associés.",
+    "audiencePrioritaire": "Entreprises, directions générales, responsables administratifs, achats, opérations, finance et gestionnaires de flotte.",
+    "promesseDeTravail": "Simplifier et optimiser la mobilité professionnelle avec des solutions complètes et adaptées.",
+    "sourcePublique": "https://novago.africa/services-mobilite-cote-ivoire/",
+    "statutDeCadrage": "Marque active"
+   },
+   "strategie": {
+    "tonalite": "Professionnel, clair, dynamique, rassurant, avec une touche de légèreté.",
+    "contraintesCles": "Exactitude des offres et pays couverts ; disponibilité des véhicules ; validation des chiffres et promesses de service.",
+    "kpiSuggeres": "Demandes de devis, leads B2B, trafic, taux de conversion, engagement des décideurs, téléchargements de contenus.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Performance de flotte",
+     "maîtrise des coûts",
+     "sécurité",
+     "disponibilité",
+     "services",
+     "mobilité durable",
+     "expertise régionale."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Prévoir dans l’OS la gestion multi-pays, les fiches véhicules, les offres par durée et le suivi des leads.",
+   "equipe": {
+    "chefDePublicite": [
+     "ANNE-SARAH"
+    ],
+    "communityManager": [
+     "DARRYL"
+    ],
+    "directionArtistique": [
+     "PRESLEY"
+    ]
+   }
+  },
+  {
+   "nom": "dipndip",
+   "slug": "dipndip",
+   "client": "dipndip",
+   "statutCadrage": "Marque active",
+   "observationSource": "Marque active",
+   "identite": {
+    "categorie": "Café-restauration / chocolat, desserts, boissons et salé",
+    "marchePerimetre": "Côte d’Ivoire / franchise internationale",
+    "offreRole": "Expérience café gourmande autour du chocolat, des desserts, boissons et propositions salées.",
+    "audiencePrioritaire": "Jeunes actifs, familles, femmes urbaines, Gen Z et consommateurs recherchant un lieu tendance et instagrammable.",
+    "promesseDeTravail": "Créer des moments de bonheur, de gourmandise et de partage dans une expérience désirable.",
+    "sourcePublique": "https://dipndip.com/the-brand",
+    "statutDeCadrage": "Marque active"
+   },
+   "strategie": {
+    "tonalite": "Gourmand, chaleureux, fun, ivoirien, positif et très visuel.",
+    "contraintesCles": "Respect des recettes et disponibilités ; cohérence franchise ; droits musicaux ; pas de visuels produit trompeurs.",
+    "kpiSuggeres": "Réservations/visites, engagement, sauvegardes, partages, vues vidéo, UGC, clics itinéraires et commandes.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Foodporn",
+     "expérience restaurant",
+     "nouveautés",
+     "menu salé",
+     "coulisses",
+     "tendances",
+     "communauté",
+     "occasions."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "L’OS doit gérer restaurants, menus, disponibilité, campagnes locales, contenus food et validation franchise.",
+   "equipe": {
+    "chefDePublicite": [
+     "ANNE-SARAH"
+    ],
+    "communityManager": [
+     "DARRYL"
+    ],
+    "directionArtistique": [
+     "PRESLEY"
+    ]
+   }
+  },
+  {
+   "nom": "SOMBREROS",
+   "slug": "sombreros",
+   "client": "SOLIBRA",
+   "statutCadrage": "Marque active",
+   "observationSource": "Marque active",
+   "identite": {
+    "categorie": "Bière aromatisée",
+    "marchePerimetre": "Côte d’Ivoire",
+    "offreRole": "Bière aromatisée au territoire festif inspiré de l’univers mexicain.",
+    "audiencePrioritaire": "Adultes en âge légal, consommateurs urbains attirés par les ambiances festives et les saveurs différenciantes.",
+    "promesseDeTravail": "Apporter une énergie festive et une expérience aromatisée distinctive.",
+    "sourcePublique": "https://www.solibra.ci/nos-marques/bieres-572648.html",
+    "statutDeCadrage": "Marque active"
+   },
+   "strategie": {
+    "tonalite": "Festif, énergique, audacieux, nocturne et complice.",
+    "contraintesCles": "Ciblage majeur ; mentions légales ; vigilance sur les stéréotypes culturels ; contrôle des scènes de consommation.",
+    "kpiSuggeres": "Portée, vues, engagement, participation aux événements, UGC, notoriété et intention d’essai.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Fête",
+     "musique",
+     "culture nightlife",
+     "expérience produit",
+     "activations",
+     "consommation responsable."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Remplacer « DA » par l’identité complète et ajouter la charte du nouveau territoire produit.",
+   "equipe": {
+    "chefDePublicite": [
+     "ANNE-SARAH"
+    ],
+    "communityManager": [
+     "DARRYL"
+    ],
+    "directionArtistique": [
+     "DA"
+    ]
+   }
+  },
+  {
+   "nom": "WORLD COLA",
+   "slug": "world-cola",
+   "client": "SOLIBRA",
+   "statutCadrage": "Marque active",
+   "observationSource": "Marque active",
+   "identite": {
+    "categorie": "Boisson gazeuse au cola",
+    "marchePerimetre": "Côte d’Ivoire",
+    "offreRole": "Boisson pétillante au cola, rafraîchissante, accessible et distribuée dans de nombreux circuits.",
+    "audiencePrioritaire": "Grand public, familles, jeunes, supporters et consommateurs de boissons gazeuses.",
+    "promesseDeTravail": "Rafraîchir les moments de partage avec une marque accessible et pleine de vitalité.",
+    "sourcePublique": "https://www.solibra.ci/nos-marques/boissons-gazeuses-334435.html",
+    "statutDeCadrage": "Marque active"
+   },
+   "strategie": {
+    "tonalite": "Populaire, énergique, positif, sportif et rassembleur.",
+    "contraintesCles": "Exactitude des formats et prix ; droits d’ambassadeurs ; cohérence des partenariats sportifs ; responsabilité nutritionnelle.",
+    "kpiSuggeres": "Portée, vues, engagement, participation, trafic points de vente, mémorisation et sentiment.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Rafraîchissement",
+     "football",
+     "partage",
+     "musique",
+     "repas",
+     "points de vente",
+     "promotions."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Ajouter les droits liés aux ambassadeurs, les périodes de partenariat et les packshots autorisés.",
+   "equipe": {
+    "chefDePublicite": [
+     "ANNE-SARAH"
+    ],
+    "communityManager": [
+     "GAËLLE"
+    ],
+    "directionArtistique": [
+     "PRESLEY"
+    ]
+   }
+  },
+  {
+   "nom": "EBAN",
+   "slug": "eban",
+   "client": "EBAN Real Estate",
+   "statutCadrage": "Identification et double affectation DA à valider",
+   "observationSource": "Identification et double affectation DA à valider",
+   "identite": {
+    "categorie": "Immobilier d’investissement / accompagnement international (hypothèse)",
+    "marchePerimetre": "Côte d’Ivoire et destinations d’investissement",
+    "offreRole": "Accompagnement de projets immobiliers et d’investissement, notamment à l’international. Profil à confirmer avec le client.",
+    "audiencePrioritaire": "Investisseurs, dirigeants, cadres, diaspora et particuliers à fort potentiel patrimonial.",
+    "promesseDeTravail": "Faciliter des projets immobiliers et d’investissement avec un accompagnement professionnel.",
+    "sourcePublique": "https://ebanrealestate.com/",
+    "statutDeCadrage": "Identification et double affectation DA à valider"
+   },
+   "strategie": {
+    "tonalite": "Premium, expert, confidentiel, rassurant et international.",
+    "contraintesCles": "Identification juridique à confirmer ; validation légale des offres ; pas de garantie de rendement ou de visa ; confidentialité.",
+    "kpiSuggeres": "Leads qualifiés, rendez-vous, demandes de brochure, trafic, conversion, coût par lead et maturité du pipeline.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Opportunités",
+     "pédagogie investissement",
+     "destinations",
+     "accompagnement",
+     "preuve",
+     "témoignages",
+     "patrimoine."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Priorité haute : confirmer l’entité EBAN, son offre et le DA principal. Le passeport ne doit pas passer en statut « validé » avant cela.",
+   "equipe": {
+    "chefDePublicite": [
+     "ANNE-SARAH"
+    ],
+    "communityManager": [
+     "GAËLLE"
+    ],
+    "directionArtistique": [
+     "DA",
+     "PRESLEY"
+    ]
+   }
+  },
+  {
+   "nom": "MAJESTIC CINEMA",
+   "slug": "majestic-cinema",
+   "client": "MAJESTIC CINEMA",
+   "statutCadrage": "Affectations CP et DA non renseignées",
+   "observationSource": "Affectations CP et DA non renseignées",
+   "identite": {
+    "categorie": "Cinéma / divertissement",
+    "marchePerimetre": "Côte d’Ivoire",
+    "offreRole": "Programmation cinématographique, séances, avant-premières, billetterie et expériences en salle.",
+    "audiencePrioritaire": "Cinéphiles, familles, couples, jeunes, communautés de fans et publics événementiels.",
+    "promesseDeTravail": "Donner accès aux films et à une expérience cinéma confortable, actuelle et événementielle.",
+    "sourcePublique": "https://www.majesticcinema.ci/",
+    "statutDeCadrage": "Affectations CP et DA non renseignées"
+   },
+   "strategie": {
+    "tonalite": "Spectaculaire, enthousiaste, accessible, informatif et orienté émotion.",
+    "contraintesCles": "Droits de diffusion ; exactitude des horaires/tarifs ; géolocalisation par salle ; embargo studios ; changements de programmation.",
+    "kpiSuggeres": "Clics billetterie, conversions, vues bande-annonce, portée locale, engagement par film, fréquentation attribuable.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Films à l’affiche",
+     "sorties",
+     "horaires",
+     "bandes-annonces",
+     "avant-premières",
+     "offres",
+     "expérience salle."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Nommer CP et DA. Prévoir un module « programmation » relié aux salles, dates, films, tarifs et liens de billetterie.",
+   "equipe": {
+    "chefDePublicite": [],
+    "communityManager": [
+     "GAËLLE"
+    ],
+    "directionArtistique": []
+   }
+  },
+  {
+   "nom": "Wave",
+   "slug": "wave",
+   "client": "Wave",
+   "statutCadrage": "Compte dédié côté chef de publicité",
+   "observationSource": "Compte dédié côté chef de publicité",
+   "identite": {
+    "categorie": "Mobile money / services financiers numériques",
+    "marchePerimetre": "Côte d’Ivoire",
+    "offreRole": "Dépôts et retraits gratuits, transferts à 1 %, paiement de factures, achat de crédit, paiement marchand et services digitaux.",
+    "audiencePrioritaire": "Grand public, marchands, familles, travailleurs, entrepreneurs et utilisateurs de paiements mobiles.",
+    "promesseDeTravail": "Rendre les services financiers simples, abordables, sûrs et accessibles au quotidien.",
+    "sourcePublique": "https://www.wave.com/fr/",
+    "statutDeCadrage": "Compte dédié côté chef de publicité"
+   },
+   "strategie": {
+    "tonalite": "Simple, chaleureux, direct, local, rassurant et utile.",
+    "contraintesCles": "Conformité financière ; sécurité et anti-fraude ; exactitude tarifaire ; protection des données ; validation des fonctionnalités avant annonce.",
+    "kpiSuggeres": "Adoption service, transactions attribuables, vues, portée, réactions/sondages, trafic, résolution et confiance.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Paiement",
+     "transfert",
+     "factures",
+     "marchands",
+     "sécurité",
+     "éducation",
+     "fidélité",
+     "quotidien",
+     "innovation."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Remplacer les alias « LE NOUVEAU » et « MC » par les identités complètes. Gérer les fonctionnalités actives/à venir par statut.",
+   "equipe": {
+    "chefDePublicite": [
+     "LE NOUVEAU"
+    ],
+    "communityManager": [
+     "MC"
+    ],
+    "directionArtistique": [
+     "SAMIRA"
+    ]
+   }
+  },
+  {
+   "nom": "SOLIBRA GROUPE",
+   "slug": "solibra-groupe",
+   "client": "SOLIBRA",
+   "statutCadrage": "Compte corporate / portefeuille",
+   "observationSource": "Compte corporate / portefeuille",
+   "identite": {
+    "categorie": "Brasserie, limonaderie et groupe de boissons",
+    "marchePerimetre": "Côte d’Ivoire",
+    "offreRole": "Production et portefeuille de bières, boissons gazeuses et autres boissons ; communication corporate, industrielle et RSE.",
+    "audiencePrioritaire": "Grand public, partenaires, institutions, distributeurs, collaborateurs, investisseurs et médias.",
+    "promesseDeTravail": "Porter un acteur industriel historique, innovant et engagé dans la vie économique et sociale ivoirienne.",
+    "sourcePublique": "https://www.solibra.ci/entreprise/notre-organisation-18.html",
+    "statutDeCadrage": "Compte corporate / portefeuille"
+   },
+   "strategie": {
+    "tonalite": "Corporate, accessible, responsable, fier, factuel et rassembleur.",
+    "contraintesCles": "Distinguer communication corporate et marques produits ; gouvernance groupe ; données financières ; consommation responsable.",
+    "kpiSuggeres": "Réputation, portée corporate, couverture média, engagement institutionnel, trafic carrière, sentiment et impact RSE.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Corporate",
+     "innovation",
+     "qualité",
+     "industrie",
+     "RSE",
+     "emploi",
+     "patrimoine",
+     "portefeuille de marques",
+     "actualités."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Créer dans l’OS une relation parent-enfant entre SOLIBRA GROUPE et BOCK, BEAUFORT, CHILL, SOMBREROS, WORLD COLA.",
+   "equipe": {
+    "chefDePublicite": [
+     "LE NOUVEAU"
+    ],
+    "communityManager": [
+     "MC"
+    ],
+    "directionArtistique": [
+     "SAMIRA"
+    ]
+   }
+  },
+  {
+   "nom": "GSA",
+   "slug": "gsa",
+   "client": "Grey Search Africa",
+   "statutCadrage": "Marque ajoutée hors compteur source ; affectations CM et DA manquantes",
+   "observationSource": "Marque ajoutée hors compteur source ; affectations CM et DA manquantes",
+   "identite": {
+    "categorie": "Conseil RH / recrutement stratégique",
+    "marchePerimetre": "Afrique francophone - Côte d’Ivoire, Bénin, Sénégal",
+    "offreRole": "Identification, évaluation, sélection et approche directe de talents stratégiques, avec conseil RH et connaissance marché.",
+    "audiencePrioritaire": "PDG, DRH, COMEX, dirigeants, top et middle managers employeurs.",
+    "promesseDeTravail": "Aider les entreprises à ne pas gaspiller le talent et à recruter les profils qui créent un avantage compétitif.",
+    "sourcePublique": "https://greysearchafrica.com/",
+    "statutDeCadrage": "Marque ajoutée hors compteur source ; affectations CM et DA manquantes"
+   },
+   "strategie": {
+    "tonalite": "Expert, décalé, éducatif, direct et orienté décideurs.",
+    "contraintesCles": "Confidentialité candidats/clients ; consentement ; anonymisation ; séparation des contenus employeurs et candidats.",
+    "kpiSuggeres": "Leads employeurs, demandes de mission, trafic site, commentaires qualifiés, abonnements, vues et téléchargements de guides.",
+    "fiabilite": "Proposé — à valider par le chef de publicité et le client avant héritage automatique dans les briefs."
+   },
+   "editorial": {
+    "piliersEditoriaux": [
+     "Recrutement stratégique",
+     "attraction",
+     "fidélisation",
+     "tendances emploi",
+     "diaspora",
+     "leadership",
+     "conseil aux décideurs."
+    ],
+    "fiabilite": "Proposé — issu du cadrage, non validé par le client."
+   },
+   "aCompleter": "Confirmer que GSA fait partie du périmètre 2026, puis nommer CM et DA. Prévoir des droits d’accès renforcés sur les données RH.",
+   "equipe": {
+    "chefDePublicite": [
+     "LE NOUVEAU"
+    ],
+    "communityManager": [],
+    "directionArtistique": []
+   }
+  }
+ ],
+ "anomalies": [
+  {
+   "marque": "GIM-UEMOA",
+   "role": "Chef de publicité",
+   "constat": "Compte dédié côté chef de publicité.",
+   "cellule": "CHRIST (dédié)"
+  },
+  {
+   "marque": "BEAUFORT",
+   "role": "Directeur artistique",
+   "constat": "Non renseigné dans le dispatching du 05/08/2026.",
+   "cellule": "Non renseigné"
+  },
+  {
+   "marque": "ADVANS",
+   "role": "Community manager",
+   "constat": "Non renseigné dans le dispatching du 05/08/2026.",
+   "cellule": "Non renseigné"
+  },
+  {
+   "marque": "ADVANS",
+   "role": "Directeur artistique",
+   "constat": "Affectation incertaine dans la source (cellule grisée).",
+   "cellule": "PRESLEY ? (cellule grisée hors compteur)"
+  },
+  {
+   "marque": "EBAN",
+   "role": "Directeur artistique",
+   "constat": "Doublon dans la source : deux DA sur la même marque.",
+   "cellule": "DA + PRESLEY (doublon source)"
+  },
+  {
+   "marque": "MAJESTIC CINEMA",
+   "role": "Chef de publicité",
+   "constat": "Non renseigné dans le dispatching du 05/08/2026.",
+   "cellule": "Non renseigné"
+  },
+  {
+   "marque": "MAJESTIC CINEMA",
+   "role": "Directeur artistique",
+   "constat": "Non renseigné dans le dispatching du 05/08/2026.",
+   "cellule": "Non renseigné"
+  },
+  {
+   "marque": "Wave",
+   "role": "Chef de publicité",
+   "constat": "Compte dédié côté chef de publicité.",
+   "cellule": "LE NOUVEAU (dédié)"
+  },
+  {
+   "marque": "GSA",
+   "role": "Community manager",
+   "constat": "Non renseigné dans le dispatching du 05/08/2026.",
+   "cellule": "Non renseigné"
+  },
+  {
+   "marque": "GSA",
+   "role": "Directeur artistique",
+   "constat": "Non renseigné dans le dispatching du 05/08/2026.",
+   "cellule": "Non renseigné"
+  }
+ ]
+}

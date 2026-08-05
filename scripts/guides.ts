@@ -1,0 +1,252 @@
+/**
+ * Guides de prise en main, un par personne.
+ *
+ * Chaque guide contient un mot de passe provisoire **réellement en vigueur** :
+ * le script le tire au sort et l'écrit en base dans le même mouvement. C'est
+ * la seule façon d'éviter le travers habituel — un guide qui annonce un mot
+ * de passe que personne n'a jamais posé.
+ *
+ * Conséquence à assumer : relancer le script invalide les guides précédents.
+ * Il est donc conçu pour être lancé une fois, au moment de la distribution.
+ *
+ *   npm run guides                     (base locale)
+ *   DATABASE_URL="..." npm run guides  (base de production)
+ *
+ * Les fichiers produits contiennent des mots de passe : le dossier `guides/`
+ * est exclu du dépôt, et ces documents se transmettent par un canal privé.
+ */
+import { randomInt } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import bcrypt from "bcryptjs";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../src/generated/prisma/client";
+import "dotenv/config";
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
+
+const URL_APPLICATION = process.env.AUTH_URL ?? "https://hybride-os.vercel.app";
+
+const MOTS = [
+  "lagune", "baobab", "harmattan", "abidjan", "cacao", "korhogo",
+  "attieke", "sassandra", "bandama", "yamoussa", "tiassale", "adjame",
+  "bouake", "comoe", "daloa", "ebrie", "gagnoa", "man",
+];
+
+function motDePasseProvisoire(): string {
+  const a = MOTS[randomInt(MOTS.length)];
+  const b = MOTS[randomInt(MOTS.length)];
+  return `${a[0].toUpperCase()}${a.slice(1)}-${b}-${randomInt(1000, 10000)}`;
+}
+
+const LIBELLE_METIER: Record<string, string> = {
+  DIRECTION: "Direction / BU Manager",
+  CHEF_DE_PUBLICITE: "Chef de publicité",
+  DIRECTION_ARTISTIQUE: "Direction artistique",
+  COMMUNITY_MANAGEMENT: "Community management",
+  PRODUCTION: "Production",
+  ADMINISTRATION: "Administration",
+};
+
+/** Trois premières actions, par métier. Rien de générique. */
+const PREMIERS_PAS: Record<string, string[]> = {
+  CHEF_DE_PUBLICITE: [
+    "Ouvrir **Clients** et relire le passeport de chacune de vos marques : ce qui y figure alimentera automatiquement vos briefs.",
+    "Corriger ou confirmer les points signalés « à confirmer » sur vos marques — ils sont listés plus bas.",
+    "Créer un premier brief depuis **Brief Lab** pour voir comment il hérite du passeport.",
+  ],
+  COMMUNITY_MANAGEMENT: [
+    "Ouvrir **Calendriers** et repérer les marques dont vous avez la charge.",
+    "Vérifier, dans le passeport de chaque marque, les piliers éditoriaux et le ton : ils sont proposés, pas validés.",
+    "Signaler à votre chef de publicité toute contrainte de modération absente.",
+  ],
+  DIRECTION_ARTISTIQUE: [
+    "Ouvrir **Création** et parcourir les demandes qui vous sont adressées.",
+    "Contrôler, dans le passeport de vos marques, la section visuelle : chartes et formats restent à verser.",
+    "Ouvrir **Production** pour voir les tournages et prises de vue rattachés à vos marques.",
+  ],
+  DIRECTION: [
+    "Ouvrir **Aujourd'hui** : la charge de l'équipe et les points bloquants y sont regroupés.",
+    "Passer en revue **Administration → Utilisateurs** pour confirmer les identités encore marquées « à confirmer ».",
+    "Ouvrir **Automatisations** : les neuf règles livrées sont désactivées, à vous de décider lesquelles activer.",
+  ],
+};
+
+async function main() {
+  const distante = !process.env.DATABASE_URL?.includes("localhost");
+  console.log(
+    `\nGénération des guides depuis ${distante ? "la base DISTANTE" : "la base locale"}.\n`,
+  );
+
+  const utilisateurs = await prisma.user.findMany({
+    where: { status: "ACTIF", email: { endsWith: "@lagencex.com" } },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      metier: true,
+      roles: { select: { role: { select: { label: true, description: true } } } },
+      brandAssignments: {
+        select: { metier: true, brand: { select: { id: true, name: true } } },
+        orderBy: { brand: { name: "asc" } },
+      },
+    },
+    orderBy: { name: "asc" },
+  });
+
+  if (utilisateurs.length === 0) {
+    console.log("Aucun compte @lagencex.com actif. Lancer d'abord `npm run importer`.\n");
+    return;
+  }
+
+  const dossier = join(process.cwd(), "guides");
+  mkdirSync(dossier, { recursive: true });
+
+  const recap: string[] = [];
+
+  for (const u of utilisateurs) {
+    const motDePasse = motDePasseProvisoire();
+    await prisma.user.update({
+      where: { id: u.id },
+      data: { passwordHash: await bcrypt.hash(motDePasse, 12) },
+    });
+
+    // Points à confirmer sur ses propres marques, extraits des passeports.
+    const alertes: string[] = [];
+    for (const a of u.brandAssignments) {
+      const section = await prisma.passportSection.findFirst({
+        where: { kind: "IDENTITE", passport: { brandId: a.brand.id } },
+        select: { data: true },
+      });
+      const points =
+        (section?.data as { pointsAConfirmer?: string[] })?.pointsAConfirmer ?? [];
+      for (const p of points) alertes.push(`- **${a.brand.name}** — ${p}`);
+    }
+
+    const marques = u.brandAssignments
+      .map((a) => `| ${a.brand.name} | ${LIBELLE_METIER[a.metier] ?? a.metier} |`)
+      .join("\n");
+
+    const identiteIncertaine = u.name.includes("à confirmer");
+
+    const guide = `# Prise en main — ${u.name}
+
+${LIBELLE_METIER[u.metier] ?? u.metier} · Hybride OS
+
+---
+
+## Vos accès
+
+| | |
+|---|---|
+| **Adresse** | ${URL_APPLICATION} |
+| **Identifiant** | \`${u.email}\` |
+| **Mot de passe provisoire** | \`${motDePasse}\` |
+
+**Changez ce mot de passe à votre première connexion.** Cliquez sur votre nom,
+en bas à gauche, puis « Changer mon mot de passe ». Tant que vous ne l'avez pas
+fait, ce mot de passe est connu de la personne qui vous a remis ce document.
+
+${
+  identiteIncertaine
+    ? `> ⚠️ **Votre nom est incomplet dans l'application.** Le dispatching source ne
+> donnait qu'un alias. Signalez votre identité complète au BU Manager pour
+> qu'elle soit corrigée.\n`
+    : ""
+}
+## Ce que vous voyez
+
+${
+  u.brandAssignments.length === 0
+    ? "Aucune marque ne vous est affectée pour l'instant. Vous verrez l'application, mais aucun portefeuille."
+    : `Vous avez accès à **${u.brandAssignments.length} marque(s)**. Toute marque absente de
+cette liste n'existe pas pour vous : l'application répond « page introuvable »
+plutôt que « accès refusé », y compris si vous en connaissez l'adresse.
+
+| Marque | Votre rôle |
+|---|---|
+${marques}`
+}
+
+${
+  u.roles.some((r) => r.role.label.toLowerCase().includes("bu manager"))
+    ? "\nVotre rôle de BU Manager vous donne accès à **toutes** les marques et à l'administration.\n"
+    : ""
+}
+## Vos trois premières actions
+
+${(PREMIERS_PAS[u.metier] ?? PREMIERS_PAS.CHEF_DE_PUBLICITE).map((p, i) => `${i + 1}. ${p}`).join("\n")}
+
+${
+  alertes.length > 0
+    ? `## Points à confirmer sur vos marques
+
+Ces trous viennent du dispatching du 05/08/2026. Ils n'ont **pas** été comblés
+par des valeurs plausibles : l'application préfère montrer ce qui manque.
+
+${alertes.join("\n")}
+`
+    : ""
+}
+## Deux choses à savoir
+
+**Les passeports de marque sont des propositions.** Ton, piliers éditoriaux,
+contraintes et KPI viennent du document de cadrage, pas d'une validation
+client. Ils portent la mention « Proposé ». Corrigez-les : vos briefs en
+hériteront.
+
+**Aucun email ne part tout seul.** L'application prépare des brouillons.
+L'envoi réel demande qu'une règle d'automatisation soit activée
+délibérément, et cette activation est tracée.
+
+---
+
+*Document confidentiel : il contient un mot de passe. À détruire après
+changement de celui-ci.*
+`;
+
+    const fichier = `${u.email.split("@")[0]}.md`;
+    writeFileSync(join(dossier, fichier), guide, "utf-8");
+    recap.push(
+      `| ${u.name} | ${LIBELLE_METIER[u.metier] ?? u.metier} | ${u.email} | ${u.brandAssignments.length} | guides/${fichier} |`,
+    );
+    console.log(`  ✓ guides/${fichier}`);
+  }
+
+  writeFileSync(
+    join(dossier, "00-recapitulatif.md"),
+    `# Distribution des accès — Hybride OS
+
+${utilisateurs.length} guides générés le ${new Date().toLocaleDateString("fr-FR")}.
+
+Chaque guide contient un mot de passe provisoire **en vigueur**. Transmettez-les
+individuellement, par un canal privé — jamais dans un groupe.
+
+| Personne | Métier | Identifiant | Marques | Guide |
+|---|---|---|---|---|
+${recap.join("\n")}
+
+## Rappel
+
+Relancer \`npm run guides\` régénère tous les mots de passe et **invalide** les
+guides déjà distribués. À ne faire qu'une fois, au moment de la distribution.
+`,
+    "utf-8",
+  );
+
+  console.log(`  ✓ guides/00-recapitulatif.md\n`);
+  console.log(
+    `${utilisateurs.length} guides écrits. Les mots de passe qu'ils contiennent sont ceux réellement en base.\n`,
+  );
+}
+
+main()
+  .catch((erreur) => {
+    console.error("\nÉchec :", erreur);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

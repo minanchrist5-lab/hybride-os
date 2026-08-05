@@ -71,7 +71,12 @@ export default async function LayoutApplication({
               </span>
             )}
           </Link>
-          <div className="px-2 pb-2">
+          {/* Le bloc identité mène au compte : c'est là qu'on cherche à
+              changer son mot de passe, pas dans un menu Réglages. */}
+          <Link
+            href="/mon-compte"
+            className="block rounded-[--radius-control] px-2 py-2 transition-colors hover:bg-nuit-800"
+          >
             <p className="truncate text-sm font-medium text-white">
               {utilisateur?.name}
             </p>
@@ -80,7 +85,7 @@ export default async function LayoutApplication({
                 LIBELLES_METIER[utilisateur?.metier ?? ""] ??
                 ""}
             </p>
-          </div>
+          </Link>
           <form
             action={async () => {
               "use server";

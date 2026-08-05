@@ -50,3 +50,6 @@ next-env.d.ts
 
 # Fichiers déposés en développement (stockage LOCAL).
 /.stockage/
+
+# Guides de prise en main : contiennent des mots de passe provisoires.
+guides/

@@ -16,6 +16,9 @@
     "db:seed": "prisma db seed",
     "postinstall": "prisma generate",
     "amorcer": "tsx scripts/amorcer.ts",
+    "importer": "tsx scripts/importer-hybride.ts",
+    "purger-demo": "tsx scripts/purger-demo.ts",
+    "guides": "tsx scripts/guides.ts",
     "creer-comptes": "tsx scripts/creer-comptes.ts",
     "mdp": "tsx scripts/mdp.ts",
     "sync-roles": "tsx scripts/sync-roles.ts"

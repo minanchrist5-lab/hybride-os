@@ -432,7 +432,7 @@ export async function ajouterCommentaire(
     select: { id: true },
   });
 
-  // Mentions « @prenom.nom@agencex.ci » : on notifie les comptes cités.
+  // Mentions « @prenom@lagencex.com » : on notifie les comptes cités.
   const emails = [
     ...new Set(analyse.data.body.match(/@[\w.+-]+@[\w.-]+\.\w+/g) ?? []),
   ].map((m) => m.slice(1).toLowerCase());

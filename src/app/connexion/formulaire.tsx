@@ -95,7 +95,7 @@ export function FormulaireConnexion({ entraActif }: { entraActif: boolean }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="h-10 w-full rounded-[--radius-control] border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500"
-            placeholder="prenom.nom@agencex.ci"
+            placeholder="prenom@lagencex.com"
           />
         </div>
 

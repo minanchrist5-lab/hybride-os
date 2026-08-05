@@ -30,18 +30,9 @@ export default async function PageConnexion() {
           <FormulaireConnexion entraActif={entraActif} />
         </div>
 
-        {/* Rappel des identifiants de démonstration : développement local
-            uniquement. Ne doit jamais s'afficher sur une URL publique. */}
-        {process.env.NODE_ENV === "development" && (
-          <p className="mt-6 text-center text-xs leading-relaxed text-nuit-400">
-            Comptes de démonstration : <br />
-            <span className="font-mono text-nuit-300">
-              bu.manager@agencex.ci
-            </span>
-            {" · "}
-            <span className="font-mono text-nuit-300">hybride2026</span>
-          </p>
-        )}
+        {/* Aucun identifiant n'est rappelé ici, même en développement : les
+            comptes de démonstration ont été retirés au profit du dispatching
+            réel, et leurs mots de passe sont désormais propres à chacun. */}
       </div>
     </main>
   );
