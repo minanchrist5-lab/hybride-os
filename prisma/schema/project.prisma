@@ -77,10 +77,15 @@ enum TaskPriority {
 model Task {
   id             String       @id @default(cuid())
   organizationId String
-  projectId      String
+  /// Nul pour une tâche qui ne relève d'aucun dossier client : consigne
+  /// interne, suite d'une réunion, ligne reprise d'un Loop ou d'un mail.
+  /// Forcer toute tâche dans un projet obligerait à inventer des dossiers
+  /// pour du travail qui n'en est pas.
+  projectId      String?
   /// Dénormalisé depuis le projet : la charge et les filtres par marque
-  /// sont les requêtes les plus fréquentes de l'application.
-  brandId        String
+  /// sont les requêtes les plus fréquentes de l'application. Nul quand la
+  /// tâche ne concerne aucune marque.
+  brandId        String?
   title          String
   description    String?      @db.Text
   status         TaskStatus   @default(A_FAIRE)
@@ -103,7 +108,7 @@ model Task {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
-  project      Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project      Project?          @relation(fields: [projectId], references: [id], onDelete: Cascade)
   deliverable  Deliverable?      @relation(fields: [deliverableId], references: [id], onDelete: SetNull)
   parentTask   Task?             @relation("SousTaches", fields: [parentTaskId], references: [id], onDelete: Cascade)
   subtasks     Task[]            @relation("SousTaches")

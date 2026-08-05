@@ -141,12 +141,16 @@ export default async function PageMonEspace() {
                           </Badge>
                         </div>
                         <p className="mt-1 text-xs text-nuit-500">
-                          <Link
-                            href={`/projets/${tache.project.id}`}
-                            className="hover:text-action-600"
-                          >
-                            {tache.project.name}
-                          </Link>
+                          {tache.project ? (
+                            <Link
+                              href={`/projets/${tache.project.id}`}
+                              className="hover:text-action-600"
+                            >
+                              {tache.project.name}
+                            </Link>
+                          ) : (
+                            "Sans projet"
+                          )}
                           {tache.estimatedMinutes
                             ? ` · ${formaterDuree(tache.estimatedMinutes)}`
                             : ""}

@@ -142,8 +142,9 @@ export async function rechercher(
       type: "tache",
       libelle: "Tâche",
       titre: t.title,
-      detail: t.project.name,
-      href: `/projets/${t.projectId}`,
+      detail: t.project?.name ?? "Sans projet",
+      // Une tâche hors projet se retrouve dans Progress, pas dans un dossier.
+      href: t.projectId ? `/projets/${t.projectId}` : "/progress",
     })),
     ...publications.map((p) => ({
       type: "publication",

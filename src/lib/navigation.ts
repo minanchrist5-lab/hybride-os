@@ -27,6 +27,7 @@ export type EntreeNavigation = {
 export const NAVIGATION: EntreeNavigation[] = [
   { libelle: "Aujourd'hui", href: "/aujourdhui", icone: "Sun", phase: 1 },
   { libelle: "Mon espace", href: "/mon-espace", icone: "User", phase: 1 },
+  { libelle: "Progress", href: "/progress", icone: "ListChecks", phase: 1 },
   { libelle: "Projets", href: "/projets", icone: "FolderKanban", phase: 1 },
   {
     libelle: "Brief Lab",

@@ -126,7 +126,9 @@ export default async function PageAujourdhui() {
                           {tache.title}
                         </p>
                         <p className="mt-0.5 truncate text-xs text-nuit-500">
-                          {tache.project.code} · {tache.project.name}
+                          {tache.project
+                            ? `${tache.project.code} · ${tache.project.name}`
+                            : "Sans projet"}
                           {tache.estimatedMinutes
                             ? ` · ${formaterDuree(tache.estimatedMinutes)}`
                             : ""}
@@ -212,7 +214,7 @@ export default async function PageAujourdhui() {
                       {tache.title}
                     </p>
                     <p className="mt-0.5 text-xs text-nuit-500">
-                      {tache.project.name}
+                      {tache.project?.name ?? "Sans projet"}
                     </p>
                     {tache.blockedReason && (
                       <p className="mt-1.5 rounded bg-attention-50 px-2 py-1 text-xs text-attention-700">

@@ -1,0 +1,85 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : PROGRESS
+// Suivi et actualisation des tâches, alimentés par trois sources : la saisie
+// directe, l'import d'un Loop ou d'un Excel, et le balayage de la boîte mail.
+//
+// Les deux dernières ne créent jamais de tâche directement. Une extraction
+// produit des hypothèses — un tableau d'équipe rempli de faux positifs perd
+// sa crédibilité en une semaine, et plus personne ne le regarde. Elles
+// produisent donc des propositions, qu'un humain accepte ou écarte.
+// ---------------------------------------------------------------------------
+
+enum SourceProposition {
+  LOOP_PDF
+  EXCEL
+  EMAIL
+  MANUELLE
+}
+
+enum StatutProposition {
+  EN_ATTENTE
+  ACCEPTEE
+  ECARTEE
+}
+
+model TaskProposal {
+  id             String            @id @default(cuid())
+  organizationId String
+  source         SourceProposition
+  /// Origine lisible : nom du fichier, objet de l'email. Sert à l'humain qui
+  /// arbitre — il doit savoir d'où vient ce qu'on lui propose.
+  origine        String
+  /// Clé de l'élément d'origine (identifiant du message Graph, feuille et
+  /// ligne du tableur). Deux passages sur la même source ne reproposent pas
+  /// la même chose : c'est ce qui rend un balayage quotidien supportable.
+  origineRef     String?
+
+  titre          String
+  description    String?           @db.Text
+  echeance       DateTime?
+  priorite       TaskPriority      @default(NORMALE)
+
+  /// Rattachements devinés par l'extraction. Nuls quand rien ne permet de
+  /// trancher : mieux vaut demander que deviner de travers.
+  brandId        String?
+  projectId      String?
+  assigneeId     String?
+
+  /// Ce que vaut l'extraction. Une échéance lue noir sur blanc dans un
+  /// tableur n'a pas le même statut qu'une date déduite d'une tournure de
+  /// phrase dans un email.
+  confiance      FieldConfidence   @default(HYPOTHESE)
+
+  statut         StatutProposition @default(EN_ATTENTE)
+  /// Tâche née de l'acceptation. Unique : une proposition n'engendre qu'une
+  /// tâche, et accepter deux fois ne duplique pas le travail.
+  taskId         String?           @unique
+  decidedById    String?
+  decidedAt      DateTime?
+  createdAt      DateTime          @default(now())
+
+  @@unique([organizationId, source, origineRef])
+  @@index([organizationId, statut, createdAt])
+  @@map("task_proposals")
+}
+
+/// Trace d'un balayage de source (import de fichier, passage sur la boîte
+/// mail). Sans elle, un import silencieux qui ne trouve rien ressemble à une
+/// panne ; avec elle, on sait qu'il a tourné et ce qu'il a vu.
+model ProgressScan {
+  id             String            @id @default(cuid())
+  organizationId String
+  source         SourceProposition
+  origine        String
+  /// Nul pour un balayage automatique.
+  lanceParId     String?
+  examines       Int               @default(0)
+  proposes       Int               @default(0)
+  ignores        Int               @default(0)
+  erreur         String?           @db.Text
+  dureeMs        Int?
+  createdAt      DateTime          @default(now())
+
+  @@index([organizationId, createdAt])
+  @@map("progress_scans")
+}

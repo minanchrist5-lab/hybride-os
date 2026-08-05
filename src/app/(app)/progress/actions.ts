@@ -1,0 +1,403 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { exigerActeur } from "@/lib/auth/session";
+import { peut, peutVoirMarque, type Acteur } from "@/lib/auth/permissions";
+import { prisma } from "@/lib/db";
+import type { TaskStatus } from "@/generated/prisma/enums";
+import { extraireDepuisExcel, extraireDepuisPdf } from "@/lib/progress/extraction";
+import { enregistrerPropositions } from "@/lib/progress/ingestion";
+import { balayerBoiteMail } from "@/lib/progress/email";
+
+/**
+ * Progress : suivi et actualisation des tâches.
+ *
+ * C'est le seul endroit de l'application où une tâche se modifie. Le reste
+ * l'affiche ; ici on la fait avancer.
+ *
+ * Règle d'accès, unique et volontairement simple : on peut agir sur une tâche
+ * si elle nous est affectée, ou si l'on a la main sur sa marque. Une tâche
+ * sans marque appartient à qui l'a créée. Toute autre combinaison est traitée
+ * comme une tâche inexistante — jamais comme un refus, qui révélerait son
+ * existence.
+ */
+
+export type EtatProgress = { erreur?: string; succes?: string };
+
+const STATUTS: TaskStatus[] = [
+  "A_QUALIFIER",
+  "A_PLANIFIER",
+  "A_FAIRE",
+  "EN_COURS",
+  "BLOQUE",
+  "VALIDATION_INTERNE",
+  "VALIDATION_CLIENT",
+  "CORRECTIONS",
+  "APPROUVE",
+  "LIVRE",
+  "ARCHIVE",
+];
+
+/** Statuts considérés comme « terminé » pour la case à cocher. */
+const TERMINES: TaskStatus[] = ["APPROUVE", "LIVRE", "ARCHIVE"];
+
+type TachePortee = {
+  id: string;
+  brandId: string | null;
+  assigneeId: string | null;
+  createdById: string | null;
+  status: TaskStatus;
+};
+
+function peutAgirSur(acteur: Acteur, tache: TachePortee): boolean {
+  if (tache.assigneeId === acteur.id) return true;
+  if (tache.brandId) {
+    return (
+      peutVoirMarque(acteur, tache.brandId) &&
+      peut(acteur, "tache.affecter", { brandId: tache.brandId })
+    );
+  }
+  // Tâche sans marque : son auteur, ou quiconque affecte des tâches.
+  return tache.createdById === acteur.id || peut(acteur, "tache.affecter");
+}
+
+async function tacheAutorisee(id: string, acteur: Acteur) {
+  const tache = await prisma.task.findFirst({
+    where: { id, organizationId: acteur.organizationId },
+    select: {
+      id: true,
+      brandId: true,
+      assigneeId: true,
+      createdById: true,
+      status: true,
+    },
+  });
+  if (!tache || !peutAgirSur(acteur, tache)) return null;
+  return tache;
+}
+
+// ---------------------------------------------------------------------------
+// Actualisation
+// ---------------------------------------------------------------------------
+
+export async function changerStatut(data: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(data.get("id") ?? "");
+  const statutBrut = String(data.get("statut") ?? "");
+  if (!STATUTS.includes(statutBrut as TaskStatus)) return;
+  const statut = statutBrut as TaskStatus;
+
+  const tache = await tacheAutorisee(id, acteur);
+  if (!tache) return;
+
+  await prisma.task.update({
+    where: { id },
+    data: {
+      status: statut,
+      // La date d'achèvement suit le statut : la poser à la main serait une
+      // source d'incohérence entre ce que dit la colonne et ce que dit la date.
+      completedAt: TERMINES.includes(statut) ? new Date() : null,
+    },
+  });
+
+  revalidatePath("/progress");
+  revalidatePath("/mon-espace");
+  revalidatePath("/aujourdhui");
+}
+
+/** Coche ou décoche : bascule entre « à faire » et « approuvé ». */
+export async function basculerTerminee(data: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(data.get("id") ?? "");
+
+  const tache = await tacheAutorisee(id, acteur);
+  if (!tache) return;
+
+  const termine = TERMINES.includes(tache.status);
+  await prisma.task.update({
+    where: { id },
+    data: {
+      status: termine ? "A_FAIRE" : "APPROUVE",
+      completedAt: termine ? null : new Date(),
+    },
+  });
+
+  revalidatePath("/progress");
+  revalidatePath("/mon-espace");
+  revalidatePath("/aujourdhui");
+}
+
+export async function affecter(data: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(data.get("id") ?? "");
+  const assigneeId = String(data.get("assigneeId") ?? "") || null;
+
+  const tache = await tacheAutorisee(id, acteur);
+  if (!tache) return;
+
+  // On n'affecte qu'à quelqu'un de l'organisation : un identifiant venu
+  // d'ailleurs ne doit pas pouvoir se glisser dans le formulaire.
+  if (assigneeId) {
+    const cible = await prisma.user.findFirst({
+      where: { id: assigneeId, organizationId: acteur.organizationId },
+      select: { id: true },
+    });
+    if (!cible) return;
+  }
+
+  await prisma.task.update({ where: { id }, data: { assigneeId } });
+  revalidatePath("/progress");
+}
+
+export async function daterEcheance(data: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(data.get("id") ?? "");
+  const brut = String(data.get("echeance") ?? "").trim();
+
+  const tache = await tacheAutorisee(id, acteur);
+  if (!tache) return;
+
+  let dueDate: Date | null = null;
+  if (brut) {
+    const d = new Date(brut);
+    if (Number.isNaN(d.getTime())) return;
+    dueDate = d;
+  }
+
+  await prisma.task.update({ where: { id }, data: { dueDate } });
+  revalidatePath("/progress");
+}
+
+export async function supprimerTache(data: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(data.get("id") ?? "");
+
+  const tache = await tacheAutorisee(id, acteur);
+  if (!tache) return;
+
+  await prisma.task.delete({ where: { id } });
+  revalidatePath("/progress");
+}
+
+// ---------------------------------------------------------------------------
+// Saisie directe
+// ---------------------------------------------------------------------------
+
+export async function creerTache(
+  _precedent: EtatProgress,
+  data: FormData,
+): Promise<EtatProgress> {
+  const acteur = await exigerActeur();
+
+  const titre = String(data.get("titre") ?? "").trim();
+  if (titre.length < 3) return { erreur: "Donnez un titre à la tâche." };
+  if (titre.length > 300) return { erreur: "Titre trop long (300 caractères)." };
+
+  const brandIdBrut = String(data.get("brandId") ?? "") || null;
+  const echeanceBrut = String(data.get("echeance") ?? "").trim();
+
+  // Une tâche ne se pose sur une marque que si l'acteur y a accès.
+  let brandId: string | null = null;
+  if (brandIdBrut) {
+    if (!peutVoirMarque(acteur, brandIdBrut)) {
+      return { erreur: "Marque inconnue." };
+    }
+    brandId = brandIdBrut;
+  }
+
+  let dueDate: Date | null = null;
+  if (echeanceBrut) {
+    const d = new Date(echeanceBrut);
+    if (!Number.isNaN(d.getTime())) dueDate = d;
+  }
+
+  await prisma.task.create({
+    data: {
+      organizationId: acteur.organizationId,
+      title: titre,
+      brandId,
+      dueDate,
+      status: "A_FAIRE",
+      assigneeId: acteur.id,
+      createdById: acteur.id,
+    },
+  });
+
+  revalidatePath("/progress");
+  return { succes: "Tâche ajoutée." };
+}
+
+// ---------------------------------------------------------------------------
+// Propositions
+// ---------------------------------------------------------------------------
+
+/**
+ * Transforme une proposition en tâche réelle.
+ *
+ * C'est le seul point où une extraction devient du travail. La proposition
+ * est conservée, marquée acceptée et reliée à la tâche : on doit pouvoir
+ * remonter d'une tâche au mail ou au fichier qui l'a suggérée.
+ */
+export async function accepterProposition(data: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(data.get("id") ?? "");
+  if (!peut(acteur, "tache.affecter")) return;
+
+  const proposition = await prisma.taskProposal.findFirst({
+    where: { id, organizationId: acteur.organizationId, statut: "EN_ATTENTE" },
+  });
+  if (!proposition) return;
+
+  // Rattachements repris seulement s'ils restent valides pour cet acteur.
+  const brandId =
+    proposition.brandId && peutVoirMarque(acteur, proposition.brandId)
+      ? proposition.brandId
+      : null;
+
+  const tache = await prisma.task.create({
+    data: {
+      organizationId: acteur.organizationId,
+      title: proposition.titre,
+      description: proposition.description,
+      dueDate: proposition.echeance,
+      priority: proposition.priorite,
+      brandId,
+      projectId: proposition.projectId,
+      assigneeId: proposition.assigneeId ?? acteur.id,
+      status: "A_FAIRE",
+      createdById: acteur.id,
+    },
+    select: { id: true },
+  });
+
+  await prisma.taskProposal.update({
+    where: { id },
+    data: {
+      statut: "ACCEPTEE",
+      taskId: tache.id,
+      decidedById: acteur.id,
+      decidedAt: new Date(),
+    },
+  });
+
+  revalidatePath("/progress");
+}
+
+export async function ecarterProposition(data: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(data.get("id") ?? "");
+  if (!peut(acteur, "tache.affecter")) return;
+
+  await prisma.taskProposal.updateMany({
+    where: { id, organizationId: acteur.organizationId, statut: "EN_ATTENTE" },
+    data: { statut: "ECARTEE", decidedById: acteur.id, decidedAt: new Date() },
+  });
+
+  revalidatePath("/progress");
+}
+
+// ---------------------------------------------------------------------------
+// Import d'un fichier
+// ---------------------------------------------------------------------------
+
+/** 12 Mo : au-delà, ce n'est plus une liste de tâches. */
+const TAILLE_MAX = 12 * 1024 * 1024;
+
+const TYPES_EXCEL = new Set([
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-excel",
+]);
+
+export async function importerFichier(
+  _precedent: EtatProgress,
+  data: FormData,
+): Promise<EtatProgress> {
+  const acteur = await exigerActeur();
+  if (!peut(acteur, "tache.affecter")) {
+    return { erreur: "Vous n'avez pas la main sur les tâches de l'équipe." };
+  }
+
+  const fichier = data.get("fichier");
+  if (!(fichier instanceof File) || fichier.size === 0) {
+    return { erreur: "Choisissez un fichier." };
+  }
+  if (fichier.size > TAILLE_MAX) {
+    return { erreur: "Fichier trop lourd (12 Mo maximum)." };
+  }
+
+  const contenu = Buffer.from(await fichier.arrayBuffer());
+  const nom = fichier.name;
+  const debut = Date.now();
+
+  const estExcel =
+    TYPES_EXCEL.has(fichier.type) || /\.xlsx?$/i.test(nom);
+  const estPdf = fichier.type === "application/pdf" || /\.pdf$/i.test(nom);
+
+  if (!estExcel && !estPdf) {
+    return {
+      erreur: "Formats acceptés : PDF exporté de Loop, ou tableur Excel (.xlsx).",
+    };
+  }
+
+  try {
+    const extraction = estExcel
+      ? await extraireDepuisExcel(contenu, nom)
+      : await extraireDepuisPdf(contenu, nom);
+
+    const resultat = await enregistrerPropositions({
+      organizationId: acteur.organizationId,
+      source: estExcel ? "EXCEL" : "LOOP_PDF",
+      origine: nom,
+      lanceParId: acteur.id,
+      extraction,
+      debutMs: debut,
+    });
+
+    revalidatePath("/progress");
+
+    if (resultat.proposes === 0) {
+      return {
+        erreur:
+          resultat.ignores > 0
+            ? `Rien de nouveau : les ${resultat.ignores} tâche(s) de ce fichier ont déjà été proposées.`
+            : (resultat.motif ?? "Aucune tâche trouvée dans ce fichier."),
+      };
+    }
+
+    const dejaVues =
+      resultat.ignores > 0 ? ` ${resultat.ignores} déjà connue(s), ignorée(s).` : "";
+    return {
+      succes: `${resultat.proposes} tâche(s) proposée(s) à partir de « ${nom} ».${dejaVues}`,
+    };
+  } catch (erreur) {
+    console.error("Échec de l'import de tâches", erreur);
+    await prisma.progressScan.create({
+      data: {
+        organizationId: acteur.organizationId,
+        source: estExcel ? "EXCEL" : "LOOP_PDF",
+        origine: nom,
+        lanceParId: acteur.id,
+        erreur: erreur instanceof Error ? erreur.message : "Erreur inconnue",
+        dureeMs: Date.now() - debut,
+      },
+    });
+    return {
+      erreur:
+        "Ce fichier n'a pas pu être lu. Vérifiez qu'il s'agit bien d'un .xlsx ou d'un PDF non protégé.",
+    };
+  }
+}
+
+/** Lance à la demande le balayage de la boîte mail de l'acteur. */
+export async function balayerMaintenant(): Promise<void> {
+  const acteur = await exigerActeur();
+  if (!peut(acteur, "tache.affecter")) return;
+
+  await balayerBoiteMail({
+    organizationId: acteur.organizationId,
+    userId: acteur.id,
+    lanceParId: acteur.id,
+  });
+
+  revalidatePath("/progress");
+}

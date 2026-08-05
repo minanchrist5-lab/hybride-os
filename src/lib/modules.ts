@@ -41,6 +41,15 @@ export const MODULES: Module[] = [
     pour: "Tout le monde",
   },
   {
+    nom: "Progress",
+    href: "/progress",
+    role: "Le suivi des tâches : cocher, réaffecter, redater. C'est le seul écran où une tâche se modifie.",
+    prerequis: null,
+    premierPas:
+      "Ajoutez une tâche en une ligne, ou importez un tableur. Les tâches repérées dans un fichier ou un email arrivent en propositions : rien n'entre au tableau sans votre accord.",
+    pour: "Tout le monde",
+  },
+  {
     nom: "Clients",
     href: "/clients",
     role: "Les 15 marques et leur passeport : positionnement, ton, piliers, contraintes, KPI.",
