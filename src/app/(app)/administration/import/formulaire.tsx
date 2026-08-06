@@ -127,7 +127,7 @@ export function FormulaireImport({
               name="fichier"
               accept=".csv,.xlsx,.xls,.txt"
               required
-              className="block w-full max-w-sm text-sm text-nuit-700 file:mr-3 file:rounded-[--radius-control] file:border-0 file:bg-nuit-900 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-nuit-800"
+              className="block w-full max-w-sm text-sm text-nuit-700 file:mr-3 file:rounded-[--radius-control] file:border-0 file:bg-panneau file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-panneau-clair"
             />
             <Button type="submit" enCours={enCours}>
               <Upload className="size-4" aria-hidden />

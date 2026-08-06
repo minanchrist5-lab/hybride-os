@@ -14,7 +14,7 @@ export default async function PageConnexion() {
   );
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-nuit-900 px-4 py-10">
+    <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-action-500">
@@ -26,7 +26,7 @@ export default async function PageConnexion() {
           </p>
         </div>
 
-        <div className="rounded-[--radius-card] bg-surface p-6 shadow-[--shadow-panneau]">
+        <div className="verre rounded-[--radius-card] p-6">
           <FormulaireConnexion entraActif={entraActif} />
         </div>
 

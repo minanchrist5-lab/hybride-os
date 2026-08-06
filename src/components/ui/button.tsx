@@ -13,11 +13,11 @@ const styles = cva(
     variants: {
       variante: {
         principal:
-          "bg-action-500 text-white hover:bg-action-600 active:bg-action-700",
+          "lustre-action text-white hover:brightness-110 active:brightness-95",
         secondaire:
-          "bg-nuit-900 text-white hover:bg-nuit-800 active:bg-nuit-700",
+          "verre text-nuit-900 hover:bg-white/10 active:bg-white/[0.14]",
         contour:
-          "border border-border-strong bg-surface text-nuit-900 hover:bg-surface-muted",
+          "border border-border-strong bg-transparent text-nuit-900 hover:bg-white/[0.06]",
         discret:
           "text-nuit-600 hover:bg-surface-sunken hover:text-nuit-900",
         danger:

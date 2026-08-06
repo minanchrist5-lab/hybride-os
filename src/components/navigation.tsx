@@ -35,7 +35,7 @@ export function NavigationLaterale({
             >
               <Icone nom={entree.icone} className="size-4 shrink-0" />
               <span className="truncate">{entree.libelle}</span>
-              <span className="ml-auto shrink-0 rounded bg-nuit-800 px-1.5 py-0.5 text-[10px] font-medium text-nuit-300">
+              <span className="ml-auto shrink-0 rounded bg-panneau-clair px-1.5 py-0.5 text-[10px] font-medium text-nuit-300">
                 P{entree.phase}
               </span>
             </div>
@@ -50,8 +50,8 @@ export function NavigationLaterale({
             className={cn(
               "flex items-center gap-3 rounded-[--radius-control] px-3 py-2 text-sm transition-colors",
               actif
-                ? "bg-nuit-800 font-medium text-white"
-                : "text-nuit-200 hover:bg-nuit-800/60 hover:text-white",
+                ? "border border-white/10 bg-white/[0.09] font-medium text-nuit-900 shadow-[0_1px_0_0_rgb(255_255_255/0.07)_inset]"
+                : "border border-transparent text-nuit-500 hover:bg-white/[0.05] hover:text-nuit-900",
             )}
           >
             <Icone

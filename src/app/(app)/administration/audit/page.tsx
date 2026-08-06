@@ -89,7 +89,7 @@ export default async function PageAudit({
           href="/administration/audit"
           className={
             !filtres.acteur
-              ? "rounded-[--radius-control] bg-nuit-900 px-3 py-1.5 text-sm font-medium text-white"
+              ? "rounded-[--radius-control] bg-panneau px-3 py-1.5 text-sm font-medium text-white"
               : "rounded-[--radius-control] border border-border-strong bg-surface px-3 py-1.5 text-sm text-nuit-700 hover:bg-surface-muted"
           }
         >
@@ -101,7 +101,7 @@ export default async function PageAudit({
             href={`/administration/audit?acteur=${type}`}
             className={
               filtres.acteur === type
-                ? "rounded-[--radius-control] bg-nuit-900 px-3 py-1.5 text-sm font-medium text-white"
+                ? "rounded-[--radius-control] bg-panneau px-3 py-1.5 text-sm font-medium text-white"
                 : "rounded-[--radius-control] border border-border-strong bg-surface px-3 py-1.5 text-sm text-nuit-700 hover:bg-surface-muted"
             }
           >

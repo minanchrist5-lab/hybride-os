@@ -81,11 +81,11 @@ export function PaletteRecherche() {
     return (
       <button
         onClick={() => setOuverte(true)}
-        className="flex w-full items-center gap-2 rounded-[--radius-control] border border-nuit-800 bg-nuit-800/60 px-3 py-2 text-sm text-nuit-400 transition-colors hover:border-nuit-700 hover:text-nuit-200"
+        className="flex w-full items-center gap-2 rounded-[--radius-control] border border-white/10 bg-panneau-clair/60 px-3 py-2 text-sm text-nuit-400 transition-colors hover:border-white/10 hover:text-nuit-200"
       >
         <Search className="size-4" aria-hidden />
         Rechercher
-        <kbd className="ml-auto rounded border border-nuit-700 px-1.5 py-0.5 font-sans text-[10px] text-nuit-400">
+        <kbd className="ml-auto rounded border border-white/10 px-1.5 py-0.5 font-sans text-[10px] text-nuit-400">
           ⌘K
         </kbd>
       </button>
@@ -97,7 +97,7 @@ export function PaletteRecherche() {
       role="dialog"
       aria-modal="true"
       aria-label="Recherche globale"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-nuit-950/50 p-4 pt-[10vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-voile p-4 pt-[10vh]"
       onClick={() => setOuverte(false)}
     >
       <div

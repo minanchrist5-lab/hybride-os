@@ -34,7 +34,7 @@ export function DeposerVersion({ livrableId }: { livrableId: string }) {
           name="fichier"
           type="file"
           required
-          className="block w-full text-sm text-nuit-700 file:mr-3 file:rounded-[--radius-control] file:border-0 file:bg-nuit-900 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-nuit-800"
+          className="block w-full text-sm text-nuit-700 file:mr-3 file:rounded-[--radius-control] file:border-0 file:bg-panneau file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-panneau-clair"
         />
         <p className="mt-1 text-xs text-nuit-500">
           Image, PDF, vidéo ou document bureautique — 25 Mo maximum.

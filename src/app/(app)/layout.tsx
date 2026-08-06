@@ -42,7 +42,7 @@ export default async function LayoutApplication({
 
   return (
     <div className="flex min-h-dvh">
-      <aside className="hidden w-60 shrink-0 flex-col bg-nuit-900 lg:flex">
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-white/[0.07] bg-panneau/80 backdrop-blur-xl lg:flex">
         <div className="px-5 py-5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-action-500">
             Agence X
@@ -58,10 +58,10 @@ export default async function LayoutApplication({
           <NavigationLaterale entrees={entrees} />
         </div>
 
-        <div className="border-t border-nuit-800 px-3 py-3">
+        <div className="border-t border-white/10 px-3 py-3">
           <Link
             href="/notifications"
-            className="mb-2 flex items-center gap-2 rounded-[--radius-control] px-2 py-2 text-sm text-nuit-300 transition-colors hover:bg-nuit-800 hover:text-white"
+            className="mb-2 flex items-center gap-2 rounded-[--radius-control] px-2 py-2 text-sm text-nuit-300 transition-colors hover:bg-panneau-clair hover:text-white"
           >
             <Bell className="size-4" aria-hidden />
             Notifications
@@ -75,7 +75,7 @@ export default async function LayoutApplication({
               changer son mot de passe, pas dans un menu Réglages. */}
           <Link
             href="/mon-compte"
-            className="block rounded-[--radius-control] px-2 py-2 transition-colors hover:bg-nuit-800"
+            className="block rounded-[--radius-control] px-2 py-2 transition-colors hover:bg-panneau-clair"
           >
             <p className="truncate text-sm font-medium text-white">
               {utilisateur?.name}
@@ -94,7 +94,7 @@ export default async function LayoutApplication({
           >
             <button
               type="submit"
-              className="flex w-full items-center gap-2 rounded-[--radius-control] px-2 py-2 text-sm text-nuit-300 transition-colors hover:bg-nuit-800 hover:text-white"
+              className="flex w-full items-center gap-2 rounded-[--radius-control] px-2 py-2 text-sm text-nuit-300 transition-colors hover:bg-panneau-clair hover:text-white"
             >
               <LogOut className="size-4" aria-hidden />
               Se déconnecter
@@ -104,7 +104,7 @@ export default async function LayoutApplication({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0">
-        <header className="flex items-center gap-3 bg-nuit-900 px-4 py-3 lg:hidden">
+        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-white/[0.07] bg-panneau/80 px-4 py-3 backdrop-blur-xl lg:hidden">
           <p className="text-sm font-semibold text-white">Hybride OS</p>
           <Link
             href="/notifications"

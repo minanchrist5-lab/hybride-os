@@ -70,7 +70,7 @@ export default async function PagePartage({
 
   return (
     <main className="min-h-dvh bg-surface-muted">
-      <header className="bg-nuit-900 px-4 py-8 sm:px-6">
+      <header className="bg-panneau px-4 py-8 sm:px-6">
         <div className="mx-auto w-full max-w-3xl">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-action-500">
             Agence X
@@ -159,7 +159,7 @@ export default async function PagePartage({
 
 function Cadre({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-nuit-900 px-4">
+    <main className="flex min-h-dvh items-center justify-center bg-panneau px-4">
       <div className="w-full max-w-sm rounded-[--radius-card] bg-surface p-6 shadow-[--shadow-panneau]">
         {children}
       </div>

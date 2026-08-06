@@ -106,7 +106,7 @@ export default async function PageFlux({
             className={cn(
               "rounded-full px-3 py-1 text-sm",
               !brandId
-                ? "bg-nuit-900 text-white"
+                ? "bg-panneau text-white"
                 : "bg-surface-sunken text-nuit-600 hover:text-nuit-900",
             )}
           >
@@ -119,7 +119,7 @@ export default async function PageFlux({
               className={cn(
                 "rounded-full px-3 py-1 text-sm",
                 brandId === m.id
-                  ? "bg-nuit-900 text-white"
+                  ? "bg-panneau text-white"
                   : "bg-surface-sunken text-nuit-600 hover:text-nuit-900",
               )}
             >

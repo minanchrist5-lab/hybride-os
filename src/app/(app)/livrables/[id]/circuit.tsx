@@ -114,7 +114,7 @@ export function CircuitValidation({
                         className={
                           retour.isResolved
                             ? "flex size-4 items-center justify-center rounded border border-succes-500 bg-succes-500 text-white"
-                            : "flex size-4 items-center justify-center rounded border border-border-strong bg-surface hover:border-nuit-500"
+                            : "flex size-4 items-center justify-center rounded border border-border-strong bg-surface hover:border-white/20"
                         }
                       >
                         {retour.isResolved && (
