@@ -13,6 +13,7 @@ import {
   TYPES_PRODUCTION,
 } from "@/lib/production";
 import { Checklist } from "./checklist";
+import { Dossier, type ContenuDossier } from "./dossier";
 import { Storyboard } from "./storyboard";
 import { Logistique } from "./logistique";
 import { FeuilleService } from "./feuille-service";
@@ -35,6 +36,8 @@ export default async function PageDossierProduction({
       type: true,
       statut: true,
       resume: true,
+      contenu: true,
+      modele: true,
       brandId: true,
       dateTournage: true,
       project: {
@@ -165,6 +168,21 @@ export default async function PageDossierProduction({
           </CardBody>
         </Card>
       )}
+
+      <Card className="mb-5">
+        <CardHeader
+          titre="Dossier de production"
+          sousTitre="Cadrage, vision, découpage, direction artistique, spécifications. C'est ce qu'on présente au client et ce qu'on transmet au prestataire."
+        />
+        <CardBody>
+          <Dossier
+            id={dossier.id}
+            contenu={(dossier.contenu ?? null) as ContenuDossier | null}
+            modele={dossier.modele}
+            peutEcrire={modifiable}
+          />
+        </CardBody>
+      </Card>
 
       <div className="space-y-5">
         <Checklist

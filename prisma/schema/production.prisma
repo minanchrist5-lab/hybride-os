@@ -45,6 +45,15 @@ model ProductionDossier {
   objectifs      String?          @db.Text
   concept        String?          @db.Text
   /// Note d'intention et direction artistique dont découle le dossier.
+  /// Dossier structuré : cadrage, vision, messages, séquences, direction
+  /// artistique, spécifications, planning. Forme souple comme pour les briefs
+  /// et les recommandations — un dossier de film et un dossier de shooting
+  /// n'ont pas les mêmes rubriques, et les figer en colonnes obligerait à une
+  /// migration à chaque nouveau type de production.
+  contenu        Json?
+  /// Modèle ayant produit la première version, pour la traçabilité.
+  modele         String?
+  genereLe       DateTime?
   intentNoteId   String?
   artDirectionId String?
   reglesNommage  String?

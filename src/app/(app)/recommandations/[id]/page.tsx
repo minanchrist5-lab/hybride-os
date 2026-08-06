@@ -22,13 +22,15 @@ type Contenu = {
   concurrence?: { nom: string; priseDeParole: string; faille: string }[];
   auditMarque?: { canal: string; etat: string; correction: string }[];
   enseignements?: string[];
-  mesure?: string[];
+  mesure?: { indicateur: string; cible: string; source: string }[];
+  budgetIndicatif?: { poste: string; montant: string }[];
+  pointsAValider?: string[];
   synthese?: string;
   insight?: string;
   ideeDirectrice?: string;
   axesStrategiques?: string[];
   dispositif?: { canal: string; role: string; actions: string[] }[];
-  phases?: { nom: string; objectif: string }[];
+  phases?: { nom: string; objectif: string; duree?: string }[];
   prochainEtapes?: string[];
 };
 
@@ -333,11 +335,71 @@ export default async function PageRecommandation({
             titre="Comment on saura que ça a marché"
             sousTitre="Indicateurs rattachés aux objectifs énoncés plus haut."
           />
+          <CardBody className="overflow-x-auto">
+            <table className="w-full min-w-[32rem] border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-border-subtle text-left">
+                  <th className="pb-2 pr-3 text-xs font-medium text-nuit-500">
+                    Indicateur
+                  </th>
+                  <th className="pb-2 pr-3 text-xs font-medium text-nuit-500">
+                    Cible
+                  </th>
+                  <th className="pb-2 text-xs font-medium text-nuit-500">
+                    Source de la mesure
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {contenu.mesure.map((m, i) => (
+                  <tr
+                    key={i}
+                    className="border-b border-border-subtle last:border-0"
+                  >
+                    <td className="py-2 pr-3 text-nuit-900">{m.indicateur}</td>
+                    <td className="py-2 pr-3 text-nuit-700">{m.cible}</td>
+                    <td className="py-2 text-nuit-500">{m.source}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardBody>
+        </Card>
+      )}
+
+      {contenu.budgetIndicatif && contenu.budgetIndicatif.length > 0 && (
+        <Card className="mt-4">
+          <CardHeader
+            titre="Budget indicatif"
+            sousTitre="Une structure de coûts, pas un devis. Le chiffrage ferme se fait dans Budgets et devis."
+          />
           <CardBody>
             <ul className="space-y-1.5">
-              {contenu.mesure.map((m, i) => (
+              {contenu.budgetIndicatif.map((b, i) => (
+                <li
+                  key={i}
+                  className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border-subtle pb-1.5 text-sm last:border-0"
+                >
+                  <span className="text-nuit-800">{b.poste}</span>
+                  <span className="tabular-nums text-nuit-600">{b.montant}</span>
+                </li>
+              ))}
+            </ul>
+          </CardBody>
+        </Card>
+      )}
+
+      {contenu.pointsAValider && contenu.pointsAValider.length > 0 && (
+        <Card className="mt-4 border-attention-500/30">
+          <CardHeader
+            titre="À trancher avec le client"
+            sousTitre="Ce qui reste ouvert. Mieux vaut le poser en réunion que le découvrir en production."
+          />
+          <CardBody>
+            <ul className="space-y-1.5">
+              {contenu.pointsAValider.map((x, i) => (
                 <li key={i} className="text-sm leading-relaxed text-nuit-800">
-                  — {m}
+                  — {x}
                 </li>
               ))}
             </ul>

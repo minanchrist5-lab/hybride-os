@@ -21,111 +21,107 @@ import { claude, MODELE_CLAUDE, IA_CONFIGUREE, messageErreurIA } from "@/lib/cla
 export type EtatRecommandation = { erreur?: string };
 
 /**
- * Forme d'une recommandation, calquée sur celles que l'agence produit
- * réellement (ADVANS 2026 comme référence).
+ * Forme d'une recommandation.
  *
- * L'ancien schéma passait directement à l'idée. Or une reco d'agence
- * consacre sa première moitié au diagnostic — contexte, cibles, ce que font
- * les concurrents, ce que fait déjà la marque — et c'est ce qui la rend
- * défendable devant un client : l'idée arrive comme une conséquence, pas
- * comme une trouvaille.
+ * Calquée sur les recommandations réellement produites par l'agence, et non
+ * sur une trame générique. Quatre rubriques manquaient et changent la nature
+ * du document : l'audit des canaux existants, les personas, les indicateurs
+ * et le budget. Une reco sans état des lieux se lit comme une proposition
+ * hors sol ; une reco sans KPI ne permet pas de dire, six mois plus tard, si
+ * elle a marché.
  */
 const SchemaContenu = z.object({
-  // ---- Diagnostic ------------------------------------------------------
+  // ---- 1. Le diagnostic ---------------------------------------------------
   contexte: z
     .string()
-    .describe(
-      "La situation du client cette année : ambitions, enjeux, contraintes. Trois à six phrases.",
-    ),
+    .describe("La situation du client telle qu'elle ressort du brief."),
   objectifs: z
     .array(z.string())
-    .describe(
-      "Objectifs de communication attendus, formulés à l'infinitif et vérifiables. Ex. « Accroître la notoriété », « Générer une hausse des demandes de crédit ».",
-    ),
+    .describe("Les objectifs poursuivis, formulés de façon vérifiable."),
   cibles: z
     .array(
       z.object({
-        nom: z.string().describe("Nom court du segment. Ex. « Entrepreneurs TPE »."),
-        description: z
-          .string()
-          .describe("Qui ils sont, concrètement, dans le contexte local."),
-        attente: z
-          .string()
-          .describe("Ce que ce segment attend de la marque, en une phrase."),
+        nom: z.string().describe("Nom court du segment, ex. « Commerçante de Treichville »."),
+        description: z.string().describe("Qui c'est, en une ou deux phrases."),
+        attente: z.string().describe("Ce que cette personne attend, concrètement."),
       }),
     )
-    .describe("Les segments visés, décrits comme des personnes, pas comme des tranches d'âge."),
+    .describe("Les cibles incarnées. Deux à quatre : au-delà, elles ne tranchent plus."),
   concurrence: z
     .array(
       z.object({
-        nom: z.string().describe("Nom du concurrent."),
-        priseDeParole: z
-          .string()
-          .describe("Comment il s'exprime aujourd'hui : ton, sujets, promesse."),
-        faille: z
-          .string()
-          .describe("Ce qu'il ne couvre pas, et que la marque peut occuper."),
+        nom: z.string().describe("L'acteur comparable."),
+        priseDeParole: z.string().describe("Ce qu'il dit et où."),
+        faille: z.string().describe("L'espace qu'il laisse libre."),
       }),
     )
     .describe(
-      "Ce que font les concurrents. Ne cite que ceux dont tu as connaissance ; liste vide si le contexte n'en fournit aucun — n'invente jamais un concurrent.",
+      "Liste vide si le contexte fourni ne documente aucun concurrent — ne jamais en inventer.",
     ),
   auditMarque: z
     .array(
       z.object({
-        canal: z.string().describe("Plateforme ou canal. Ex. « LinkedIn », « TikTok »."),
-        etat: z
-          .string()
-          .describe("État constaté : actif, absent, irrégulier — et ce qui s'y publie."),
-        correction: z
-          .string()
-          .describe("Ce qu'il faut y corriger."),
+        canal: z.string().describe("Canal ou plateforme."),
+        etat: z.string().describe("« actif », « absent », « irrégulier »…"),
+        correction: z.string().describe("Ce qu'il faut y changer."),
       }),
     )
-    .describe(
-      "Ce que fait déjà la marque, canal par canal. Liste vide si le brief ne dit rien de sa présence actuelle — ne suppose pas un compte qui n'a pas été mentionné.",
-    ),
+    .describe("Ce que fait déjà la marque, canal par canal. Un canal absent se dit."),
   enseignements: z
     .array(z.string())
-    .describe(
-      "Ce que le diagnostic apprend : forces sur lesquelles s'appuyer et angles morts à corriger. C'est ce qui justifie la proposition qui suit.",
-    ),
+    .describe("Ce que le diagnostic enseigne, et qui fonde la proposition."),
 
-  // ---- Proposition -----------------------------------------------------
+  // ---- 2. La proposition --------------------------------------------------
   synthese: z.string().describe("Le pitch de la reco en deux à quatre phrases."),
-  insight: z
-    .string()
-    .describe("L'insight central — une vérité sur la cible, pas un constat de marché."),
-  ideeDirectrice: z
-    .string()
-    .describe("L'idée directrice qui porte le dispositif, mémorable et courte."),
+  insight: z.string().describe("L'insight central. Il porte sur la cible, pas sur le marché."),
+  ideeDirectrice: z.string().describe("L'idée directrice qui porte le dispositif."),
   axesStrategiques: z.array(z.string()).describe("Les grands axes retenus."),
   dispositif: z
     .array(
       z.object({
-        canal: z
-          .string()
-          .describe(
-            "Levier. L'agence travaille aussi hors ligne : TV, radio, presse, affichage, activation terrain, relations presse, points de vente — pas uniquement les réseaux sociaux.",
-          ),
-        role: z.string().describe("Ce que ce levier joue dans le dispositif."),
-        actions: z.array(z.string()).describe("Actions concrètes sur ce levier."),
+        canal: z.string().describe("Canal ou levier — digital comme hors digital."),
+        role: z.string().describe("Ce que ce canal joue dans le dispositif."),
+        actions: z.array(z.string()).describe("Actions concrètes sur ce canal."),
       }),
     )
-    .describe("Le dispositif, levier par levier."),
+    .describe("Le dispositif, canal par canal."),
   phases: z
     .array(
       z.object({
-        nom: z.string().describe("Nom de la phase. Ex. Teasing, Lancement, Prolongation."),
+        nom: z.string().describe("Nom de la phase, ex. Teasing, Lancement."),
         objectif: z.string().describe("Objectif de la phase."),
+        duree: z.string().describe("Durée indicative. Chaîne vide si indéterminée."),
       }),
     )
     .describe("Le déroulé en phases."),
+
+  // ---- 3. Ce qui engage ---------------------------------------------------
   mesure: z
+    .array(
+      z.object({
+        indicateur: z.string().describe("L'indicateur, ex. « Taux d'engagement »."),
+        cible: z
+          .string()
+          .describe(
+            "Le niveau visé s'il est justifiable, sinon « à définir avec le client ». Jamais un chiffre inventé pour faire sérieux.",
+          ),
+        source: z.string().describe("Où se relève la mesure, ex. « Meta Business Suite »."),
+      }),
+    )
+    .describe("Comment on saura, dans six mois, si la recommandation a marché."),
+  budgetIndicatif: z
+    .array(
+      z.object({
+        poste: z.string().describe("Poste de dépense, ex. « Production vidéo »."),
+        montant: z
+          .string()
+          .describe("Fourchette en FCFA si le brief permet de l'estimer, sinon « à chiffrer »."),
+      }),
+    )
+    .describe("Structure de budget, pas un devis. Vide si le brief ne dit rien des coûts."),
+  pointsAValider: z
     .array(z.string())
-    .describe(
-      "Comment on saura que ça a marché : indicateurs rattachés aux objectifs énoncés plus haut.",
-    ),
+    .describe("Ce qui reste à trancher avec le client avant de lancer."),
   prochainEtapes: z
     .array(z.string())
     .describe("Prochaines étapes concrètes pour l'équipe."),
@@ -152,6 +148,7 @@ Règles :
 - Ancre tout dans les réalités ivoiriennes et ouest-africaines : usages, langues, moments de l'année, pouvoir d'achat.
 - L'insight porte sur la cible, pas sur le marché. « Les Ivoiriens utilisent de plus en plus le mobile » est un constat ; « on préfère emprunter à un inconnu qu'avouer à ses proches qu'on manque d'argent » est un insight.
 - Pas de superlatif sans appui. Pas de remplissage : mieux vaut trois axes solides que six creux.
+- Termine par ce qui engage l'agence : indicateurs de succès avec leur source de mesure, structure de budget, et points restant à trancher avec le client. Une reco qu'on ne peut pas évaluer six mois plus tard n'engage personne. Quand un chiffre n'est pas justifiable, écris « à définir avec le client » — un nombre inventé dans une reco finit dans un contrat.
 
 Réponds en français.`;
 
