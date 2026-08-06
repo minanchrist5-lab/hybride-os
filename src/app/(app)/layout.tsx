@@ -1,13 +1,12 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
-import { Bell, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { signOut } from "@/auth";
 import { acteurCourant } from "@/lib/auth/session";
 import { peut } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
 import { NAVIGATION } from "@/lib/navigation";
 import { NavigationLaterale, NavigationMobile } from "@/components/navigation";
-import { PaletteRecherche } from "@/components/palette-recherche";
+import { BarreSuperieure } from "@/components/barre-superieure";
 
 const LIBELLES_METIER: Record<string, string> = {
   DIRECTION: "Direction",
@@ -16,6 +15,21 @@ const LIBELLES_METIER: Record<string, string> = {
   COMMUNITY_MANAGEMENT: "Community Management",
   PRODUCTION: "Production",
   ADMINISTRATION: "Administration",
+};
+
+/**
+ * L'action principale proposée dans la barre, selon le métier.
+ *
+ * Une seule par écran, et celle que la personne fait le plus souvent. Un
+ * community manager construit des calendriers, un chef de publicité qualifie
+ * des briefs : leur proposer le même bouton reviendrait à n'en proposer aucun.
+ */
+const ACTION_PRINCIPALE: Record<string, { libelle: string; href: string }> = {
+  CHEF_DE_PUBLICITE: { libelle: "Brief", href: "/brief-lab" },
+  COMMUNITY_MANAGEMENT: { libelle: "Calendrier", href: "/calendriers" },
+  DIRECTION_ARTISTIQUE: { libelle: "Création", href: "/creation" },
+  DIRECTION: { libelle: "Tâche", href: "/progress" },
+  PRODUCTION: { libelle: "Dossier", href: "/production" },
 };
 
 export default async function LayoutApplication({
@@ -40,87 +54,50 @@ export default async function LayoutApplication({
     (entree) => !entree.permission || peut(acteur, entree.permission),
   );
 
+  const fonction =
+    utilisateur?.jobTitle ?? LIBELLES_METIER[utilisateur?.metier ?? ""] ?? "";
+
   return (
-    <div className="flex min-h-dvh">
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-white/[0.07] bg-panneau/80 backdrop-blur-xl lg:flex">
-        <div className="px-5 py-5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-action-500">
-            Agence X
-          </p>
-          <p className="mt-1 text-base font-semibold text-white">Hybride OS</p>
-        </div>
+    <div className="relative flex min-h-dvh flex-col">
+      <BarreSuperieure
+        nom={utilisateur?.name ?? ""}
+        fonction={fonction}
+        notifications={notificationsNonLues}
+        actionPrincipale={ACTION_PRINCIPALE[utilisateur?.metier ?? ""]}
+      />
 
-        <div className="px-3 pb-3">
-          <PaletteRecherche />
-        </div>
+      <div className="flex min-h-0 flex-1 gap-3 px-3 pb-3 pt-3 lg:gap-4 lg:px-4 lg:pb-4">
+        {/* Rail flottant : ancré sous la barre, il ne défile pas avec la page. */}
+        <aside className="sticky top-[5.5rem] hidden h-fit shrink-0 lg:block">
+          <div className="verre flex flex-col items-center gap-1 rounded-card p-2">
+            <NavigationLaterale entrees={entrees} />
 
-        <div className="flex-1 overflow-y-auto px-3 defilement-discret">
-          <NavigationLaterale entrees={entrees} />
-        </div>
+            <span aria-hidden className="my-1 h-px w-6 bg-border-subtle" />
 
-        <div className="border-t border-white/10 px-3 py-3">
-          <Link
-            href="/notifications"
-            className="mb-2 flex items-center gap-2 rounded-control px-2 py-2 text-sm text-nuit-300 transition-colors hover:bg-panneau-clair hover:text-white"
-          >
-            <Bell className="size-4" aria-hidden />
-            Notifications
-            {notificationsNonLues > 0 && (
-              <span className="ml-auto rounded-full bg-action-500 px-1.5 py-0.5 text-[11px] font-medium text-white">
-                {notificationsNonLues}
-              </span>
-            )}
-          </Link>
-          {/* Le bloc identité mène au compte : c'est là qu'on cherche à
-              changer son mot de passe, pas dans un menu Réglages. */}
-          <Link
-            href="/mon-compte"
-            className="block rounded-control px-2 py-2 transition-colors hover:bg-panneau-clair"
-          >
-            <p className="truncate text-sm font-medium text-white">
-              {utilisateur?.name}
-            </p>
-            <p className="truncate text-xs text-nuit-400">
-              {utilisateur?.jobTitle ??
-                LIBELLES_METIER[utilisateur?.metier ?? ""] ??
-                ""}
-            </p>
-          </Link>
-          <form
-            action={async () => {
-              "use server";
-              await signOut({ redirectTo: "/connexion" });
-            }}
-          >
-            <button
-              type="submit"
-              className="flex w-full items-center gap-2 rounded-control px-2 py-2 text-sm text-nuit-300 transition-colors hover:bg-panneau-clair hover:text-white"
+            <form
+              action={async () => {
+                "use server";
+                await signOut({ redirectTo: "/connexion" });
+              }}
             >
-              <LogOut className="size-4" aria-hidden />
-              Se déconnecter
-            </button>
-          </form>
-        </div>
-      </aside>
+              <button
+                type="submit"
+                aria-label="Se déconnecter"
+                className="group relative flex size-11 items-center justify-center rounded-control border border-transparent text-nuit-400 transition-colors duration-150 hover:bg-white/[0.06] hover:text-nuit-900"
+              >
+                <LogOut className="size-[18px]" aria-hidden />
+                <span
+                  role="tooltip"
+                  className="pointer-events-none absolute left-[calc(100%+0.5rem)] z-50 origin-left scale-95 whitespace-nowrap rounded-control border border-border-subtle bg-panneau-clair px-2.5 py-1.5 text-xs font-medium text-nuit-900 opacity-0 shadow-panneau transition-all duration-150 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+                >
+                  Se déconnecter
+                </span>
+              </button>
+            </form>
+          </div>
+        </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0">
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-white/[0.07] bg-panneau/80 px-4 py-3 backdrop-blur-xl lg:hidden">
-          <p className="text-sm font-semibold text-white">Hybride OS</p>
-          <Link
-            href="/notifications"
-            aria-label={`Notifications${notificationsNonLues > 0 ? ` (${notificationsNonLues} non lues)` : ""}`}
-            className="relative ml-auto p-1 text-nuit-300"
-          >
-            <Bell className="size-5" aria-hidden />
-            {notificationsNonLues > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-action-500 text-[10px] font-medium text-white">
-                {notificationsNonLues > 9 ? "9+" : notificationsNonLues}
-              </span>
-            )}
-          </Link>
-        </header>
-
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="apparition min-w-0 flex-1 pb-16 lg:pb-0">{children}</main>
       </div>
 
       <NavigationMobile entrees={entrees} />

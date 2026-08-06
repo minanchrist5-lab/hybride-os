@@ -13,10 +13,10 @@ export function Page({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
+    <div className="mx-auto w-full max-w-6xl py-4 lg:py-6">
       <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-nuit-900">{titre}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-nuit-900">{titre}</h1>
           {sousTitre && (
             <p className="mt-1 text-sm text-nuit-500">{sousTitre}</p>
           )}

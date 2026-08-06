@@ -12,6 +12,18 @@ function Icone({ nom, className }: { nom: string; className?: string }) {
   return <Composant className={className} aria-hidden />;
 }
 
+/**
+ * Rail de navigation.
+ *
+ * Icônes seules, libellé au survol. Le gain de place n'est pas l'objectif
+ * principal : c'est le contenu qui doit occuper l'écran, et une colonne de
+ * seize libellés en permanence lui prend un sixième de la largeur pour une
+ * information qu'on connaît par cœur au bout de deux jours.
+ *
+ * L'infobulle est en CSS pur, sans état React : un survol ne doit pas
+ * provoquer de rendu. Le libellé reste dans le DOM pour les lecteurs
+ * d'écran, qui n'ont pas besoin du survol pour l'atteindre.
+ */
 export function NavigationLaterale({
   entrees,
 }: {
@@ -20,24 +32,43 @@ export function NavigationLaterale({
   const chemin = usePathname();
 
   return (
-    <nav aria-label="Navigation principale" className="space-y-0.5">
+    <nav aria-label="Navigation principale" className="flex flex-col gap-1">
       {entrees.map((entree) => {
         const actif =
           chemin === entree.href || chemin.startsWith(`${entree.href}/`);
         const disponible = entree.disponible ?? entree.phase === 1;
 
+        const contenu = (
+          <>
+            <Icone
+              nom={entree.icone}
+              className={cn(
+                "size-[18px] shrink-0 transition-colors",
+                actif ? "text-action-500" : "text-nuit-400 group-hover:text-nuit-900",
+              )}
+            />
+            {/* Infobulle : apparaît à droite du rail, jamais sous le curseur. */}
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute left-[calc(100%+0.5rem)] z-50 origin-left scale-95 whitespace-nowrap rounded-control border border-border-subtle bg-panneau-clair px-2.5 py-1.5 text-xs font-medium text-nuit-900 opacity-0 shadow-panneau transition-all duration-150 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+            >
+              {entree.libelle}
+              {!disponible && ` · phase ${entree.phase}`}
+            </span>
+          </>
+        );
+
+        const base =
+          "group relative flex size-11 items-center justify-center rounded-control border transition-colors duration-150";
+
         if (!disponible) {
           return (
             <div
               key={entree.href}
-              className="flex cursor-not-allowed items-center gap-3 rounded-control px-3 py-2 text-sm text-nuit-500/60"
-              title={`Disponible en phase ${entree.phase}`}
+              aria-disabled="true"
+              className={cn(base, "cursor-not-allowed border-transparent opacity-40")}
             >
-              <Icone nom={entree.icone} className="size-4 shrink-0" />
-              <span className="truncate">{entree.libelle}</span>
-              <span className="ml-auto shrink-0 rounded bg-panneau-clair px-1.5 py-0.5 text-[10px] font-medium text-nuit-300">
-                P{entree.phase}
-              </span>
+              {contenu}
             </div>
           );
         }
@@ -47,21 +78,24 @@ export function NavigationLaterale({
             key={entree.href}
             href={entree.href}
             aria-current={actif ? "page" : undefined}
+            aria-label={entree.libelle}
             className={cn(
-              "flex items-center gap-3 rounded-control px-3 py-2 text-sm transition-colors",
+              base,
               actif
-                ? "border border-white/10 bg-white/[0.09] font-medium text-nuit-900 shadow-[0_1px_0_0_rgb(255_255_255/0.07)_inset]"
-                : "border border-transparent text-nuit-500 hover:bg-white/[0.05] hover:text-nuit-900",
+                ? "border-white/10 bg-white/[0.09] shadow-[0_1px_0_0_rgb(255_255_255/0.07)_inset]"
+                : "border-transparent hover:bg-white/[0.06]",
             )}
           >
-            <Icone
-              nom={entree.icone}
-              className={cn(
-                "size-4 shrink-0",
-                actif ? "text-action-500" : "text-nuit-400",
-              )}
-            />
-            <span className="truncate">{entree.libelle}</span>
+            {/* Repère d'état actif : un trait court à gauche du rail. Il
+                double la couleur de l'icône, pour ne pas reposer sur elle
+                seule. */}
+            {actif && (
+              <span
+                aria-hidden
+                className="absolute -left-2 h-5 w-0.5 rounded-full bg-action-500"
+              />
+            )}
+            {contenu}
           </Link>
         );
       })}
@@ -81,7 +115,7 @@ export function NavigationMobile({
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border-subtle bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border-subtle bg-panneau/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
     >
       {principales.map((entree) => {
         const actif =
@@ -92,10 +126,16 @@ export function NavigationMobile({
             href={entree.href}
             aria-current={actif ? "page" : undefined}
             className={cn(
-              "flex flex-1 flex-col items-center gap-1 px-1 py-2 text-[11px]",
-              actif ? "text-action-600" : "text-nuit-500",
+              "relative flex flex-1 flex-col items-center gap-1 px-1 py-2 text-[11px] transition-colors",
+              actif ? "text-action-500" : "text-nuit-500",
             )}
           >
+            {actif && (
+              <span
+                aria-hidden
+                className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-action-500"
+              />
+            )}
             <Icone nom={entree.icone} className="size-5" />
             <span className="truncate">{entree.libelle}</span>
           </Link>

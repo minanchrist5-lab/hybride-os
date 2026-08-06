@@ -1,97 +1,104 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Charte Agence X — thème sombre translucide
+   Hybride OS — interface sombre translucide
 
-   Les noms de jetons n'ont pas changé : `nuit` reste l'encre, `action` reste
-   l'orange de la marque, `surface` reste le fond des cartes. Seules leurs
-   valeurs basculent. C'est ce qui permet à quatre-vingts écrans de changer
-   d'apparence sans qu'une seule classe soit réécrite.
+   Palette monochrome : noir, gris anthracite, gris clairs, blanc. Un seul
+   accent, bleu électrique, réservé à l'action, à l'élément actif et à la
+   donnée qui compte. Tout le reste est gris — c'est ce qui rend l'accent
+   lisible quand il apparaît.
 
-   L'échelle `nuit` est inversée : sur fond sombre, `nuit-900` doit être le
-   plus lisible, donc le plus clair. Les fonds sombres qui utilisaient
-   `bg-nuit-900` passent aux jetons `panneau`, créés pour cet usage — sans
-   quoi une barre latérale deviendrait blanche.
+   Les noms de jetons sont stables : `nuit` est l'encre, `action` l'accent,
+   `surface` le fond des cartes. Changer leurs valeurs suffit à faire basculer
+   l'ensemble des écrans sans réécrire une seule classe.
 
-   L'orange de la marque est conservé. Le passage au sombre est un changement
-   de matière, pas d'identité.
+   Échelle d'espacement : multiples de 8 px (2, 4, 6, 8, 12, 16 en unités
+   Tailwind, soit 8/16/24/32/48/64 px). Les demi-pas de 4 px restent permis
+   pour l'intérieur des petits contrôles.
 --------------------------------------------------------------------------- */
 
 @theme {
-  /* Encre — inversée : 900 = le plus clair, donc le plus lisible ici.
-     Contrastes mesurés sur le fond de page #0a0e14. */
-  --color-nuit-50: #1a2029;
-  --color-nuit-100: #232b36;
-  --color-nuit-200: #4a5464;
-  --color-nuit-300: #737e91;
-  --color-nuit-400: #8b95a8;
-  --color-nuit-500: #9fa9ba;
-  --color-nuit-600: #bcc5d3;
-  --color-nuit-700: #d5dce7;
-  --color-nuit-800: #e8edf5;
-  --color-nuit-900: #f6f9fd;
+  /* ---- Encre : gris neutres, du plus discret au plus lisible ------------ */
+  --color-nuit-50: #17191c;
+  --color-nuit-100: #24272c;
+  --color-nuit-200: #41454c;
+  --color-nuit-300: #62666e;
+  --color-nuit-400: #7d818a;
+  --color-nuit-500: #9a9ea7; /* texte secondaire — contraste 6,4:1 */
+  --color-nuit-600: #b7bac1;
+  --color-nuit-700: #d2d5da;
+  --color-nuit-800: #e8eaee;
+  --color-nuit-900: #f7f8fa; /* texte principal — contraste 17,8:1 */
   --color-nuit-950: #ffffff;
 
-  /* Orange — actions, et rien d'autre. Inchangé : c'est la marque. */
-  --color-action-50: #2a1610;
-  --color-action-100: #3d1e14;
-  --color-action-200: #6b2f18;
-  --color-action-300: #a8481f;
-  --color-action-400: #fd6f39;
-  --color-action-500: #f26522;
-  --color-action-600: #ff7d3f;
-  --color-action-700: #ff9a67;
-  --color-action-800: #ffbb96;
-  --color-action-900: #ffd6c0;
+  /* ---- Accent : bleu électrique, et rien d'autre ------------------------ */
+  --color-action-50: #0d1b33;
+  --color-action-100: #12294f;
+  --color-action-200: #17407f;
+  --color-action-300: #1d5cba;
+  --color-action-400: #3d8bff;
+  --color-action-500: #2f7dff; /* l'accent */
+  --color-action-600: #5b9eff;
+  --color-action-700: #8ebcff;
+  --color-action-800: #b9d5ff;
+  --color-action-900: #dbe9ff;
 
-  /* Fond de page et chrome sombre */
-  --color-fond: #0a0e14;
-  --color-panneau: #0d1219;
-  --color-panneau-clair: #161d27;
-  --color-voile: rgb(4 7 12 / 0.78);
+  /* L'orange de la marque reste disponible pour un rappel ponctuel. */
+  --color-marque: #f26522;
 
-  /* Surfaces translucides : la carte laisse voir le fond au travers. */
-  --color-surface: rgb(255 255 255 / 0.045);
-  --color-surface-muted: rgb(255 255 255 / 0.025);
-  --color-surface-sunken: rgb(255 255 255 / 0.075);
-  --color-border-subtle: rgb(255 255 255 / 0.08);
+  /* ---- Fond et chrome --------------------------------------------------- */
+  --color-fond: #0b0c0e;
+  --color-panneau: #101115;
+  --color-panneau-clair: #191b20;
+  --color-voile: rgb(6 7 9 / 0.8);
+
+  /* ---- Surfaces translucides -------------------------------------------- */
+  /* Opacité volontairement moyenne : trop transparent, le texte devient
+     illisible dès qu'un contenu passe dessous au défilement. */
+  --color-surface: rgb(255 255 255 / 0.055);
+  --color-surface-muted: rgb(255 255 255 / 0.03);
+  --color-surface-sunken: rgb(255 255 255 / 0.08);
+  --color-border-subtle: rgb(255 255 255 / 0.09);
   --color-border-strong: rgb(255 255 255 / 0.16);
 
-  /* Statuts — remontés en luminosité : un vert foncé disparaît sur du noir.
-     Les teintes `-50`, qui servaient de fond clair, deviennent des voiles. */
-  --color-succes-50: rgb(34 197 94 / 0.14);
-  --color-succes-500: #22c55e;
-  --color-succes-700: #6ee7a3;
-  --color-attention-50: rgb(234 179 8 / 0.14);
-  --color-attention-500: #eab308;
+  /* ---- Statuts : remontés en luminosité pour tenir sur du noir ---------- */
+  --color-succes-50: rgb(52 211 153 / 0.14);
+  --color-succes-500: #34d399;
+  --color-succes-700: #6ee7b7;
+  --color-attention-50: rgb(251 191 36 / 0.14);
+  --color-attention-500: #fbbf24;
   --color-attention-700: #fcd34d;
-  --color-alerte-50: rgb(239 68 68 / 0.14);
+  --color-alerte-50: rgb(248 113 113 / 0.14);
   --color-alerte-500: #f87171;
   --color-alerte-700: #fca5a5;
   --color-info-50: rgb(96 165 250 / 0.14);
   --color-info-500: #60a5fa;
   --color-info-700: #93c5fd;
 
-  /* Typographie contemporaine */
+  /* ---- Typographie ------------------------------------------------------ */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  /* Rayons plus généreux : le verre s'accommode mal des angles vifs. */
-  --radius-card: 1rem;
-  --radius-control: 0.625rem;
+  /* ---- Rayons : généreux, le verre supporte mal l'angle vif ------------- */
+  --radius-card: 1.25rem;
+  --radius-control: 0.75rem;
+  --radius-pilule: 999px;
 
-  /* Ombres : profondeur portée vers le bas, lumière rasante sur l'arête
-     supérieure. C'est ce liseré clair qui donne l'effet de matière. */
-  --shadow-carte: 0 1px 0 0 rgb(255 255 255 / 0.06) inset,
-    0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.28);
+  /* ---- Ombres : douces et portées, jamais dures ------------------------- */
+  /* Le liseré intérieur clair simule la lumière rasante sur l'arête haute :
+     c'est lui, plus que l'ombre, qui donne la sensation de matière. */
+  --shadow-carte: 0 1px 0 0 rgb(255 255 255 / 0.05) inset,
+    0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.22);
   --shadow-carte-active: 0 1px 0 0 rgb(255 255 255 / 0.09) inset,
-    0 2px 4px rgb(0 0 0 / 0.45), 0 16px 40px rgb(0 0 0 / 0.4);
-  --shadow-panneau: 0 8px 48px rgb(0 0 0 / 0.55);
-  --shadow-action: 0 1px 0 0 rgb(255 255 255 / 0.22) inset,
-    0 2px 12px rgb(242 101 34 / 0.35);
+    0 2px 6px rgb(0 0 0 / 0.34), 0 20px 48px rgb(0 0 0 / 0.34);
+  --shadow-panneau: 0 12px 48px rgb(0 0 0 / 0.45);
+  --shadow-action: 0 1px 0 0 rgb(255 255 255 / 0.2) inset,
+    0 4px 16px rgb(47 125 255 / 0.32);
 
-  /* Animations discrètes */
+  /* ---- Mouvement : court, jamais spectaculaire -------------------------- */
   --ease-doux: cubic-bezier(0.32, 0.72, 0, 1);
+  --duree-courte: 140ms;
+  --duree-moyenne: 220ms;
 }
 
 @layer base {
@@ -106,24 +113,35 @@
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
-    /* Deux halos très diffus : sans eux, un fond uni aplatit le verre, qui
-       n'a plus rien à réfracter. */
+    min-height: 100dvh;
+    /* Anthracite texturé : deux voiles gris très diffus, plus un grain fin.
+       Sans relief, le verre n'a rien à réfracter et l'effet retombe à plat —
+       mais la texture reste monochrome pour ne pas teinter l'interface. */
     background-image:
       radial-gradient(
-        70rem 40rem at 12% -8%,
-        rgb(242 101 34 / 0.1),
-        transparent 62%
+        75rem 45rem at 15% -10%,
+        rgb(255 255 255 / 0.045),
+        transparent 60%
       ),
       radial-gradient(
-        60rem 36rem at 96% 4%,
-        rgb(59 111 212 / 0.09),
-        transparent 60%
+        60rem 40rem at 92% 0%,
+        rgb(47 125 255 / 0.05),
+        transparent 58%
       );
     background-attachment: fixed;
-    min-height: 100dvh;
   }
 
-  /* Cible tactile confortable sur tablette et mobile */
+  /* Grain : une trame très légère qui casse l'aplat du fond. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23b)'/%3E%3C/svg%3E");
+  }
+
   @media (pointer: coarse) {
     button,
     a[role="button"],
@@ -135,10 +153,9 @@
   :focus-visible {
     outline: 2px solid var(--color-action-500);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
-  /* Les champs de formulaire natifs ne suivent pas le thème tout seuls. */
   input,
   textarea,
   select {
@@ -172,10 +189,9 @@
   /**
    * Le verre.
    *
-   * Le flou d'arrière-plan est ce qui distingue une surface translucide d'une
-   * surface simplement pâle : sans lui, on voit le contenu du dessous en
-   * clair, et le texte posé par-dessus devient illisible dès qu'il défile.
-   * Repli propre là où le navigateur ne sait pas flouter.
+   * Le flou d'arrière-plan est l'ingrédient décisif : sans lui, une surface
+   * translucide laisse voir le contenu du dessous en clair, et le texte posé
+   * dessus devient illisible dès que la page défile.
    */
   .verre {
     background-color: var(--color-surface);
@@ -185,13 +201,25 @@
 
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     .verre {
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
-      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(130%);
+      backdrop-filter: blur(24px) saturate(130%);
     }
   }
 
-  /* Bouton principal : dégradé court et liseré supérieur, pour que la
-     surface accroche la lumière au lieu d'être un aplat. */
+  /* Élévation au survol : 1 px, pas davantage. L'effet doit se sentir sans
+     se voir — une carte qui bondit fatigue au bout de dix minutes. */
+  .verre-survol {
+    transition:
+      box-shadow var(--duree-moyenne) var(--ease-doux),
+      transform var(--duree-moyenne) var(--ease-doux),
+      border-color var(--duree-moyenne) var(--ease-doux);
+  }
+  .verre-survol:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-carte-active);
+    border-color: var(--color-border-strong);
+  }
+
   .lustre-action {
     background-image: linear-gradient(
       to bottom,
@@ -199,5 +227,20 @@
       var(--color-action-500)
     );
     box-shadow: var(--shadow-action);
+  }
+
+  /* Apparition progressive du contenu, une seule fois au chargement. */
+  .apparition {
+    animation: apparition var(--duree-moyenne) var(--ease-doux) both;
+  }
+  @keyframes apparition {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }

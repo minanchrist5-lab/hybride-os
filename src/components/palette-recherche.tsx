@@ -81,7 +81,7 @@ export function PaletteRecherche() {
     return (
       <button
         onClick={() => setOuverte(true)}
-        className="flex w-full items-center gap-2 rounded-control border border-white/10 bg-panneau-clair/60 px-3 py-2 text-sm text-nuit-400 transition-colors hover:border-white/10 hover:text-nuit-200"
+        className="flex h-9 w-full items-center gap-2 rounded-control border border-border-subtle bg-white/[0.04] px-3 text-sm text-nuit-400 transition-colors hover:border-border-strong hover:bg-white/[0.07] hover:text-nuit-600"
       >
         <Search className="size-4" aria-hidden />
         Rechercher
@@ -97,11 +97,11 @@ export function PaletteRecherche() {
       role="dialog"
       aria-modal="true"
       aria-label="Recherche globale"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-voile p-4 pt-[10vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-voile p-4 pt-[10vh] backdrop-blur-sm"
       onClick={() => setOuverte(false)}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-card bg-surface shadow-panneau"
+        className="verre w-full max-w-lg overflow-hidden rounded-card shadow-panneau"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 border-b border-border-subtle px-4">
