@@ -1,16 +1,24 @@
 /**
  * Guides de prise en main, un par personne.
  *
- * Chaque guide contient un mot de passe provisoire **réellement en vigueur** :
- * le script le tire au sort et l'écrit en base dans le même mouvement. C'est
- * la seule façon d'éviter le travers habituel — un guide qui annonce un mot
- * de passe que personne n'a jamais posé.
+ * Un guide n'annonce jamais un mot de passe qui ne serait pas en vigueur.
+ * Deux régimes, et le défaut est le prudent :
  *
- * Conséquence à assumer : relancer le script invalide les guides précédents.
- * Il est donc conçu pour être lancé une fois, au moment de la distribution.
+ *  - **Sans `--reinitialiser`** : les mots de passe existants ne sont pas
+ *    touchés. Le guide est régénéré sans bloc d'accès et renvoie vers la
+ *    procédure de réinitialisation. C'est ce qu'il faut pour corriger une
+ *    coquille ou ajouter une section sans bloquer toute l'équipe.
  *
- *   npm run guides                            (tous)
- *   npm run guides -- --seulement <email>     (une seule personne)
+ *  - **Avec `--reinitialiser`** : de nouveaux mots de passe sont tirés et
+ *    écrits en base. Les guides déjà distribués cessent alors de fonctionner.
+ *    À réserver à la distribution initiale et aux mots de passe perdus.
+ *
+ * Un compte sans mot de passe en reçoit un dans les deux cas : il n'y a rien
+ * à préserver.
+ *
+ *   npm run guides                                  (régénère les documents)
+ *   npm run guides -- --reinitialiser               (+ nouveaux mots de passe)
+ *   npm run guides -- --seulement <email>           (une seule personne)
  *   DATABASE_URL="..." npm run guides         (base de production)
  *
  * L'option `--seulement` existe pour un cas précis : ajouter quelqu'un à
@@ -123,6 +131,7 @@ async function main() {
   // `--seulement <email>` restreint la génération à une personne.
   const drapeau = process.argv.indexOf("--seulement");
   const cible = drapeau > -1 ? process.argv[drapeau + 1]?.toLowerCase() : null;
+  const reinitialiser = process.argv.includes("--reinitialiser");
 
   const utilisateurs = await prisma.user.findMany({
     where: cible
@@ -133,6 +142,7 @@ async function main() {
       name: true,
       email: true,
       metier: true,
+      passwordHash: true,
       roles: { select: { role: { select: { label: true, description: true } } } },
       brandAssignments: {
         select: { metier: true, brand: { select: { id: true, name: true } } },
@@ -161,12 +171,18 @@ async function main() {
 
   const recap: string[] = [];
 
+  let reinitialises = 0;
   for (const u of utilisateurs) {
-    const motDePasse = motDePasseProvisoire();
-    await prisma.user.update({
-      where: { id: u.id },
-      data: { passwordHash: await bcrypt.hash(motDePasse, 12) },
-    });
+    // Un compte déjà pourvu conserve son mot de passe, sauf demande explicite.
+    const doitPoser = reinitialiser || !u.passwordHash;
+    const motDePasse = doitPoser ? motDePasseProvisoire() : null;
+    if (motDePasse) {
+      await prisma.user.update({
+        where: { id: u.id },
+        data: { passwordHash: await bcrypt.hash(motDePasse, 12) },
+      });
+      reinitialises += 1;
+    }
 
     // Points à confirmer sur ses propres marques, extraits des passeports.
     const alertes: string[] = [];
@@ -200,12 +216,22 @@ ${LIBELLE_METIER[u.metier] ?? u.metier} · Hybride OS
 | | |
 |---|---|
 | **Adresse** | ${URL_APPLICATION} |
-| **Identifiant** | \`${u.email}\` |
-| **Mot de passe provisoire** | \`${motDePasse}\` |
+| **Identifiant** | \`${u.email}\` |${
+  motDePasse
+    ? `\n| **Mot de passe provisoire** | \`${motDePasse}\` |`
+    : ""
+}
 
-**Changez ce mot de passe à votre première connexion.** Cliquez sur votre nom,
-en bas à gauche, puis « Changer mon mot de passe ». Tant que vous ne l'avez pas
-fait, ce mot de passe est connu de la personne qui vous a remis ce document.
+${
+  motDePasse
+    ? `**Changez ce mot de passe à votre première connexion.** Cliquez sur votre
+photo, en haut à droite, puis « Changer mon mot de passe ». Tant que vous ne
+l'avez pas fait, ce mot de passe est connu de la personne qui vous a remis ce
+document.`
+    : `**Conservez le mot de passe qui vous a déjà été remis** — ce document ne
+le rappelle pas, et il n'a pas changé. Si vous l'avez perdu, demandez au BU
+Manager de vous en attribuer un nouveau.`
+}
 
 ${
   identiteIncertaine
@@ -325,7 +351,9 @@ guides déjà distribués. À ne faire qu'une fois, au moment de la distribution
 
   console.log(`  ✓ guides/00-recapitulatif.md\n`);
   console.log(
-    `${utilisateurs.length} guides écrits. Les mots de passe qu'ils contiennent sont ceux réellement en base.\n`,
+    reinitialises > 0
+      ? `${utilisateurs.length} guide(s) écrit(s). ${reinitialises} mot(s) de passe réinitialisé(s) : les guides distribués auparavant ne fonctionnent plus.\n`
+      : `${utilisateurs.length} guide(s) écrit(s). Aucun mot de passe touché — les accès déjà distribués restent valides.\n`,
   );
 }
 
