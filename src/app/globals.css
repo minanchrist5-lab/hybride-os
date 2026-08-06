@@ -46,6 +46,19 @@
   /* L'orange de la marque reste disponible pour un rappel ponctuel. */
   --color-marque: #f26522;
 
+  /* ---- Teintes de domaine ----------------------------------------------
+     La couleur sert à se repérer, pas à décorer : chaque famille de modules
+     porte la sienne, et on sait d'un coup d'œil dans quelle partie de
+     l'outil on se trouve. Elles n'apparaissent que sur de petites surfaces
+     — pastille du rail, liseré d'en-tête — pour que l'accent bleu de
+     l'action reste le seul élément qui appelle un clic. */
+  --color-domaine-suivi: #2f7dff;      /* aujourd'hui, projets, progress */
+  --color-domaine-strategie: #a78bfa;  /* brief, brainstorming, reco */
+  --color-domaine-creation: #f26522;   /* création, production */
+  --color-domaine-editorial: #2dd4bf;  /* calendriers, rapports digitaux */
+  --color-domaine-gestion: #fbbf24;    /* budgets, clients, rapports */
+  --color-domaine-systeme: #8b95a8;    /* administration, guide, potins */
+
   /* ---- Fond et chrome --------------------------------------------------- */
   --color-fond: #0b0c0e;
   --color-panneau: #101115;

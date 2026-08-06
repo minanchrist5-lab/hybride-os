@@ -22,13 +22,33 @@ export type EntreeNavigation = {
   disponible?: boolean;
   /** Permission minimale pour voir l'entrée. Absente = visible par tous. */
   permission?: PermissionKey;
+  /**
+   * Famille métier, qui donne sa teinte à l'entrée. Elle regroupe ce qui se
+   * fait ensemble : on passe du brief à la reco sans changer de domaine, mais
+   * on change en allant vers la production.
+   */
+  domaine?:
+    | "suivi"
+    | "strategie"
+    | "creation"
+    | "editorial"
+    | "gestion"
+    | "systeme";
 };
 
 export const NAVIGATION: EntreeNavigation[] = [
-  { libelle: "Aujourd'hui", href: "/aujourdhui", icone: "Sun", phase: 1 },
-  { libelle: "Mon espace", href: "/mon-espace", icone: "User", phase: 1 },
-  { libelle: "Progress", href: "/progress", icone: "ListChecks", phase: 1 },
-  { libelle: "Projets", href: "/projets", icone: "FolderKanban", phase: 1 },
+  { libelle: "Aujourd'hui", href: "/aujourdhui", icone: "Sun", phase: 1,
+    domaine: "suivi",
+  },
+  { libelle: "Mon espace", href: "/mon-espace", icone: "User", phase: 1,
+    domaine: "suivi",
+  },
+  { libelle: "Progress", href: "/progress", icone: "ListChecks", phase: 1,
+    domaine: "suivi",
+  },
+  { libelle: "Projets", href: "/projets", icone: "FolderKanban", phase: 1,
+    domaine: "suivi",
+  },
   {
     libelle: "Brief Lab",
     href: "/brief-lab",
@@ -36,6 +56,7 @@ export const NAVIGATION: EntreeNavigation[] = [
     phase: 2,
     disponible: true,
     permission: "brief.creer",
+    domaine: "strategie",
   },
   {
     libelle: "Brainstormings",
@@ -44,6 +65,7 @@ export const NAVIGATION: EntreeNavigation[] = [
     phase: 2,
     disponible: true,
     permission: "brainstorm.animer",
+    domaine: "strategie",
   },
   {
     libelle: "Recommandations",
@@ -52,8 +74,11 @@ export const NAVIGATION: EntreeNavigation[] = [
     phase: 2,
     disponible: true,
     permission: "recommandation.creer",
+    domaine: "strategie",
   },
-  { libelle: "Création", href: "/creation", icone: "Palette", phase: 1 },
+  { libelle: "Création", href: "/creation", icone: "Palette", phase: 1,
+    domaine: "creation",
+  },
   {
     libelle: "Calendriers",
     href: "/calendriers",
@@ -61,23 +86,32 @@ export const NAVIGATION: EntreeNavigation[] = [
     phase: 2,
     disponible: true,
     permission: "editorial.produire",
+    domaine: "editorial",
   },
-  { libelle: "Production", href: "/production", icone: "Clapperboard", phase: 1 },
+  { libelle: "Production", href: "/production", icone: "Clapperboard", phase: 1,
+    domaine: "creation",
+  },
   {
     libelle: "Budgets et devis",
     href: "/budgets",
     icone: "Calculator",
     phase: 1,
     permission: "budget.creer",
+    domaine: "gestion",
   },
-  { libelle: "Clients", href: "/clients", icone: "Building2", phase: 1 },
-  { libelle: "Potins", href: "/potins", icone: "MessagesSquare", phase: 1 },
+  { libelle: "Clients", href: "/clients", icone: "Building2", phase: 1,
+    domaine: "gestion",
+  },
+  { libelle: "Potins", href: "/potins", icone: "MessagesSquare", phase: 1,
+    domaine: "systeme",
+  },
   {
     libelle: "Automatisations",
     href: "/automatisations",
     icone: "Workflow",
     phase: 1,
     permission: "automatisation.gerer",
+    domaine: "systeme",
   },
   {
     libelle: "Rapports",
@@ -85,6 +119,7 @@ export const NAVIGATION: EntreeNavigation[] = [
     icone: "BarChart3",
     phase: 1,
     permission: "rapport.voir",
+    domaine: "gestion",
   },
   {
     libelle: "Administration",
@@ -92,7 +127,10 @@ export const NAVIGATION: EntreeNavigation[] = [
     icone: "Settings",
     phase: 1,
     permission: "admin.utilisateurs",
+    domaine: "systeme",
   },
   // Sans permission : comprendre comment l'outil s'utilise ne se restreint pas.
-  { libelle: "Guide", href: "/guide", icone: "BookOpen", phase: 1 },
+  { libelle: "Guide", href: "/guide", icone: "BookOpen", phase: 1,
+    domaine: "systeme",
+  },
 ];

@@ -6,6 +6,46 @@ import * as Icones from "lucide-react";
 import type { EntreeNavigation } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
+/**
+ * Teinte de chaque famille métier.
+ *
+ * Écrite en dur plutôt que composée dynamiquement : Tailwind ne génère que
+ * les classes qu'il voit littéralement dans le source, et une classe
+ * assemblée à l'exécution ne produirait aucune couleur.
+ */
+const TEINTE: Record<string, { texte: string; fond: string; trait: string }> = {
+  suivi: {
+    texte: "text-domaine-suivi",
+    fond: "bg-domaine-suivi/12",
+    trait: "bg-domaine-suivi",
+  },
+  strategie: {
+    texte: "text-domaine-strategie",
+    fond: "bg-domaine-strategie/12",
+    trait: "bg-domaine-strategie",
+  },
+  creation: {
+    texte: "text-domaine-creation",
+    fond: "bg-domaine-creation/12",
+    trait: "bg-domaine-creation",
+  },
+  editorial: {
+    texte: "text-domaine-editorial",
+    fond: "bg-domaine-editorial/12",
+    trait: "bg-domaine-editorial",
+  },
+  gestion: {
+    texte: "text-domaine-gestion",
+    fond: "bg-domaine-gestion/12",
+    trait: "bg-domaine-gestion",
+  },
+  systeme: {
+    texte: "text-domaine-systeme",
+    fond: "bg-domaine-systeme/12",
+    trait: "bg-domaine-systeme",
+  },
+};
+
 function Icone({ nom, className }: { nom: string; className?: string }) {
   const Composant = (Icones as unknown as Record<string, Icones.LucideIcon>)[nom];
   if (!Composant) return null;
@@ -37,6 +77,7 @@ export function NavigationLaterale({
         const actif =
           chemin === entree.href || chemin.startsWith(`${entree.href}/`);
         const disponible = entree.disponible ?? entree.phase === 1;
+        const teinte = TEINTE[entree.domaine ?? "systeme"];
 
         const contenu = (
           <>
@@ -44,7 +85,7 @@ export function NavigationLaterale({
               nom={entree.icone}
               className={cn(
                 "size-[18px] shrink-0 transition-colors",
-                actif ? "text-action-500" : "text-nuit-400 group-hover:text-nuit-900",
+                actif ? teinte.texte : "text-nuit-400 group-hover:text-nuit-900",
               )}
             />
             {/* Infobulle : apparaît à droite du rail, jamais sous le curseur. */}
@@ -82,7 +123,7 @@ export function NavigationLaterale({
             className={cn(
               base,
               actif
-                ? "border-white/10 bg-white/[0.09] shadow-[0_1px_0_0_rgb(255_255_255/0.07)_inset]"
+                ? `border-white/10 shadow-[0_1px_0_0_rgb(255_255_255/0.07)_inset] ${teinte.fond}`
                 : "border-transparent hover:bg-white/[0.06]",
             )}
           >
@@ -92,7 +133,10 @@ export function NavigationLaterale({
             {actif && (
               <span
                 aria-hidden
-                className="absolute -left-2 h-5 w-0.5 rounded-full bg-action-500"
+                className={cn(
+                  "absolute -left-2 h-5 w-0.5 rounded-full",
+                  teinte.trait,
+                )}
               />
             )}
             {contenu}
@@ -127,13 +171,18 @@ export function NavigationMobile({
             aria-current={actif ? "page" : undefined}
             className={cn(
               "relative flex flex-1 flex-col items-center gap-1 px-1 py-2 text-[11px] transition-colors",
-              actif ? "text-action-500" : "text-nuit-500",
+              actif
+                ? (TEINTE[entree.domaine ?? "systeme"].texte)
+                : "text-nuit-500",
             )}
           >
             {actif && (
               <span
                 aria-hidden
-                className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-action-500"
+                className={cn(
+                  "absolute inset-x-4 top-0 h-0.5 rounded-full",
+                  TEINTE[entree.domaine ?? "systeme"].trait,
+                )}
               />
             )}
             <Icone nom={entree.icone} className="size-5" />
