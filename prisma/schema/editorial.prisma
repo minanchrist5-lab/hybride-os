@@ -137,6 +137,20 @@ model Post {
   plateforme     Plateforme
   format         FormatPublication @default(IMAGE)
 
+  /// Thématique de la publication, telle que l'agence la nomme dans ses
+  /// calendriers : « VERVE », « OCTOBRE ROSE », « INTERBANCARITÉ ». Distincte
+  /// du pilier éditorial, qui est une catégorie durable de la marque ; la
+  /// thématique est le sujet du mois.
+  thematique     String?
+  /// Panier de campagne : « campagne ponctuelle », « campagne calendaire »,
+  /// « annonce ». Il dit d'où vient la publication et conditionne sa
+  /// récurrence — une campagne calendaire revient chaque année, pas une
+  /// ponctuelle.
+  panier         String?
+  /// Cible visée par cette publication précise. Le passeport porte l'audience
+  /// générale de la marque ; ici on descend au niveau du post, parce qu'une
+  /// même marque parle tantôt aux porteurs de carte, tantôt aux banques.
+  cible          String?           @db.Text
   objectif       String?           @db.Text
   angle          String?           @db.Text
   accroche       String?           @db.Text

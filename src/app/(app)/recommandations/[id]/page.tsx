@@ -16,6 +16,13 @@ import { validerRecommandation } from "../actions";
 export const metadata = { title: "Recommandation — Hybride OS" };
 
 type Contenu = {
+  contexte?: string;
+  objectifs?: string[];
+  cibles?: { nom: string; description: string; attente: string }[];
+  concurrence?: { nom: string; priseDeParole: string; faille: string }[];
+  auditMarque?: { canal: string; etat: string; correction: string }[];
+  enseignements?: string[];
+  mesure?: string[];
   synthese?: string;
   insight?: string;
   ideeDirectrice?: string;
@@ -119,6 +126,115 @@ export default async function PageRecommandation({
         </Card>
       )}
 
+      {/* Le diagnostic vient avant la proposition : c'est lui qui la rend
+          défendable devant un client, qui connaît son marché mieux que nous. */}
+      {contenu.contexte && (
+        <Card className="mb-4">
+          <CardHeader titre="Contexte" sousTitre="La situation du client cette année." />
+          <CardBody>
+            <p className="text-sm leading-relaxed text-nuit-800">{contenu.contexte}</p>
+          </CardBody>
+        </Card>
+      )}
+
+      {contenu.objectifs && contenu.objectifs.length > 0 && (
+        <Card className="mb-4">
+          <CardHeader titre="Objectifs" />
+          <CardBody>
+            <ul className="space-y-1.5">
+              {contenu.objectifs.map((o, i) => (
+                <li key={i} className="text-sm leading-relaxed text-nuit-800">
+                  — {o}
+                </li>
+              ))}
+            </ul>
+          </CardBody>
+        </Card>
+      )}
+
+      {contenu.cibles && contenu.cibles.length > 0 && (
+        <Card className="mb-4">
+          <CardHeader titre="Cibles" sousTitre="Décrites comme des personnes, pas comme des tranches d'âge." />
+          <CardBody className="grid gap-3 sm:grid-cols-2">
+            {contenu.cibles.map((c, i) => (
+              <div key={i} className="rounded-control border border-border-subtle p-3">
+                <p className="text-sm font-medium text-nuit-900">{c.nom}</p>
+                <p className="mt-1 text-sm leading-relaxed text-nuit-600">{c.description}</p>
+                <p className="mt-2 text-sm leading-relaxed text-nuit-800">
+                  <span className="text-nuit-500">Attend : </span>{c.attente}
+                </p>
+              </div>
+            ))}
+          </CardBody>
+        </Card>
+      )}
+
+      {contenu.concurrence && contenu.concurrence.length > 0 && (
+        <Card className="mb-4">
+          <CardHeader
+            titre="Ce que font les concurrents"
+            sousTitre="À compléter par l'équipe : l'assistant ne cite que ce que le brief lui a donné."
+          />
+          <CardBody className="space-y-3">
+            {contenu.concurrence.map((c, i) => (
+              <div key={i} className="rounded-control border border-border-subtle p-3">
+                <p className="text-sm font-medium text-nuit-900">{c.nom}</p>
+                <p className="mt-1 text-sm leading-relaxed text-nuit-600">{c.priseDeParole}</p>
+                <p className="mt-2 text-sm leading-relaxed text-action-600">
+                  Faille à occuper : {c.faille}
+                </p>
+              </div>
+            ))}
+          </CardBody>
+        </Card>
+      )}
+
+      {contenu.auditMarque && contenu.auditMarque.length > 0 && (
+        <Card className="mb-4">
+          <CardHeader titre="Ce que fait déjà la marque" sousTitre="Canal par canal." />
+          <CardBody>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[32rem] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-border-subtle text-left">
+                    <th className="pb-2 pr-3 font-medium text-nuit-500">Canal</th>
+                    <th className="pb-2 pr-3 font-medium text-nuit-500">État constaté</th>
+                    <th className="pb-2 font-medium text-nuit-500">À corriger</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {contenu.auditMarque.map((a, i) => (
+                    <tr key={i} className="border-b border-border-subtle last:border-0">
+                      <td className="py-2 pr-3 font-medium text-nuit-900">{a.canal}</td>
+                      <td className="py-2 pr-3 text-nuit-600">{a.etat}</td>
+                      <td className="py-2 text-nuit-800">{a.correction}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardBody>
+        </Card>
+      )}
+
+      {contenu.enseignements && contenu.enseignements.length > 0 && (
+        <Card className="mb-4">
+          <CardHeader
+            titre="Ce que le diagnostic nous apprend"
+            sousTitre="C'est ce qui justifie la proposition qui suit."
+          />
+          <CardBody>
+            <ul className="space-y-1.5">
+              {contenu.enseignements.map((e, i) => (
+                <li key={i} className="text-sm leading-relaxed text-nuit-800">
+                  — {e}
+                </li>
+              ))}
+            </ul>
+          </CardBody>
+        </Card>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         {contenu.insight && (
           <Card>
@@ -207,6 +323,24 @@ export default async function PageRecommandation({
                 </li>
               ))}
             </ol>
+          </CardBody>
+        </Card>
+      )}
+
+      {contenu.mesure && contenu.mesure.length > 0 && (
+        <Card className="mt-4">
+          <CardHeader
+            titre="Comment on saura que ça a marché"
+            sousTitre="Indicateurs rattachés aux objectifs énoncés plus haut."
+          />
+          <CardBody>
+            <ul className="space-y-1.5">
+              {contenu.mesure.map((m, i) => (
+                <li key={i} className="text-sm leading-relaxed text-nuit-800">
+                  — {m}
+                </li>
+              ))}
+            </ul>
           </CardBody>
         </Card>
       )}

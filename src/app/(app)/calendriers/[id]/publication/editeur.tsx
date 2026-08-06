@@ -26,6 +26,9 @@ export type ValeursPublication = {
   statut: string;
   campaignId: string;
   pillarId: string;
+  thematique: string;
+  panier: string;
+  cible: string;
   objectif: string;
   angle: string;
   accroche: string;
@@ -187,8 +190,39 @@ export function EditeurPublication({
       </Card>
 
       <Card>
-        <CardHeader titre="Contenu" />
+        <CardHeader
+          titre="Contenu"
+          sousTitre="Thématique, panier et cible reprennent les colonnes des calendriers de l'agence."
+        />
         <CardBody className="space-y-4">
+          {/* Ces trois champs viennent du format réel des calendriers
+              clients. La thématique est le sujet du mois, distincte du
+              pilier éditorial qui est une catégorie durable de la marque. */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <ChampTexte
+              id="thematique"
+              label="Thématique"
+              defaultValue={valeurs.thematique}
+              placeholder="Ex. Octobre rose, Interbancarité"
+            />
+            <ChampTexte
+              id="panier"
+              label="Panier"
+              defaultValue={valeurs.panier}
+              placeholder="Ex. Campagne calendaire, Annonce"
+              aide="D'où vient la publication. Une campagne calendaire revient chaque année, pas une ponctuelle."
+            />
+          </div>
+
+          <ChampZone
+            id="cible"
+            label="Cible de cette publication"
+            rows={2}
+            defaultValue={valeurs.cible}
+            placeholder="Ex. Porteurs de carte Verve, voyageurs de la zone UEMOA"
+            aide="Le passeport porte l'audience générale de la marque ; ici on descend au niveau du post."
+          />
+
           <div className="grid gap-4 sm:grid-cols-2">
             <ChampZone
               id="objectif"
