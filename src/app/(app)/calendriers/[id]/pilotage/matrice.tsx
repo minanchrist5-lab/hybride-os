@@ -189,7 +189,7 @@ export function MatriceBudgets({
         {ouvert && modifiable && (
           <form
             action={action}
-            className="space-y-4 rounded-[--radius-control] border border-border-subtle bg-surface-muted p-4"
+            className="space-y-4 rounded-control border border-border-subtle bg-surface-muted p-4"
           >
             <input type="hidden" name="calendarId" value={calendarId} />
 

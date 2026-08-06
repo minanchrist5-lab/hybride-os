@@ -50,7 +50,7 @@ export function DecisionClient({
             id={`nom-${deliverableId}`}
             name="nom"
             required
-            className="h-10 w-full rounded-[--radius-control] border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none focus:border-action-500"
+            className="h-10 w-full rounded-control border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none focus:border-action-500"
           />
         </div>
       </div>
@@ -67,7 +67,7 @@ export function DecisionClient({
           name="commentaire"
           rows={3}
           placeholder="Obligatoire si vous demandez des corrections"
-          className="w-full rounded-[--radius-control] border border-border-strong bg-surface px-3 py-2 text-sm text-nuit-900 outline-none focus:border-action-500"
+          className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-nuit-900 outline-none focus:border-action-500"
         />
       </div>
 

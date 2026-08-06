@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "verre rounded-[--radius-card] transition-shadow duration-200",
+        "verre rounded-card transition-shadow duration-200",
         className,
       )}
       {...props}

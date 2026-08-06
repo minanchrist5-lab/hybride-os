@@ -38,7 +38,7 @@ export function VariantesPublication({
         {variantes.map((variante) => (
           <div
             key={variante.id}
-            className="rounded-[--radius-control] border border-border-subtle p-3"
+            className="rounded-control border border-border-subtle p-3"
           >
             <div className="flex items-center justify-between gap-2">
               <Badge ton="info">
@@ -97,7 +97,7 @@ function AjoutVariante({ postId }: { postId: string }) {
   return (
     <form
       action={action}
-      className="space-y-3 rounded-[--radius-control] border border-border-strong p-3"
+      className="space-y-3 rounded-control border border-border-strong p-3"
     >
       <input type="hidden" name="postId" value={postId} />
       <ChampSelect id="variante-plateforme" name="plateforme" label="Plateforme" obligatoire defaultValue="">

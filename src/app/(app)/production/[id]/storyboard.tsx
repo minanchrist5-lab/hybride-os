@@ -92,7 +92,7 @@ export function Storyboard({
           scenes.map((scene) => (
             <div
               key={scene.id}
-              className="rounded-[--radius-control] border border-border-subtle"
+              className="rounded-control border border-border-subtle"
             >
               <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle bg-surface-muted px-4 py-2.5">
                 <Badge ton="info">Scène {scene.numero}</Badge>
@@ -194,7 +194,7 @@ export function Storyboard({
         {nouvelleScene && modifiable && (
           <form
             action={actionScene}
-            className="space-y-3 rounded-[--radius-control] border border-border-subtle bg-surface-muted p-4"
+            className="space-y-3 rounded-control border border-border-subtle bg-surface-muted p-4"
           >
             <input type="hidden" name="dossierId" value={dossierId} />
             <div className="grid gap-3 sm:grid-cols-2">

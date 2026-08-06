@@ -81,7 +81,7 @@ export function NouveauBrief({
               type="file"
               accept=".pdf,.txt,.md,application/pdf,text/plain"
               onChange={(e) => setNomFichier(e.target.files?.[0]?.name ?? null)}
-              className="block w-full text-sm text-nuit-700 file:mr-3 file:rounded-[--radius-control] file:border-0 file:bg-panneau file:px-3 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-panneau-clair"
+              className="block w-full text-sm text-nuit-700 file:mr-3 file:rounded-control file:border-0 file:bg-panneau file:px-3 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-panneau-clair"
             />
             <p className="mt-1 text-xs text-nuit-500">
               {nomFichier

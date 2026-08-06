@@ -81,7 +81,7 @@ export default async function PageRapports() {
       action={
         <Link
           href="/rapports/digital"
-          className="inline-flex h-9 items-center rounded-[--radius-control] border border-border-strong px-3 text-sm font-medium text-nuit-800 transition-colors hover:border-action-500"
+          className="inline-flex h-9 items-center rounded-control border border-border-strong px-3 text-sm font-medium text-nuit-800 transition-colors hover:border-action-500"
         >
           Bilans digitaux
         </Link>

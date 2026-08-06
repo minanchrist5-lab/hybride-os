@@ -62,7 +62,7 @@ export default async function PageCalendriers() {
         <div className="flex flex-wrap items-start gap-2">
           <Link
             href="/calendriers/flux"
-            className="inline-flex h-10 items-center gap-2 rounded-[--radius-control] border border-border-strong bg-surface px-4 text-sm font-medium text-nuit-900 transition-colors hover:bg-surface-muted"
+            className="inline-flex h-10 items-center gap-2 rounded-control border border-border-strong bg-surface px-4 text-sm font-medium text-nuit-900 transition-colors hover:bg-surface-muted"
           >
             <KanbanSquare className="size-4" /> Flux de production
           </Link>
@@ -90,7 +90,7 @@ export default async function PageCalendriers() {
             ).length;
             return (
               <Link key={calendrier.id} href={`/calendriers/${calendrier.id}`}>
-                <Card className="h-full transition-shadow hover:shadow-[--shadow-carte-active]">
+                <Card className="h-full transition-shadow hover:shadow-carte-active">
                   <CardBody>
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-semibold text-nuit-900">

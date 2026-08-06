@@ -36,7 +36,7 @@ export function NouvelleTache({
           value={titre}
           onChange={(e) => setTitre(e.target.value)}
           placeholder="Qu'y a-t-il à faire ?"
-          className="h-10 min-w-0 flex-1 rounded-[--radius-control] border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500"
+          className="h-10 min-w-0 flex-1 rounded-control border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500"
         />
         <Button type="submit" enCours={enCours} disabled={titre.trim().length < 3}>
           <Plus /> Ajouter
@@ -48,7 +48,7 @@ export function NouvelleTache({
           name="brandId"
           defaultValue=""
           aria-label="Marque concernée"
-          className="h-9 rounded-[--radius-control] border border-border-strong bg-surface px-2 text-sm text-nuit-700 outline-none focus:border-action-500"
+          className="h-9 rounded-control border border-border-strong bg-surface px-2 text-sm text-nuit-700 outline-none focus:border-action-500"
         >
           <option value="">Aucune marque</option>
           {marques.map((m) => (
@@ -62,7 +62,7 @@ export function NouvelleTache({
           type="date"
           name="echeance"
           aria-label="Échéance"
-          className="h-9 rounded-[--radius-control] border border-border-strong bg-surface px-2 text-sm text-nuit-700 outline-none focus:border-action-500"
+          className="h-9 rounded-control border border-border-strong bg-surface px-2 text-sm text-nuit-700 outline-none focus:border-action-500"
         />
       </div>
 

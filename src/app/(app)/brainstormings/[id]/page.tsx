@@ -137,7 +137,7 @@ export default async function PageBrainstorming({
                   {idee.description}
                 </p>
                 {idee.execution && (
-                  <p className="mt-3 rounded-[--radius-control] bg-surface-sunken/60 p-2 text-xs leading-relaxed text-nuit-600">
+                  <p className="mt-3 rounded-control bg-surface-sunken/60 p-2 text-xs leading-relaxed text-nuit-600">
                     <span className="font-medium text-nuit-700">Exécution : </span>
                     {idee.execution}
                   </p>

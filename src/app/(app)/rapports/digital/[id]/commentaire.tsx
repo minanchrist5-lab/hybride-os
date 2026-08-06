@@ -111,7 +111,7 @@ function Champ({
         name={nom}
         rows={lignes}
         defaultValue={defaut}
-        className="mt-1 w-full rounded-[--radius-control] border border-border-strong bg-surface px-3 py-2 text-sm leading-relaxed text-nuit-900 outline-none focus:border-action-500"
+        className="mt-1 w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm leading-relaxed text-nuit-900 outline-none focus:border-action-500"
       />
       <p className="mt-0.5 text-xs text-nuit-400">{aide}</p>
     </div>

@@ -13,7 +13,7 @@ export function Skeleton({ className }: { className?: string }) {
     <div
       aria-hidden
       className={cn(
-        "animate-pulse rounded-[--radius-control] bg-surface-sunken",
+        "animate-pulse rounded-control bg-surface-sunken",
         className,
       )}
     />

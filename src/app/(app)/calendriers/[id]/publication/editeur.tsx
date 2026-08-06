@@ -354,7 +354,7 @@ export function EditeurPublication({
       <div className="flex justify-end gap-2">
         <Link
           href={retourHref}
-          className="inline-flex h-10 items-center rounded-[--radius-control] border border-border-strong bg-surface px-4 text-sm font-medium text-nuit-900 hover:bg-surface-muted"
+          className="inline-flex h-10 items-center rounded-control border border-border-strong bg-surface px-4 text-sm font-medium text-nuit-900 hover:bg-surface-muted"
         >
           Annuler
         </Link>

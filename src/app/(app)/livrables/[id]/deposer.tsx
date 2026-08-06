@@ -34,7 +34,7 @@ export function DeposerVersion({ livrableId }: { livrableId: string }) {
           name="fichier"
           type="file"
           required
-          className="block w-full text-sm text-nuit-700 file:mr-3 file:rounded-[--radius-control] file:border-0 file:bg-panneau file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-panneau-clair"
+          className="block w-full text-sm text-nuit-700 file:mr-3 file:rounded-control file:border-0 file:bg-panneau file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-panneau-clair"
         />
         <p className="mt-1 text-xs text-nuit-500">
           Image, PDF, vidéo ou document bureautique — 25 Mo maximum.
@@ -53,7 +53,7 @@ export function DeposerVersion({ livrableId }: { livrableId: string }) {
           name="note"
           type="text"
           placeholder="Ce qui change par rapport à la version précédente"
-          className="h-10 w-full rounded-[--radius-control] border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500"
+          className="h-10 w-full rounded-control border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500"
         />
       </div>
 

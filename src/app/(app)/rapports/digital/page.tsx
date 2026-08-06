@@ -111,7 +111,7 @@ export default async function PageRapportsDigitaux() {
               <li key={r.id}>
                 <Link
                   href={`/rapports/digital/${r.id}`}
-                  className="block rounded-[--radius-control] border border-border-strong p-3 transition-colors hover:border-action-500"
+                  className="block rounded-control border border-border-strong p-3 transition-colors hover:border-action-500"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-medium text-nuit-900">

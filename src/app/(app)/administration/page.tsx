@@ -57,7 +57,7 @@ export default async function PageAdministration() {
       action={
         <Link
           href="/administration/import"
-          className="inline-flex items-center gap-1.5 rounded-[--radius-control] bg-action-500 px-4 py-2 text-sm font-medium text-white hover:bg-action-600"
+          className="inline-flex items-center gap-1.5 rounded-control bg-action-500 px-4 py-2 text-sm font-medium text-white hover:bg-action-600"
         >
           <Upload className="size-4" aria-hidden />
           Importer des données
@@ -146,7 +146,7 @@ export default async function PageAdministration() {
             {roles.map((role) => (
               <div
                 key={role.id}
-                className="rounded-[--radius-control] border border-border-subtle p-4"
+                className="rounded-control border border-border-subtle p-4"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-sm font-semibold text-nuit-900">

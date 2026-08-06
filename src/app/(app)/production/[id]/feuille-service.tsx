@@ -72,7 +72,7 @@ export function FeuilleService({
           feuilles.map((f) => (
             <div
               key={f.id}
-              className="rounded-[--radius-control] border border-border-subtle"
+              className="rounded-control border border-border-subtle"
             >
               <div className="flex flex-wrap items-center gap-3 border-b border-border-subtle bg-surface-muted px-4 py-2.5">
                 <span className="font-medium text-nuit-900">
@@ -118,7 +118,7 @@ export function FeuilleService({
         {ouvert && modifiable && (
           <form
             action={action}
-            className="space-y-4 rounded-[--radius-control] border border-border-subtle bg-surface-muted p-4"
+            className="space-y-4 rounded-control border border-border-subtle bg-surface-muted p-4"
           >
             <input type="hidden" name="dossierId" value={dossierId} />
 

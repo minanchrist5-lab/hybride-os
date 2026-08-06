@@ -147,7 +147,7 @@ export default async function PageFlux({
                     {liste.length}
                   </span>
                 </div>
-                <div className="flex flex-col gap-2 rounded-[--radius-card] bg-surface-sunken/50 p-2">
+                <div className="flex flex-col gap-2 rounded-card bg-surface-sunken/50 p-2">
                   {liste.length === 0 ? (
                     <p className="px-1 py-6 text-center text-xs text-nuit-400">
                       —

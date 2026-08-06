@@ -26,7 +26,7 @@ export function PorteCode({ jeton }: { jeton: string }) {
           type="password"
           required
           autoComplete="off"
-          className="h-10 w-full rounded-[--radius-control] border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none focus:border-action-500"
+          className="h-10 w-full rounded-control border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none focus:border-action-500"
         />
       </div>
       {etat.erreur && (

@@ -73,7 +73,7 @@ function LigneProposition({ proposition }: { proposition: PropositionAffichee })
 
   return (
     <li
-      className={`rounded-[--radius-control] border border-border-strong p-3 ${
+      className={`rounded-control border border-border-strong p-3 ${
         enCours ? "opacity-60" : ""
       }`}
     >

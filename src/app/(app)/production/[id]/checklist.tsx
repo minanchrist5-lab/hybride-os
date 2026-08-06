@@ -50,7 +50,7 @@ export function Checklist({
                       <input type="hidden" name="id" value={point.id} />
                       <button
                         type="submit"
-                        className="flex w-full items-center gap-2.5 rounded-[--radius-control] px-2 py-1.5 text-left text-sm hover:bg-surface-muted"
+                        className="flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left text-sm hover:bg-surface-muted"
                       >
                         <span
                           aria-hidden

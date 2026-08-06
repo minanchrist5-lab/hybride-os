@@ -73,7 +73,7 @@ function LignePilier({ brandId, pilier }: { brandId: string; pilier: Pilier }) {
 
   if (!edition) {
     return (
-      <div className="flex items-center gap-3 rounded-[--radius-control] border border-border-subtle px-3 py-2">
+      <div className="flex items-center gap-3 rounded-control border border-border-subtle px-3 py-2">
         <span
           aria-hidden
           className="size-3 shrink-0 rounded-full"
@@ -123,7 +123,7 @@ function LignePilier({ brandId, pilier }: { brandId: string; pilier: Pilier }) {
   return (
     <form
       action={action}
-      className="space-y-3 rounded-[--radius-control] border border-border-strong bg-surface-sunken/40 p-3"
+      className="space-y-3 rounded-control border border-border-strong bg-surface-sunken/40 p-3"
     >
       <input type="hidden" name="id" value={pilier.id} />
       <input type="hidden" name="brandId" value={brandId} />
@@ -151,7 +151,7 @@ function LignePilier({ brandId, pilier }: { brandId: string; pilier: Pilier }) {
             name="couleur"
             type="color"
             defaultValue={pilier.couleur}
-            className="h-10 w-14 cursor-pointer rounded-[--radius-control] border border-border-strong bg-surface"
+            className="h-10 w-14 cursor-pointer rounded-control border border-border-strong bg-surface"
           />
         </div>
       </div>
@@ -210,7 +210,7 @@ function AjoutPilier({ brandId }: { brandId: string }) {
   return (
     <form
       action={action}
-      className="space-y-3 rounded-[--radius-control] border border-border-strong p-3"
+      className="space-y-3 rounded-control border border-border-strong p-3"
     >
       <input type="hidden" name="brandId" value={brandId} />
       <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
@@ -237,7 +237,7 @@ function AjoutPilier({ brandId }: { brandId: string }) {
             name="couleur"
             type="color"
             defaultValue="#3b6fd4"
-            className="h-10 w-14 cursor-pointer rounded-[--radius-control] border border-border-strong bg-surface"
+            className="h-10 w-14 cursor-pointer rounded-control border border-border-strong bg-surface"
           />
         </div>
       </div>

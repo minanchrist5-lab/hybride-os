@@ -49,7 +49,7 @@ export function NouveauRapport({
         <select
           name="brandId"
           aria-label="Marque"
-          className="h-10 min-w-[10rem] flex-1 rounded-[--radius-control] border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none focus:border-action-500"
+          className="h-10 min-w-[10rem] flex-1 rounded-control border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none focus:border-action-500"
         >
           {marques.map((m) => (
             <option key={m.id} value={m.id}>
@@ -62,7 +62,7 @@ export function NouveauRapport({
           name="mois"
           aria-label="Mois"
           defaultValue={mois[1]?.valeur ?? mois[0].valeur}
-          className="h-10 min-w-[9rem] rounded-[--radius-control] border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none focus:border-action-500"
+          className="h-10 min-w-[9rem] rounded-control border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none focus:border-action-500"
         >
           {mois.map((m) => (
             <option key={m.valeur} value={m.valeur}>

@@ -68,7 +68,7 @@ export function Rubrique({
               rows={4}
               value={texte}
               onChange={(e) => setTexte(e.target.value)}
-              className="w-full rounded-[--radius-control] border border-border-strong bg-surface px-3 py-2 text-sm text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500"
+              className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500"
               placeholder={aide}
             />
             <div className="flex items-center gap-3">

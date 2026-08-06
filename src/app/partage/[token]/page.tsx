@@ -95,14 +95,14 @@ export default async function PagePartage({
 
       <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6">
         {lien.items.length === 0 ? (
-          <p className="rounded-[--radius-card] border border-border-subtle bg-surface p-6 text-sm text-nuit-600">
+          <p className="rounded-card border border-border-subtle bg-surface p-6 text-sm text-nuit-600">
             Aucun élément n&apos;est partagé pour le moment.
           </p>
         ) : (
           lien.items.map(({ deliverable }) => (
             <section
               key={deliverable.id}
-              className="rounded-[--radius-card] border border-border-subtle bg-surface shadow-[--shadow-carte]"
+              className="rounded-card border border-border-subtle bg-surface shadow-carte"
             >
               <div className="border-b border-border-subtle px-5 py-4">
                 <h2 className="text-base font-semibold text-nuit-900">
@@ -132,7 +132,7 @@ export default async function PagePartage({
 
                 {/* Emplacement du visuel : le fichier sera servi ici quand
                     le stockage sera en place. */}
-                <div className="flex h-48 items-center justify-center rounded-[--radius-control] border border-dashed border-border-strong bg-surface-muted text-xs uppercase tracking-widest text-nuit-400">
+                <div className="flex h-48 items-center justify-center rounded-control border border-dashed border-border-strong bg-surface-muted text-xs uppercase tracking-widest text-nuit-400">
                   Visuel
                 </div>
 
@@ -160,7 +160,7 @@ export default async function PagePartage({
 function Cadre({ children }: { children: React.ReactNode }) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-panneau px-4">
-      <div className="w-full max-w-sm rounded-[--radius-card] bg-surface p-6 shadow-[--shadow-panneau]">
+      <div className="w-full max-w-sm rounded-card bg-surface p-6 shadow-panneau">
         {children}
       </div>
     </main>

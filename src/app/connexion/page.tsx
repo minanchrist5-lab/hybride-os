@@ -26,7 +26,7 @@ export default async function PageConnexion() {
           </p>
         </div>
 
-        <div className="verre rounded-[--radius-card] p-6">
+        <div className="verre rounded-card p-6">
           <FormulaireConnexion entraActif={entraActif} />
         </div>
 

@@ -30,7 +30,7 @@ export function NouveauPotin() {
         onChange={(e) => setContenu(e.target.value)}
         rows={3}
         placeholder="Balance ton potin… personne ne saura que c'est toi."
-        className="w-full rounded-[--radius-control] border border-border-strong bg-surface px-3 py-2 text-sm leading-relaxed text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500"
+        className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm leading-relaxed text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500"
       />
       <div className="flex items-center justify-between gap-3">
         <p className={trop ? "text-xs text-alerte-500" : "text-xs text-nuit-500"}>

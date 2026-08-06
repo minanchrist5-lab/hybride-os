@@ -77,7 +77,7 @@ export default async function PageProduction() {
             const taux = avancement(dossier.checklist);
             return (
               <Link key={dossier.id} href={`/production/${dossier.id}`}>
-                <Card className="h-full transition-shadow hover:shadow-[--shadow-carte-active]">
+                <Card className="h-full transition-shadow hover:shadow-carte-active">
                   <CardBody className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge ton={ton(dossier.statut)}>

@@ -92,8 +92,8 @@ export function FormulaireImport({
                 }}
                 className={
                   type === option.valeur
-                    ? "rounded-[--radius-control] border-2 border-action-500 bg-action-50 p-4 text-left"
-                    : "rounded-[--radius-control] border border-border-strong bg-surface p-4 text-left hover:bg-surface-muted"
+                    ? "rounded-control border-2 border-action-500 bg-action-50 p-4 text-left"
+                    : "rounded-control border border-border-strong bg-surface p-4 text-left hover:bg-surface-muted"
                 }
               >
                 <p className="text-sm font-medium text-nuit-900">
@@ -127,7 +127,7 @@ export function FormulaireImport({
               name="fichier"
               accept=".csv,.xlsx,.xls,.txt"
               required
-              className="block w-full max-w-sm text-sm text-nuit-700 file:mr-3 file:rounded-[--radius-control] file:border-0 file:bg-panneau file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-panneau-clair"
+              className="block w-full max-w-sm text-sm text-nuit-700 file:mr-3 file:rounded-control file:border-0 file:bg-panneau file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-panneau-clair"
             />
             <Button type="submit" enCours={enCours}>
               <Upload className="size-4" aria-hidden />
@@ -226,7 +226,7 @@ export function FormulaireImport({
             )}
 
             {analyse.rapport.valides.length > 0 && (
-              <div className="overflow-x-auto rounded-[--radius-control] border border-border-subtle">
+              <div className="overflow-x-auto rounded-control border border-border-subtle">
                 <table className="w-full text-sm">
                   <thead className="bg-surface-muted text-left text-xs uppercase tracking-wide text-nuit-500">
                     <tr>

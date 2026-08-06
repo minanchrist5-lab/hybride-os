@@ -168,7 +168,7 @@ export function CircuitValidation({
           {peutDecider ? (
             <form
               action={actionDecider}
-              className="space-y-3 rounded-[--radius-control] border border-border-subtle bg-surface-muted p-4"
+              className="space-y-3 rounded-control border border-border-subtle bg-surface-muted p-4"
             >
               <input type="hidden" name="approvalId" value={enAttente.id} />
               <ChampZone

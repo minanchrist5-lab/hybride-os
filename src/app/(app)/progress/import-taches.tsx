@@ -58,7 +58,7 @@ export function ImportTaches({
           type="file"
           name="fichier"
           accept=".xlsx,.xls,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          className="block w-full text-sm text-nuit-700 file:mr-3 file:h-9 file:cursor-pointer file:rounded-[--radius-control] file:border file:border-border-strong file:bg-surface file:px-3 file:text-sm file:text-nuit-700 hover:file:border-action-500"
+          className="block w-full text-sm text-nuit-700 file:mr-3 file:h-9 file:cursor-pointer file:rounded-control file:border file:border-border-strong file:bg-surface file:px-3 file:text-sm file:text-nuit-700 hover:file:border-action-500"
         />
 
         <div className="flex flex-wrap items-center gap-2">

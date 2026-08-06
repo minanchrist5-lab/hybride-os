@@ -154,7 +154,7 @@ function Ligne({
 
   return (
     <li
-      className={`rounded-[--radius-control] border p-2.5 transition-opacity ${
+      className={`rounded-control border p-2.5 transition-opacity ${
         termine ? "border-border-strong/60 bg-surface-sunken/40" : "border-border-strong"
       } ${enCours ? "opacity-60" : ""}`}
     >

@@ -95,7 +95,7 @@ export function Territoire({
               {territoire.palette.map((couleur) => (
                 <span
                   key={couleur}
-                  className="inline-flex items-center gap-2 rounded-[--radius-control] border border-border-subtle px-2 py-1"
+                  className="inline-flex items-center gap-2 rounded-control border border-border-subtle px-2 py-1"
                 >
                   <span
                     aria-hidden
@@ -177,7 +177,7 @@ export function Territoire({
         )}
 
         {/* Prompts de génération ------------------------------------- */}
-        <div className="rounded-[--radius-control] border border-border-subtle bg-surface-muted p-4">
+        <div className="rounded-control border border-border-subtle bg-surface-muted p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <p className="text-sm font-medium text-nuit-900">
               Prompts de génération
@@ -202,7 +202,7 @@ export function Territoire({
               {territoire.prompts.map((p) => (
                 <li
                   key={p.id}
-                  className="rounded-[--radius-control] border border-border-subtle bg-surface p-3"
+                  className="rounded-control border border-border-subtle bg-surface p-3"
                 >
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <Badge ton="info">{p.outil}</Badge>

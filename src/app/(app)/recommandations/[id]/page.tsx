@@ -166,7 +166,7 @@ export default async function PageRecommandation({
             {contenu.dispositif.map((d, i) => (
               <div
                 key={i}
-                className="rounded-[--radius-control] border border-border-subtle p-3"
+                className="rounded-control border border-border-subtle p-3"
               >
                 <div className="flex flex-wrap items-baseline gap-x-2">
                   <span className="text-sm font-semibold text-nuit-900">

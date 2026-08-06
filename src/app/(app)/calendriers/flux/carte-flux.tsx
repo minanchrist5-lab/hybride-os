@@ -39,7 +39,7 @@ export function CarteFlux({ post }: { post: PostFlux }) {
 
   return (
     <div
-      className={`rounded-[--radius-control] border border-border-subtle bg-surface p-3 shadow-[--shadow-carte] ${
+      className={`rounded-control border border-border-subtle bg-surface p-3 shadow-carte ${
         enCours ? "opacity-50" : ""
       }`}
     >
@@ -68,7 +68,7 @@ export function CarteFlux({ post }: { post: PostFlux }) {
           value={post.statut}
           disabled={enCours}
           onChange={(e) => deplacer(e.target.value)}
-          className="h-8 w-full rounded-[--radius-control] border border-border-strong bg-surface px-2 text-xs text-nuit-900 outline-none focus:border-action-500"
+          className="h-8 w-full rounded-control border border-border-strong bg-surface px-2 text-xs text-nuit-900 outline-none focus:border-action-500"
         >
           {STATUTS_CIBLES.map((s) => (
             <option key={s} value={s}>

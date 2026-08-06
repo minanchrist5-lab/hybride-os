@@ -38,7 +38,7 @@ function ChiffreCle({
   precision?: string;
 }) {
   return (
-    <div className="rounded-[--radius-control] border border-border-subtle bg-surface p-3">
+    <div className="rounded-control border border-border-subtle bg-surface p-3">
       <p className="text-xs font-medium uppercase tracking-wide text-nuit-500">
         {libelle}
       </p>
@@ -53,7 +53,7 @@ function ChiffreCle({
 function CartePlateforme({ ligne }: { ligne: ChiffresPlateforme }) {
   const incomplet = ligne.mesurees < ligne.publications;
   return (
-    <div className="rounded-[--radius-control] border border-border-subtle bg-surface p-3">
+    <div className="rounded-control border border-border-subtle bg-surface p-3">
       <div className="flex items-center gap-2">
         {/* Pastille d'identité : la couleur nomme la plateforme, le texte
             reste en encre neutre. */}
@@ -153,7 +153,7 @@ export function TableauBord({ chiffres }: { chiffres: Chiffres }) {
   return (
     <div className="space-y-5">
       {c.lacunes.length > 0 && (
-        <div className="rounded-[--radius-control] border border-attention-500/40 bg-attention-50 p-3">
+        <div className="rounded-control border border-attention-500/40 bg-attention-50 p-3">
           <p className="text-xs font-medium uppercase tracking-wide text-attention-700">
             Ce que ce bilan ne couvre pas
           </p>

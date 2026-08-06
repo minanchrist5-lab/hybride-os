@@ -67,7 +67,7 @@ export function PartageClient({
       <CardBody className="space-y-4">
         {/* Lien fraîchement créé : seule occasion de le lire ------------- */}
         {etat.url && (
-          <div className="rounded-[--radius-control] border border-succes-500/30 bg-succes-50 p-3">
+          <div className="rounded-control border border-succes-500/30 bg-succes-50 p-3">
             <p className="text-sm font-medium text-succes-700">
               Lien créé. Copiez-le maintenant : il ne sera plus affiché.
             </p>
@@ -147,7 +147,7 @@ export function PartageClient({
         {ouvert && (
           <form
             action={action}
-            className="space-y-4 rounded-[--radius-control] border border-border-subtle bg-surface-muted p-4"
+            className="space-y-4 rounded-control border border-border-subtle bg-surface-muted p-4"
           >
             <input
               type="hidden"

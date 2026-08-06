@@ -61,7 +61,7 @@ export default async function LayoutApplication({
         <div className="border-t border-white/10 px-3 py-3">
           <Link
             href="/notifications"
-            className="mb-2 flex items-center gap-2 rounded-[--radius-control] px-2 py-2 text-sm text-nuit-300 transition-colors hover:bg-panneau-clair hover:text-white"
+            className="mb-2 flex items-center gap-2 rounded-control px-2 py-2 text-sm text-nuit-300 transition-colors hover:bg-panneau-clair hover:text-white"
           >
             <Bell className="size-4" aria-hidden />
             Notifications
@@ -75,7 +75,7 @@ export default async function LayoutApplication({
               changer son mot de passe, pas dans un menu Réglages. */}
           <Link
             href="/mon-compte"
-            className="block rounded-[--radius-control] px-2 py-2 transition-colors hover:bg-panneau-clair"
+            className="block rounded-control px-2 py-2 transition-colors hover:bg-panneau-clair"
           >
             <p className="truncate text-sm font-medium text-white">
               {utilisateur?.name}
@@ -94,7 +94,7 @@ export default async function LayoutApplication({
           >
             <button
               type="submit"
-              className="flex w-full items-center gap-2 rounded-[--radius-control] px-2 py-2 text-sm text-nuit-300 transition-colors hover:bg-panneau-clair hover:text-white"
+              className="flex w-full items-center gap-2 rounded-control px-2 py-2 text-sm text-nuit-300 transition-colors hover:bg-panneau-clair hover:text-white"
             >
               <LogOut className="size-4" aria-hidden />
               Se déconnecter

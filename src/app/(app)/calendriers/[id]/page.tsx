@@ -118,13 +118,13 @@ export default async function PageCalendrier({
         <div className="mb-4 flex flex-wrap items-start gap-2">
           <Link
             href={`/calendriers/marques/${calendrier.brandId}`}
-            className="inline-flex h-10 items-center gap-2 rounded-[--radius-control] border border-border-strong bg-surface px-4 text-sm font-medium text-nuit-900 transition-colors hover:bg-surface-muted"
+            className="inline-flex h-10 items-center gap-2 rounded-control border border-border-strong bg-surface px-4 text-sm font-medium text-nuit-900 transition-colors hover:bg-surface-muted"
           >
             <Settings2 className="size-4" /> Réglages éditoriaux
           </Link>
           <Link
             href={`/calendriers/${calendrier.id}/pilotage`}
-            className="inline-flex h-10 items-center gap-2 rounded-[--radius-control] border border-border-strong bg-surface px-4 text-sm font-medium text-nuit-900 transition-colors hover:bg-surface-muted"
+            className="inline-flex h-10 items-center gap-2 rounded-control border border-border-strong bg-surface px-4 text-sm font-medium text-nuit-900 transition-colors hover:bg-surface-muted"
           >
             <Wallet className="size-4" aria-hidden /> Pilotage budgétaire
           </Link>
@@ -144,7 +144,7 @@ export default async function PageCalendrier({
               <a
                 key={extension}
                 href={`/api/calendriers/${calendrier.id}/export/${extension}`}
-                className="inline-flex h-10 items-center gap-1.5 rounded-[--radius-control] border border-border-strong bg-surface px-3 text-sm font-medium text-nuit-900 transition-colors hover:bg-surface-muted"
+                className="inline-flex h-10 items-center gap-1.5 rounded-control border border-border-strong bg-surface px-3 text-sm font-medium text-nuit-900 transition-colors hover:bg-surface-muted"
               >
                 <Download className="size-4" aria-hidden />
                 {libelle}
@@ -193,7 +193,7 @@ export default async function PageCalendrier({
                     <Card
                       className={
                         lien
-                          ? "transition-shadow hover:shadow-[--shadow-carte-active]"
+                          ? "transition-shadow hover:shadow-carte-active"
                           : undefined
                       }
                     >
@@ -271,7 +271,7 @@ function LienBouton({
   return (
     <Link
       href={href}
-      className="inline-flex h-10 items-center gap-2 rounded-[--radius-control] bg-action-500 px-4 text-sm font-medium text-white transition-colors hover:bg-action-600"
+      className="inline-flex h-10 items-center gap-2 rounded-control bg-action-500 px-4 text-sm font-medium text-white transition-colors hover:bg-action-600"
     >
       {children}
     </Link>

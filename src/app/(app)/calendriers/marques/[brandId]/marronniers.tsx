@@ -38,7 +38,7 @@ export function Marronniers({
         {marronniers.map((marronnier) => (
           <div
             key={marronnier.id}
-            className="flex items-center gap-3 rounded-[--radius-control] border border-border-subtle px-3 py-2"
+            className="flex items-center gap-3 rounded-control border border-border-subtle px-3 py-2"
           >
             <CalendarHeart className="size-4 shrink-0 text-nuit-400" />
             <div className="min-w-0 flex-1">
@@ -94,7 +94,7 @@ function AjoutMarronnier({ brandId }: { brandId: string }) {
   return (
     <form
       action={action}
-      className="space-y-3 rounded-[--radius-control] border border-border-strong p-3"
+      className="space-y-3 rounded-control border border-border-strong p-3"
     >
       <input type="hidden" name="brandId" value={brandId} />
       <div className="grid gap-3 sm:grid-cols-2">

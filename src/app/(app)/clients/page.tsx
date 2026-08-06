@@ -53,7 +53,7 @@ export default async function PageClients() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {marques.map((marque) => (
             <Link key={marque.id} href={`/clients/${marque.slug}`}>
-              <Card className="h-full transition-shadow hover:shadow-[--shadow-carte-active]">
+              <Card className="h-full transition-shadow hover:shadow-carte-active">
                 <CardBody>
                   <p className="text-sm font-semibold text-nuit-900">
                     {marque.name}

@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  */
 
 const CLASSES_CONTROLE =
-  "w-full rounded-[--radius-control] border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500 disabled:opacity-50";
+  "w-full rounded-control border border-border-strong bg-surface px-3 text-sm text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500 disabled:opacity-50";
 
 function Enveloppe({
   label,

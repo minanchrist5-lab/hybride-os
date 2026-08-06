@@ -37,7 +37,7 @@ export function Campagnes({
         {campagnes.map((campagne) => (
           <div
             key={campagne.id}
-            className="flex items-center gap-3 rounded-[--radius-control] border border-border-subtle px-3 py-2"
+            className="flex items-center gap-3 rounded-control border border-border-subtle px-3 py-2"
           >
             <span
               aria-hidden
@@ -97,7 +97,7 @@ function AjoutCampagne({ brandId }: { brandId: string }) {
   return (
     <form
       action={action}
-      className="space-y-3 rounded-[--radius-control] border border-border-strong p-3"
+      className="space-y-3 rounded-control border border-border-strong p-3"
     >
       <input type="hidden" name="brandId" value={brandId} />
       <ChampTexte
@@ -132,7 +132,7 @@ function AjoutCampagne({ brandId }: { brandId: string }) {
             name="couleur"
             type="color"
             defaultValue="#f26522"
-            className="h-10 w-14 cursor-pointer rounded-[--radius-control] border border-border-strong bg-surface"
+            className="h-10 w-14 cursor-pointer rounded-control border border-border-strong bg-surface"
           />
         </div>
       </div>

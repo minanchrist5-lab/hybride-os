@@ -80,7 +80,7 @@ export function Contributions({
           onChange={(e) => setTexte(e.target.value)}
           rows={3}
           placeholder="Votre idée, une question à trancher, une référence utile…"
-          className="w-full rounded-[--radius-control] border border-border-strong bg-surface px-3 py-2 text-sm leading-relaxed text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500"
+          className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm leading-relaxed text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500"
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -173,8 +173,8 @@ function Ligne({
     <li
       className={
         contribution.retenue
-          ? "rounded-[--radius-control] border border-succes-500/40 bg-succes-500/5 p-3"
-          : "rounded-[--radius-control] border border-border-strong p-3"
+          ? "rounded-control border border-succes-500/40 bg-succes-500/5 p-3"
+          : "rounded-control border border-border-strong p-3"
       }
     >
       <div className="flex flex-wrap items-start justify-between gap-2">

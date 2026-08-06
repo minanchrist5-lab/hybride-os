@@ -93,7 +93,7 @@ export default async function PageBrainstormings() {
               href={`/brainstormings/${seance.id}`}
               className="block"
             >
-              <Card className="transition-shadow hover:shadow-[--shadow-carte-active]">
+              <Card className="transition-shadow hover:shadow-carte-active">
                 <CardBody className="flex items-center justify-between gap-3 py-4">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-nuit-900">

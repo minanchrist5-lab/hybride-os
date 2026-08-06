@@ -41,9 +41,9 @@ export function Logistique({
   modifiable: boolean;
 }) {
   const champ =
-    "h-9 rounded-[--radius-control] border border-border-strong bg-surface px-2.5 text-sm text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500";
+    "h-9 rounded-control border border-border-strong bg-surface px-2.5 text-sm text-nuit-900 outline-none placeholder:text-nuit-400 focus:border-action-500";
   const bouton =
-    "h-9 rounded-[--radius-control] bg-panneau px-3 text-sm font-medium text-white hover:bg-panneau-clair";
+    "h-9 rounded-control bg-panneau px-3 text-sm font-medium text-white hover:bg-panneau-clair";
 
   const autorisationsManquantes =
     lieux.filter((l) => l.autorisationRequise && !l.autorisationObtenue).length +
