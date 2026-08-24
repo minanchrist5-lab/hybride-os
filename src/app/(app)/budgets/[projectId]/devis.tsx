@@ -1,4 +1,4 @@
-import { FileText } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EtatVide } from "@/components/ui/states";
@@ -86,6 +86,16 @@ export function ListeDevis({
                   {formaterMontant(d.totalTaxes)} de taxes ·{" "}
                   {formaterDate(d.createdAt)}
                 </p>
+
+                <a
+                  href={`/api/devis/${d.id}/pdf`}
+                  target="_blank"
+                  rel="noopener"
+                  className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-action-600 hover:text-action-700"
+                >
+                  <Download className="size-4" aria-hidden />
+                  Télécharger le PDF
+                </a>
 
                 {peutValider && d.statut === "VALIDATION_INTERNE" && (
                   <div className="mt-2 flex gap-2">

@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "quotes" ADD COLUMN     "honorairesCentiemes" INTEGER NOT NULL DEFAULT 1500,
+ADD COLUMN     "sousTotalHT" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "tvaCentiemes" INTEGER NOT NULL DEFAULT 1800;

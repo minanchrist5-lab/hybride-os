@@ -108,8 +108,22 @@ export function Scenario({
               {ouvert ? "Fermer" : "Ligne"}
             </Button>
             {peutEmettre && totaux.nombreLignes > 0 && (
-              <form action={actionDevis}>
+              <form action={actionDevis} className="flex items-center gap-1.5">
                 <input type="hidden" name="scenarioId" value={scenario.id} />
+                <label className="flex items-center gap-1 rounded-control border border-border-subtle bg-surface px-2 py-1 text-xs text-nuit-500">
+                  Honoraires
+                  <input
+                    type="number"
+                    name="honoraires"
+                    defaultValue="15"
+                    min="0"
+                    max="100"
+                    step="0.5"
+                    aria-label="Taux d'honoraires d'agence en pourcent"
+                    className="w-12 bg-transparent text-right tabular-nums text-nuit-900 outline-none"
+                  />
+                  %
+                </label>
                 <Button type="submit" taille="sm" enCours={devisEnCours}>
                   <Send className="size-4" aria-hidden />
                   Devis

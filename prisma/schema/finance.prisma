@@ -185,6 +185,13 @@ model Quote {
   conditions     String?     @db.Text
   validJusquau   DateTime?
   lignesFigees   Json?
+  /// Honoraires d'agence, en centièmes de pourcent (1500 = 15,00 %),
+  /// appliqués au sous-total HT — comme sur les devis L'Agence X.
+  honorairesCentiemes Int    @default(1500)
+  /// TVA appliquée au total HT (sous-total + honoraires). 1800 = 18,00 %.
+  tvaCentiemes   Int         @default(1800)
+  /// Somme des lignes, avant honoraires. Figé pour ne pas recalculer.
+  sousTotalHT    Int         @default(0)
   totalHT        Int         @default(0)
   totalTaxes     Int         @default(0)
   totalTTC       Int         @default(0)

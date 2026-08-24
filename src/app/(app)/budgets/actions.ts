@@ -207,6 +207,17 @@ export async function emettreDevis(
   const acteur = await exigerActeur();
   const scenarioId = String(formData.get("scenarioId") ?? "");
   const objet = String(formData.get("objet") ?? "").trim();
+  const conditions = String(formData.get("conditions") ?? "").trim();
+  // Taux d'honoraires d'agence saisi à l'émission ; 15 % par défaut, comme
+  // sur les devis de référence. Toujours entre 0 et 100 %.
+  const honorairesSaisi = lirePourcentage(
+    String(formData.get("honoraires") ?? ""),
+  );
+  const honorairesCentiemes =
+    honorairesSaisi === null
+      ? 1500
+      : Math.min(10_000, Math.max(0, honorairesSaisi));
+  const TVA_CENTIEMES = 1800;
 
   const scenario = await prisma.budgetScenario.findFirst({
     where: { id: scenarioId },
@@ -256,6 +267,15 @@ export async function emettreDevis(
     },
   });
 
+  // Totaux « à la L'Agence X » : sous-total des lignes, puis honoraires
+  // d'agence en %, puis TVA sur le total HT. La marge des lignes reste un
+  // indicateur interne ; le client ne voit que cette cascade.
+  const sousTotalHT = totaux.venteNette;
+  const honoraires = Math.round((sousTotalHT * honorairesCentiemes) / 10_000);
+  const totalHT = sousTotalHT + honoraires;
+  const tva = Math.round((totalHT * TVA_CENTIEMES) / 10_000);
+  const totalTTC = totalHT + tva;
+
   const devis = await prisma.quote.create({
     data: {
       organizationId: acteur.organizationId,
@@ -265,6 +285,7 @@ export async function emettreDevis(
       version: 1,
       statut: "VALIDATION_INTERNE" as StatutDevis,
       objet: objet || `Offre ${scenario.name}`,
+      conditions: conditions || null,
       // Copie figée : la source de vérité du devis est le devis lui-même.
       lignesFigees: scenario.lignes.map((l) => ({
         categorie: l.categorie,
@@ -275,9 +296,12 @@ export async function emettreDevis(
         remiseCentiemes: l.remiseCentiemes,
         taxe: l.taxRate?.label ?? null,
       })),
-      totalHT: totaux.venteNette,
-      totalTaxes: totaux.taxes,
-      totalTTC: totaux.totalTTC,
+      honorairesCentiemes,
+      tvaCentiemes: TVA_CENTIEMES,
+      sousTotalHT,
+      totalHT,
+      totalTaxes: tva,
+      totalTTC,
       createdById: acteur.id,
     },
     select: { id: true, numero: true },
@@ -291,7 +315,7 @@ export async function emettreDevis(
       action: "devis.emis",
       entityType: "Quote",
       entityId: devis.id,
-      after: { numero: devis.numero, totalTTC: totaux.totalTTC },
+      after: { numero: devis.numero, totalTTC },
     },
   });
 
