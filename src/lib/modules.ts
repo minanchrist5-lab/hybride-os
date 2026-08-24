@@ -156,9 +156,9 @@ export const MODULES: Module[] = [
     pour: "Direction",
   },
   {
-    nom: "Potins",
+    nom: "Gbairai",
     href: "/potins",
-    role: "Fil interne anonyme. Aucun nom n'est enregistré.",
+    role: "Le fil interne anonyme de l'agence — le gbairai. Aucun nom n'est enregistré.",
     prerequis: null,
     premierPas: "Écrivez, publiez. C'est tout.",
     pour: "Tout le monde",

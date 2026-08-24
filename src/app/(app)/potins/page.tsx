@@ -9,7 +9,7 @@ import { formaterHeure } from "@/lib/editorial";
 import { NouveauPotin } from "./nouveau-potin";
 import { supprimerPotin } from "./actions";
 
-export const metadata = { title: "Potins — Hybride OS" };
+export const metadata = { title: "Gbairai — Hybride OS" };
 
 export default async function PagePotins() {
   const acteur = await exigerActeur();
@@ -24,8 +24,8 @@ export default async function PagePotins() {
 
   return (
     <Page
-      titre="Potins"
-      sousTitre="Le mur anonyme de l'agence. Ce qui se dit ici reste entre nous."
+      titre="Gbairai"
+      sousTitre="Le gbairai de l'agence : le mur anonyme. Ce qui se dit ici reste entre nous."
     >
       <Card className="mb-6">
         <CardBody className="space-y-3">

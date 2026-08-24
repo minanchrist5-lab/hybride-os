@@ -102,7 +102,7 @@ export const NAVIGATION: EntreeNavigation[] = [
   { libelle: "Clients", href: "/clients", icone: "Building2", phase: 1,
     domaine: "gestion",
   },
-  { libelle: "Potins", href: "/potins", icone: "MessagesSquare", phase: 1,
+  { libelle: "Gbairai", href: "/potins", icone: "MessagesSquare", phase: 1,
     domaine: "systeme",
   },
   {
