@@ -1,17 +1,47 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Check, Sparkles, Trash2 } from "lucide-react";
+import {
+  Check,
+  ExternalLink,
+  Image as ImageIcon,
+  Link2,
+  Plus,
+  Sparkles,
+  Trash2,
+  Video,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ChampTexte, ChampZone } from "@/components/ui/champ";
 import {
   enregistrerPrompt,
+  enregistrerReference,
   retenirTerritoire,
+  supprimerReference,
   supprimerTerritoire,
   type EtatFormulaire,
 } from "../../actions";
+
+/** Nom lisible et icône d'une source de référence, déduits de l'URL. */
+function source(url: string): { label: string; genre: "image" | "video" | "lien" } {
+  let hote = "";
+  try {
+    hote = new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return { label: "Lien", genre: "lien" };
+  }
+  if (hote.includes("pinterest")) return { label: "Pinterest", genre: "image" };
+  if (hote.includes("behance")) return { label: "Behance", genre: "image" };
+  if (hote.includes("dribbble")) return { label: "Dribbble", genre: "image" };
+  if (hote.includes("instagram")) return { label: "Instagram", genre: "image" };
+  if (
+    /youtube|youtu\.be|vimeo|tiktok|dailymotion/.test(hote)
+  )
+    return { label: hote.includes("vimeo") ? "Vimeo" : "Vidéo", genre: "video" };
+  return { label: hote, genre: "lien" };
+}
 
 export type TerritoireAffiche = {
   id: string;
@@ -31,6 +61,11 @@ export type TerritoireAffiche = {
     ratio: string | null;
     note: string | null;
   }[];
+  references: {
+    id: string;
+    url: string | null;
+    legende: string | null;
+  }[];
 };
 
 export function Territoire({
@@ -46,7 +81,12 @@ export function Territoire({
     enregistrerPrompt,
     {},
   );
+  const [etatRef, actionRef, enCoursRef] = useActionState<
+    EtatFormulaire,
+    FormData
+  >(enregistrerReference, {});
   const [ouvert, setOuvert] = useState(false);
+  const [ouvertRef, setOuvertRef] = useState(false);
 
   return (
     <Card className={retenu ? "border-succes-500/40" : undefined}>
@@ -175,6 +215,113 @@ export function Territoire({
             </ul>
           </div>
         )}
+
+        {/* Références visuelles -------------------------------------- */}
+        <div className="rounded-control border border-border-subtle bg-surface-muted p-4">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <p className="text-sm font-medium text-nuit-900">
+              Références visuelles
+              <span className="ml-2 text-xs font-normal text-nuit-500">
+                {territoire.references.length}
+              </span>
+            </p>
+            {modifiable && (
+              <Button
+                variante="contour"
+                taille="sm"
+                onClick={() => setOuvertRef((o) => !o)}
+              >
+                <Plus className="size-4" aria-hidden />
+                {ouvertRef ? "Fermer" : "Ajouter"}
+              </Button>
+            )}
+          </div>
+
+          {territoire.references.length === 0 ? (
+            <p className="text-sm text-nuit-500">
+              Des liens d&apos;inspiration en appui de la reco : un tableau
+              Pinterest, une vidéo de référence, une page à montrer au client.
+            </p>
+          ) : (
+            <ul className="mb-3 grid gap-2 sm:grid-cols-2">
+              {territoire.references.map((ref) => {
+                if (!ref.url) return null;
+                const s = source(ref.url);
+                const Icone =
+                  s.genre === "video"
+                    ? Video
+                    : s.genre === "image"
+                      ? ImageIcon
+                      : Link2;
+                return (
+                  <li
+                    key={ref.id}
+                    className="group flex items-center gap-3 rounded-control border border-border-subtle bg-surface p-3"
+                  >
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-control border border-border-subtle text-nuit-500">
+                      <Icone className="size-4" aria-hidden />
+                    </span>
+                    <a
+                      href={ref.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-w-0 flex-1"
+                    >
+                      <span className="flex items-center gap-1 truncate text-sm font-medium text-nuit-900 group-hover:text-action-600">
+                        {ref.legende || s.label}
+                        <ExternalLink className="size-3 shrink-0 text-nuit-400" aria-hidden />
+                      </span>
+                      <span className="block truncate text-xs text-nuit-500">
+                        {s.label}
+                      </span>
+                    </a>
+                    {modifiable && (
+                      <form action={supprimerReference}>
+                        <input type="hidden" name="id" value={ref.id} />
+                        <button
+                          type="submit"
+                          aria-label="Retirer la référence"
+                          className="rounded p-1 text-nuit-300 hover:bg-alerte-50 hover:text-alerte-700"
+                        >
+                          <Trash2 className="size-4" aria-hidden />
+                        </button>
+                      </form>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {ouvertRef && (
+            <form action={actionRef} className="mt-3 space-y-3">
+              <input type="hidden" name="territoryId" value={territoire.id} />
+              <ChampTexte
+                id={`ref-url-${territoire.id}`}
+                name="url"
+                label="Lien"
+                obligatoire
+                placeholder="https://pinterest.com/… , une vidéo, un site de référence"
+              />
+              <ChampTexte
+                id={`ref-legende-${territoire.id}`}
+                name="legende"
+                label="Légende"
+                placeholder="Ce que cette référence illustre"
+              />
+              {etatRef.erreur && (
+                <p role="alert" className="text-sm text-alerte-500">
+                  {etatRef.erreur}
+                </p>
+              )}
+              <div className="flex justify-end">
+                <Button type="submit" taille="sm" enCours={enCoursRef}>
+                  Ajouter la référence
+                </Button>
+              </div>
+            </form>
+          )}
+        </div>
 
         {/* Prompts de génération ------------------------------------- */}
         <div className="rounded-control border border-border-subtle bg-surface-muted p-4">

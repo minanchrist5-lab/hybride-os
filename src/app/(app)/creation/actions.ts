@@ -280,3 +280,82 @@ export async function enregistrerPrompt(
   revalidatePath(`/creation/directions/${territoire.artDirection.id}`);
   return { message: "Prompt enregistré." };
 }
+
+const SchemaReference = z.object({
+  territoryId: z.string().min(1),
+  url: z.string().trim().min(1, "L'adresse du lien est obligatoire.").max(2000),
+  legende: z.string().trim().max(300).optional(),
+});
+
+/**
+ * Ajoute une référence visuelle externe à un territoire : un lien Pinterest,
+ * une vidéo, ou toute page de référence visuelle en appui de la reco.
+ * L'adresse est normalisée (https:// ajouté au besoin) puis validée.
+ */
+export async function enregistrerReference(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const acteur = await exigerActeur();
+  const analyse = SchemaReference.safeParse(Object.fromEntries(formData));
+  if (!analyse.success) {
+    return { erreur: analyse.error.issues[0]?.message ?? "Saisie invalide." };
+  }
+  const d = analyse.data;
+
+  const brut = /^https?:\/\//i.test(d.url) ? d.url : `https://${d.url}`;
+  let url: string;
+  try {
+    url = new URL(brut).toString();
+  } catch {
+    return { erreur: "Lien invalide : vérifiez l'adresse (https://…)." };
+  }
+
+  const territoire = await prisma.visualTerritory.findFirst({
+    where: { id: d.territoryId },
+    select: { id: true, artDirection: { select: { id: true, brandId: true } } },
+  });
+  if (!territoire) return { erreur: "Territoire introuvable." };
+  if (!peut(acteur, "creation.produire", { brandId: territoire.artDirection.brandId })) {
+    return { erreur: "Droit insuffisant." };
+  }
+
+  const dernier = await prisma.visualReference.findFirst({
+    where: { territoryId: territoire.id },
+    orderBy: { position: "desc" },
+    select: { position: true },
+  });
+
+  await prisma.visualReference.create({
+    data: {
+      territoryId: territoire.id,
+      url,
+      legende: d.legende || null,
+      position: (dernier?.position ?? 0) + 1,
+    },
+  });
+
+  revalidatePath(`/creation/directions/${territoire.artDirection.id}`);
+  return { message: "Référence ajoutée." };
+}
+
+export async function supprimerReference(formData: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(formData.get("id") ?? "");
+
+  const reference = await prisma.visualReference.findFirst({
+    where: { id },
+    select: {
+      id: true,
+      territory: {
+        select: { artDirection: { select: { id: true, brandId: true } } },
+      },
+    },
+  });
+  if (!reference) return;
+  const da = reference.territory.artDirection;
+  if (!peut(acteur, "creation.produire", { brandId: da.brandId })) return;
+
+  await prisma.visualReference.delete({ where: { id: reference.id } });
+  revalidatePath(`/creation/directions/${da.id}`);
+}
