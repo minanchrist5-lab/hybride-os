@@ -29,7 +29,12 @@ export function BarreSuperieure({
   /** L'action attendue à cet instant, s'il y en a une. */
   actionPrincipale?: { libelle: string; href: string };
   /** Entrées de navigation visibles, transmises à la palette de commande. */
-  entrees: { libelle: string; href: string; icone: string }[];
+  entrees: {
+    libelle: string;
+    href: string;
+    icone: string;
+    externe?: boolean;
+  }[];
 }) {
   const routeur = useRouter();
 

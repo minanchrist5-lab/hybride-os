@@ -24,6 +24,7 @@ type EntreeNav = {
   libelle: string;
   href: string;
   icone: string;
+  externe?: boolean;
 };
 
 type Commande = {
@@ -32,6 +33,7 @@ type Commande = {
   detail?: string;
   href: string;
   icone: string;
+  externe?: boolean;
 };
 
 /**
@@ -88,6 +90,7 @@ export function PaletteRecherche({ entrees }: { entrees: EntreeNav[] }) {
       libelle: e.libelle,
       href: e.href,
       icone: e.icone,
+      externe: e.externe,
     }));
     return [...actions, ...navigation];
   }, [entrees]);
@@ -184,8 +187,10 @@ export function PaletteRecherche({ entrees }: { entrees: EntreeNav[] }) {
     const cible = elements[index];
     if (!cible) return;
     const href = cible.genre === "commande" ? cible.c.href : cible.r.href;
+    const externe = cible.genre === "commande" && cible.c.externe;
     fermer();
-    router.push(href);
+    if (externe) window.open(href, "_blank", "noopener,noreferrer");
+    else router.push(href);
   }
 
   if (!ouverte) {

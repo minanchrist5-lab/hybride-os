@@ -20,6 +20,11 @@ export type EntreeNavigation = {
    * cliquable. Absent : l'entrée suit sa phase.
    */
   disponible?: boolean;
+  /**
+   * Lien vers une application externe : ouvert dans un nouvel onglet, jamais
+   * traité comme une route interne (ni préchargé, ni marqué actif).
+   */
+  externe?: boolean;
   /** Permission minimale pour voir l'entrée. Absente = visible par tous. */
   permission?: PermissionKey;
   /**
@@ -102,7 +107,8 @@ export const NAVIGATION: EntreeNavigation[] = [
   { libelle: "Clients", href: "/clients", icone: "Building2", phase: 1,
     domaine: "gestion",
   },
-  { libelle: "Gbairai", href: "/potins", icone: "MessagesSquare", phase: 1,
+  { libelle: "Gbairai", href: "https://gbairai-five.vercel.app", icone: "MessagesSquare", phase: 1,
+    externe: true,
     domaine: "systeme",
   },
   {

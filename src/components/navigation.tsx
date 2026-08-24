@@ -102,6 +102,22 @@ export function NavigationLaterale({
         const base =
           "group relative flex size-11 items-center justify-center rounded-control border transition-colors duration-150";
 
+        // Lien externe : nouvel onglet, jamais actif ni préchargé.
+        if (entree.externe) {
+          return (
+            <a
+              key={entree.href}
+              href={entree.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${entree.libelle} (nouvel onglet)`}
+              className={cn(base, "border-transparent hover:bg-white/[0.06]")}
+            >
+              {contenu}
+            </a>
+          );
+        }
+
         if (!disponible) {
           return (
             <div
@@ -163,7 +179,22 @@ export function NavigationMobile({
     >
       {principales.map((entree) => {
         const actif =
-          chemin === entree.href || chemin.startsWith(`${entree.href}/`);
+          !entree.externe &&
+          (chemin === entree.href || chemin.startsWith(`${entree.href}/`));
+        if (entree.externe) {
+          return (
+            <a
+              key={entree.href}
+              href={entree.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative flex flex-1 flex-col items-center gap-1 px-1 py-2 text-[11px] text-nuit-500 transition-colors"
+            >
+              <Icone nom={entree.icone} className="size-5" />
+              <span className="truncate">{entree.libelle}</span>
+            </a>
+          );
+        }
         return (
           <Link
             key={entree.href}

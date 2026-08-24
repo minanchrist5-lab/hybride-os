@@ -72,6 +72,7 @@ export default async function LayoutApplication({
             libelle: e.libelle,
             href: e.href,
             icone: e.icone,
+            externe: e.externe,
           }))}
       />
 
