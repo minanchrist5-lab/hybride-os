@@ -173,6 +173,15 @@ export const MODULES: Module[] = [
     pour: "Direction, administrateurs",
   },
   {
+    nom: "Invitations",
+    href: "/administration/invitations",
+    role: "Un lien personnel par membre : la personne choisit elle-même son mot de passe, que personne d'autre ne connaîtra jamais. Cela remplace la distribution de mots de passe provisoires.",
+    prerequis: "Le rôle à attribuer doit exister.",
+    premierPas:
+      "Cliquez sur un nom de l'équipe pour préremplir, générez, puis copiez le lien : il ne s'affiche qu'une fois.",
+    pour: "Direction, administrateurs",
+  },
+  {
     nom: "Mon compte",
     href: "/mon-compte",
     role: "Vos marques, votre rôle, et le changement de mot de passe.",

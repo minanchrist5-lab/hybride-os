@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Upload } from "lucide-react";
+import { Link2, Upload } from "lucide-react";
 import { exiger, exigerActeur } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { PERMISSIONS } from "@/lib/auth/permissions";
@@ -55,13 +55,22 @@ export default async function PageAdministration() {
       titre="Administration"
       sousTitre={`${organisation?.name} · ${organisation?.currency} · ${organisation?.timezone}`}
       action={
-        <Link
-          href="/administration/import"
-          className="inline-flex items-center gap-1.5 rounded-control bg-action-500 px-4 py-2 text-sm font-medium text-white hover:bg-action-600"
-        >
-          <Upload className="size-4" aria-hidden />
-          Importer des données
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/administration/invitations"
+            className="inline-flex items-center gap-1.5 rounded-control border border-border-strong px-4 py-2 text-sm font-medium text-nuit-900 hover:bg-white/[0.06]"
+          >
+            <Link2 className="size-4" aria-hidden />
+            Inviter un membre
+          </Link>
+          <Link
+            href="/administration/import"
+            className="inline-flex items-center gap-1.5 rounded-control bg-action-500 px-4 py-2 text-sm font-medium text-white hover:bg-action-600"
+          >
+            <Upload className="size-4" aria-hidden />
+            Importer des données
+          </Link>
+        </div>
       }
     >
       <div className="space-y-5">

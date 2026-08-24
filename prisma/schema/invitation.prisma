@@ -1,0 +1,51 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : INVITATIONS
+// Un lien unique par personne, qui la laisse choisir son mot de passe.
+//
+// Ce que cela remplace : la distribution de mots de passe provisoires. Celle-ci
+// a trois défauts qu'aucun soin ne corrige. Le mot de passe transite par un
+// canal qu'on ne maîtrise pas. Il reste connu de qui l'a transmis tant que la
+// personne ne l'a pas changé. Et régénérer les documents invalide ceux déjà
+// distribués — nous l'avons vécu.
+// ---------------------------------------------------------------------------
+
+enum StatutInvitation {
+  EN_ATTENTE
+  ACCEPTEE
+  REVOQUEE
+  EXPIREE
+}
+
+model Invitation {
+  id             String           @id @default(cuid())
+  organizationId String
+
+  /// Destinataire. L'adresse est fixée à l'émission : accepter une invitation
+  /// ne doit pas permettre de créer un compte sous une autre identité.
+  email          String
+  nom            String
+  metier         Metier
+  /// Clé du rôle attribué à l'acceptation.
+  roleKey        String
+
+  /// Condensat du jeton, jamais le jeton lui-même.
+  ///
+  /// Le lien n'existe en clair qu'une fois, au moment où on le remet. Une
+  /// fuite de la base ne donne donc aucun lien utilisable — c'est la même
+  /// raison qui fait qu'on ne stocke pas les mots de passe en clair.
+  tokenHash      String           @unique
+
+  expiresAt      DateTime
+  statut         StatutInvitation @default(EN_ATTENTE)
+  /// Compte créé ou activé à l'acceptation.
+  userId         String?          @unique
+  accepteeLe     DateTime?
+  revoqueeLe     DateTime?
+  createdById    String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([organizationId, statut])
+  @@index([email])
+  @@map("invitations")
+}
