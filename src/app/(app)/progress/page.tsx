@@ -87,7 +87,7 @@ export default async function PageProgress() {
       prisma.user.findMany({
         where: { organizationId: acteur.organizationId, status: "ACTIF" },
         orderBy: { name: "asc" },
-        select: { id: true, name: true },
+        select: { id: true, name: true, image: true },
       }),
 
       prisma.project.findMany({
