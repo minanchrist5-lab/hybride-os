@@ -5,6 +5,7 @@ import { z } from "zod";
 import { exigerActeur } from "@/lib/auth/session";
 import { peut } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
+import { notifier } from "@/lib/notifications";
 import { deposerFichier } from "@/lib/fichiers";
 import { ApprovalLevel, DeliverableStatus } from "@/generated/prisma/enums";
 
@@ -164,16 +165,15 @@ export async function soumettreValidation(
   // Le valideur interne désigné est prévenu ; sans destinataire, la demande
   // reste visible dans la file sans notification nominative.
   if (niveau === "INTERNE" && approverId) {
-    await prisma.notification.create({
-      data: {
-        userId: approverId,
-        kind: "VALIDATION_DEMANDEE",
-        title: "Un livrable attend votre approbation",
-        body: livrable.title,
-        entityType: "Deliverable",
-        entityId: deliverableId,
-        href: `/livrables/${deliverableId}`,
-      },
+    await notifier({
+      userId: approverId,
+      cle: "/projets",
+      kind: "VALIDATION_DEMANDEE",
+      title: "Un livrable attend votre approbation",
+      body: livrable.title,
+      entityType: "Deliverable",
+      entityId: deliverableId,
+      href: `/livrables/${deliverableId}`,
     });
   }
 
@@ -447,16 +447,15 @@ export async function ajouterCommentaire(
       await prisma.mention.create({
         data: { commentId: commentaire.id, userId: cite.id },
       });
-      await prisma.notification.create({
-        data: {
-          userId: cite.id,
-          kind: "MENTION",
-          title: "Vous êtes cité dans un commentaire",
-          body: livrable.title,
-          entityType: "Deliverable",
-          entityId: livrable.id,
-          href: `/livrables/${livrable.id}`,
-        },
+      await notifier({
+        userId: cite.id,
+        cle: "/projets",
+        kind: "MENTION",
+        title: "Vous êtes cité dans un commentaire",
+        body: livrable.title,
+        entityType: "Deliverable",
+        entityId: livrable.id,
+        href: `/livrables/${livrable.id}`,
       });
     }
   }

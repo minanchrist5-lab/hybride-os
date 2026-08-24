@@ -89,6 +89,23 @@ model Notification {
   @@map("notifications")
 }
 
+/// Préférence de notification d'un utilisateur, par « clé » : un module
+/// (href, ex. « /projets ») dont on veut ou non recevoir les alertes, ou
+/// la clé spéciale « todo-quotidien » pour le récapitulatif de 7 h.
+///
+/// Absence de ligne = comportement par défaut : les modules notifient, le
+/// to-do quotidien reste éteint tant qu'on ne l'active pas.
+model NotificationPreference {
+  id     String  @id @default(cuid())
+  userId String
+  cle    String
+  actif  Boolean @default(true)
+
+  @@unique([userId, cle])
+  @@index([userId])
+  @@map("notification_preferences")
+}
+
 /// Journal d'audit en insertion seule. Aucune route de l'application
 /// n'expose de mise à jour ni de suppression sur cette table.
 model AuditLog {

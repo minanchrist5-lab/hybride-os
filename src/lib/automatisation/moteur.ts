@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { notifier } from "@/lib/notifications";
 import {
   ACTIONS,
   type ActionConfiguree,
@@ -130,16 +131,15 @@ async function executerAction(
     case "notifier.utilisateur": {
       const userId = await destinataire(regle, evenement);
       if (!userId) return "Aucun destinataire : notification non envoyée.";
-      await prisma.notification.create({
-        data: {
-          userId,
-          kind: "AUTOMATISATION",
-          title: texte(p.titre, regle.libelle, charge),
-          body: texte(p.corps, "", charge) || null,
-          entityType: evenement.entityType,
-          entityId: evenement.entityId,
-          href: evenement.projectId ? `/projets/${evenement.projectId}` : null,
-        },
+      await notifier({
+        userId,
+        cle: "/automatisations",
+        kind: "AUTOMATISATION",
+        title: texte(p.titre, regle.libelle, charge),
+        body: texte(p.corps, "", charge) || null,
+        entityType: evenement.entityType,
+        entityId: evenement.entityId,
+        href: evenement.projectId ? `/projets/${evenement.projectId}` : null,
       });
       return `Notification envoyée à ${userId}.`;
     }
@@ -291,15 +291,14 @@ async function executerAction(
       // l'intégration Outlook n'est pas active : rien ne part tout seul.
       const userId = await destinataire(regle, evenement);
       if (userId) {
-        await prisma.notification.create({
-          data: {
-            userId,
-            kind: "AUTOMATISATION",
-            title: `Brouillon prêt : ${objet}`,
-            body: texte(p.corps, "", charge) || null,
-            entityType: evenement.entityType,
-            entityId: evenement.entityId,
-          },
+        await notifier({
+          userId,
+          cle: "/automatisations",
+          kind: "AUTOMATISATION",
+          title: `Brouillon prêt : ${objet}`,
+          body: texte(p.corps, "", charge) || null,
+          entityType: evenement.entityType,
+          entityId: evenement.entityId,
         });
       }
       return `Brouillon préparé : « ${objet} ». Aucun envoi.`;
@@ -330,14 +329,13 @@ async function executerAction(
       const userId = regle.responsableId;
       if (!userId) return "Aucun destinataire configuré pour la revue.";
 
-      await prisma.notification.create({
-        data: {
-          userId,
-          kind: "AUTOMATISATION",
-          title: "Revue hebdomadaire",
-          body: `${projetsActifs} projet(s) actif(s) · ${tachesBloquees} tâche(s) bloquée(s) · ${validations} validation(s) en attente.`,
-          href: "/aujourdhui",
-        },
+      await notifier({
+        userId,
+        cle: "/automatisations",
+        kind: "AUTOMATISATION",
+        title: "Revue hebdomadaire",
+        body: `${projetsActifs} projet(s) actif(s) · ${tachesBloquees} tâche(s) bloquée(s) · ${validations} validation(s) en attente.`,
+        href: "/aujourdhui",
       });
       return `Revue produite : ${projetsActifs} projets, ${tachesBloquees} blocages, ${validations} validations.`;
     }

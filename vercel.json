@@ -4,6 +4,10 @@
     {
       "path": "/api/cron/taches",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/todo",
+      "schedule": "0 7 * * *"
     }
   ]
 }

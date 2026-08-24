@@ -7,8 +7,14 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EtatVide } from "@/components/ui/states";
 import { Button } from "@/components/ui/button";
+import { CardHeader } from "@/components/ui/card";
 import { formaterDate } from "@/lib/utils";
+import {
+  CANAUX_NOTIFICATION,
+  preferencesNotification,
+} from "@/lib/notifications";
 import { marquerLue, marquerToutLu } from "./actions";
+import { PreferencesNotification } from "./preferences";
 
 export const metadata = { title: "Notifications — Hybride OS" };
 
@@ -54,6 +60,7 @@ export default async function PageNotifications() {
   });
 
   const nonLues = notifications.filter((n) => !n.readAt);
+  const preferences = await preferencesNotification(acteur.id);
 
   return (
     <Page
@@ -74,6 +81,22 @@ export default async function PageNotifications() {
         ) : undefined
       }
     >
+      {/* Préférences : quels canaux notifient, et le to-do du matin. */}
+      <Card className="mb-6 overflow-hidden">
+        <CardHeader
+          titre="Préférences de notification"
+          sousTitre="Choisissez ce qui vous prévient, et activez le récapitulatif de 7 h."
+        />
+        <PreferencesNotification
+          canaux={CANAUX_NOTIFICATION.map((c) => ({
+            cle: c.cle,
+            label: c.label,
+            description: c.description,
+          }))}
+          etat={preferences}
+        />
+      </Card>
+
       {notifications.length === 0 ? (
         <Card>
           <EtatVide
