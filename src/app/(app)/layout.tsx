@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { NAVIGATION } from "@/lib/navigation";
 import { NavigationLaterale, NavigationMobile } from "@/components/navigation";
 import { BarreSuperieure } from "@/components/barre-superieure";
+import { BoutonAction } from "@/components/bouton-action";
 
 const LIBELLES_METIER: Record<string, string> = {
   DIRECTION: "Direction",
@@ -110,6 +111,12 @@ export default async function LayoutApplication({
 
         <main className="apparition min-w-0 flex-1 pb-16 lg:pb-0">{children}</main>
       </div>
+
+      <BoutonAction
+        modules={entrees
+          .filter((e) => (e.disponible ?? e.phase === 1) && !e.externe)
+          .map((e) => e.href)}
+      />
 
       <NavigationMobile entrees={entrees} />
     </div>
