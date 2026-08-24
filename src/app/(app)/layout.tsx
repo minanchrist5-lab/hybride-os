@@ -43,7 +43,7 @@ export default async function LayoutApplication({
   const [utilisateur, notificationsNonLues] = await Promise.all([
     prisma.user.findUnique({
       where: { id: acteur.id },
-      select: { name: true, jobTitle: true, metier: true },
+      select: { name: true, jobTitle: true, metier: true, image: true },
     }),
     prisma.notification.count({ where: { userId: acteur.id, readAt: null } }),
   ]);
@@ -61,6 +61,7 @@ export default async function LayoutApplication({
     <div className="relative flex min-h-dvh flex-col">
       <BarreSuperieure
         nom={utilisateur?.name ?? ""}
+        avatar={utilisateur?.image ?? null}
         fonction={fonction}
         notifications={notificationsNonLues}
         actionPrincipale={ACTION_PRINCIPALE[utilisateur?.metier ?? ""]}

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { empreinteDe, validerMotDePasse } from "@/lib/invitations";
+import { estAvatarValide } from "@/lib/avatars";
 import type { Metier } from "@/generated/prisma/enums";
 
 /**
@@ -25,6 +26,10 @@ export async function accepterInvitation(
   const jeton = String(data.get("jeton") ?? "");
   const motDePasse = String(data.get("motDePasse") ?? "");
   const confirmation = String(data.get("confirmation") ?? "");
+  // Avatar : uniquement s'il fait partie de la liste proposée, jamais une
+  // valeur arbitraire venue du client.
+  const avatarChoisi = String(data.get("avatar") ?? "");
+  const avatar = estAvatarValide(avatarChoisi) ? avatarChoisi : null;
 
   if (!jeton) return { erreur: "Lien invalide." };
   if (motDePasse !== confirmation) {
@@ -92,6 +97,7 @@ export async function accepterInvitation(
           status: "ACTIF",
           emailVerified: new Date(),
           passwordHash: empreinte,
+          ...(avatar ? { image: avatar } : {}),
           roles: { deleteMany: {}, create: { roleId: role.id } },
         },
         select: { id: true },
@@ -106,6 +112,7 @@ export async function accepterInvitation(
           status: "ACTIF",
           emailVerified: new Date(),
           passwordHash: empreinte,
+          image: avatar,
           roles: { create: { roleId: role.id } },
         },
         select: { id: true },

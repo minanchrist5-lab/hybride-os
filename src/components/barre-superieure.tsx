@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Bell, Plus } from "lucide-react";
 import { LogoTuile } from "@/components/logo";
+import { Avatar } from "@/components/ui/avatar";
 import { PaletteRecherche } from "@/components/palette-recherche";
 
 /**
@@ -18,12 +19,15 @@ import { PaletteRecherche } from "@/components/palette-recherche";
  */
 export function BarreSuperieure({
   nom,
+  avatar,
   fonction,
   notifications,
   actionPrincipale,
   entrees,
 }: {
   nom: string;
+  /** Avatar choisi (emoji ou URL), ou null pour les initiales. */
+  avatar?: string | null;
   fonction: string;
   notifications: number;
   /** L'action attendue à cet instant, s'il y en a une. */
@@ -103,14 +107,7 @@ export function BarreSuperieure({
           href="/mon-compte"
           className="flex shrink-0 items-center gap-2 rounded-control py-1 pl-1 pr-1 transition-colors hover:bg-white/[0.06] lg:pr-2"
         >
-          {/* Pastille d'initiales : pas de photo à charger, donc pas de
-              chargement différé ni d'à-coup au premier rendu. */}
-          <span
-            aria-hidden
-            className="flex size-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.08] text-xs font-semibold text-nuit-800"
-          >
-            {initiales(nom)}
-          </span>
+          <Avatar nom={nom} image={avatar} taille="sm" />
           <span className="hidden min-w-0 lg:block">
             <span className="block truncate text-xs font-medium text-nuit-900">
               {nom}
@@ -123,15 +120,4 @@ export function BarreSuperieure({
       </div>
     </header>
   );
-}
-
-function initiales(nom: string): string {
-  const mots = nom
-    .replace(/—.*$/, "")
-    .trim()
-    .split(/[\s-]+/)
-    .filter(Boolean);
-  if (mots.length === 0) return "?";
-  if (mots.length === 1) return mots[0].slice(0, 2).toUpperCase();
-  return (mots[0][0] + mots[mots.length - 1][0]).toUpperCase();
 }

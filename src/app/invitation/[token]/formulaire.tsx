@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { accepterInvitation, type EtatInvitation } from "./actions";
 import { VALIDITE_JOURS } from "@/lib/invitations";
+import { AVATARS } from "@/lib/avatars";
 
 /**
  * Le jeton voyage dans un champ caché plutôt que d'être relu de l'URL côté
@@ -15,10 +16,36 @@ export function FormulaireInvitation({ jeton }: { jeton: string }) {
     accepterInvitation,
     {},
   );
+  const [avatar, setAvatar] = useState<string>(AVATARS[0]);
 
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="jeton" value={jeton} />
+      <input type="hidden" name="avatar" value={avatar} />
+
+      <div>
+        <span className="mb-1.5 block text-sm font-medium text-nuit-800">
+          Choisissez votre avatar
+        </span>
+        <div className="grid grid-cols-6 gap-1.5">
+          {AVATARS.map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              onClick={() => setAvatar(emoji)}
+              aria-pressed={avatar === emoji}
+              aria-label={`Avatar ${emoji}`}
+              className={`flex aspect-square items-center justify-center rounded-control border text-xl transition-colors ${
+                avatar === emoji
+                  ? "border-action-500 bg-action-500/15"
+                  : "border-border-subtle hover:border-border-strong hover:bg-white/[0.05]"
+              }`}
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div>
         <label
