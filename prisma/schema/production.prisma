@@ -72,10 +72,31 @@ model ProductionDossier {
   feuilles   CallSheet[]
   releases   ImageRelease[]
   checklist  ProductionChecklistItem[]
+  attachments ProductionAttachment[]
 
   @@index([projectId])
   @@index([brandId, statut])
   @@map("production_dossiers")
+}
+
+/// Pièce jointe d'un dossier de production : la vidéo tournée ou montée.
+///
+/// Deux formes, parce que les masters sont lourds : un fichier déposé pour
+/// les rushes et clips légers, ou un lien externe (Drive, Vimeo, WeTransfer)
+/// pour les gros fichiers que le stockage applicatif n'a pas à porter.
+model ProductionAttachment {
+  id        String   @id @default(cuid())
+  dossierId String
+  legende   String?
+  url       String?
+  assetId   String?
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  dossier ProductionDossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+
+  @@index([dossierId])
+  @@map("production_attachments")
 }
 
 /// Une scène du storyboard. Les plans sont ses enfants.

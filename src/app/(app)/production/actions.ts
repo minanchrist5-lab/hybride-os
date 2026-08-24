@@ -5,6 +5,7 @@ import { z } from "zod";
 import { exigerActeur } from "@/lib/auth/session";
 import { peut } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
+import { deposerFichier } from "@/lib/fichiers";
 import { checklistPourType } from "@/lib/production";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import {
@@ -656,4 +657,96 @@ export async function genererDossier(
 
   revalidatePath(`/production/${id}`);
   return { message: "Dossier rédigé. Relisez-le : c'est une première version." };
+}
+
+/** Joint une vidéo par lien externe : pour les masters lourds (Drive, Vimeo…). */
+export async function joindreVideoLien(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const acteur = await exigerActeur();
+  const dossierId = String(formData.get("dossierId") ?? "");
+  const legende = String(formData.get("legende") ?? "").trim();
+  const saisie = String(formData.get("url") ?? "").trim();
+
+  const dossier = await dossierAutorise(acteur, dossierId);
+  if (!dossier) return { erreur: "Dossier introuvable ou droit insuffisant." };
+  if (!saisie) return { erreur: "L'adresse du lien est obligatoire." };
+
+  const brut = /^https?:\/\//i.test(saisie) ? saisie : `https://${saisie}`;
+  let url: string;
+  try {
+    url = new URL(brut).toString();
+  } catch {
+    return { erreur: "Lien invalide : vérifiez l'adresse (https://…)." };
+  }
+
+  const dernier = await prisma.productionAttachment.findFirst({
+    where: { dossierId: dossier.id },
+    orderBy: { position: "desc" },
+    select: { position: true },
+  });
+  await prisma.productionAttachment.create({
+    data: {
+      dossierId: dossier.id,
+      url,
+      legende: legende || null,
+      position: (dernier?.position ?? 0) + 1,
+    },
+  });
+
+  revalidatePath(`/production/${dossier.id}`);
+  return { message: "Vidéo jointe." };
+}
+
+/** Téléverse une vidéo ou une image (rushes, clips légers). */
+export async function televerserVideo(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const acteur = await exigerActeur();
+  const dossierId = String(formData.get("dossierId") ?? "");
+  const legende = String(formData.get("legende") ?? "").trim();
+
+  const dossier = await dossierAutorise(acteur, dossierId);
+  if (!dossier) return { erreur: "Dossier introuvable ou droit insuffisant." };
+
+  const depot = await deposerFichier(acteur, formData.get("fichier"), {
+    entityType: "ProductionDossier",
+    entityId: dossier.id,
+  });
+  if (!depot.ok) return { erreur: depot.message };
+
+  const dernier = await prisma.productionAttachment.findFirst({
+    where: { dossierId: dossier.id },
+    orderBy: { position: "desc" },
+    select: { position: true },
+  });
+  await prisma.productionAttachment.create({
+    data: {
+      dossierId: dossier.id,
+      assetId: depot.assetId,
+      legende: legende || null,
+      position: (dernier?.position ?? 0) + 1,
+    },
+  });
+
+  revalidatePath(`/production/${dossier.id}`);
+  return { message: "Vidéo ajoutée." };
+}
+
+export async function supprimerPieceProduction(formData: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(formData.get("id") ?? "");
+
+  const piece = await prisma.productionAttachment.findFirst({
+    where: { id },
+    select: { id: true, dossierId: true },
+  });
+  if (!piece) return;
+  const dossier = await dossierAutorise(acteur, piece.dossierId);
+  if (!dossier) return;
+
+  await prisma.productionAttachment.delete({ where: { id: piece.id } });
+  revalidatePath(`/production/${dossier.id}`);
 }

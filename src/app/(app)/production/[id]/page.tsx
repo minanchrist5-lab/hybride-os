@@ -13,6 +13,7 @@ import {
   TYPES_PRODUCTION,
 } from "@/lib/production";
 import { Checklist } from "./checklist";
+import { PiecesVideo } from "./pieces-video";
 import { Dossier, type ContenuDossier } from "./dossier";
 import { Storyboard } from "./storyboard";
 import { Logistique } from "./logistique";
@@ -94,6 +95,10 @@ export default async function PageDossierProduction({
       releases: {
         orderBy: { createdAt: "asc" },
         select: { id: true, sujet: true, type: true, signe: true },
+      },
+      attachments: {
+        orderBy: { position: "asc" },
+        select: { id: true, url: true, assetId: true, legende: true },
       },
       feuilles: {
         orderBy: { jour: "asc" },
@@ -185,6 +190,12 @@ export default async function PageDossierProduction({
       </Card>
 
       <div className="space-y-5">
+        <PiecesVideo
+          dossierId={dossier.id}
+          pieces={dossier.attachments}
+          modifiable={modifiable}
+        />
+
         <Checklist
           points={dossier.checklist}
           type={dossier.type}
