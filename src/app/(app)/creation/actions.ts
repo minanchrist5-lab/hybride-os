@@ -5,6 +5,7 @@ import { z } from "zod";
 import { exigerActeur } from "@/lib/auth/session";
 import { peut } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
+import { deposerFichier } from "@/lib/fichiers";
 import { lireListe, lirePalette, RUBRIQUES_INTENTION } from "@/lib/creation";
 import { RubriqueIntention } from "@/generated/prisma/enums";
 
@@ -337,6 +338,53 @@ export async function enregistrerReference(
 
   revalidatePath(`/creation/directions/${territoire.artDirection.id}`);
   return { message: "Référence ajoutée." };
+}
+
+/**
+ * Le DA joint un visuel réalisé : le fichier est déposé, puis rattaché au
+ * territoire comme référence. Même liste que les liens externes, avec sa
+ * vignette.
+ */
+export async function televerserVisuel(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const acteur = await exigerActeur();
+  const territoryId = String(formData.get("territoryId") ?? "");
+  const legende = String(formData.get("legende") ?? "").trim();
+
+  const territoire = await prisma.visualTerritory.findFirst({
+    where: { id: territoryId },
+    select: { id: true, artDirection: { select: { id: true, brandId: true } } },
+  });
+  if (!territoire) return { erreur: "Territoire introuvable." };
+  if (!peut(acteur, "creation.produire", { brandId: territoire.artDirection.brandId })) {
+    return { erreur: "Droit insuffisant." };
+  }
+
+  const depot = await deposerFichier(acteur, formData.get("fichier"), {
+    entityType: "VisualTerritory",
+    entityId: territoire.id,
+  });
+  if (!depot.ok) return { erreur: depot.message };
+
+  const dernier = await prisma.visualReference.findFirst({
+    where: { territoryId: territoire.id },
+    orderBy: { position: "desc" },
+    select: { position: true },
+  });
+
+  await prisma.visualReference.create({
+    data: {
+      territoryId: territoire.id,
+      assetId: depot.assetId,
+      legende: legende || null,
+      position: (dernier?.position ?? 0) + 1,
+    },
+  });
+
+  revalidatePath(`/creation/directions/${territoire.artDirection.id}`);
+  return { message: "Visuel ajouté." };
 }
 
 export async function supprimerReference(formData: FormData): Promise<void> {

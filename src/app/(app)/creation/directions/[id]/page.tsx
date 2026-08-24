@@ -56,7 +56,7 @@ export default async function PageDirectionArtistique({
           },
           references: {
             orderBy: { position: "asc" },
-            select: { id: true, url: true, legende: true },
+            select: { id: true, url: true, assetId: true, legende: true },
           },
         },
       },

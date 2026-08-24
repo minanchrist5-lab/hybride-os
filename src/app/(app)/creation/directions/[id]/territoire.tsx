@@ -1,5 +1,8 @@
 "use client";
 
+/* Vignettes de visuels : petites images internes servies par /api/fichiers ;
+   next/image n'apporte rien ici. */
+/* eslint-disable @next/next/no-img-element */
 import { useActionState, useState } from "react";
 import {
   Check,
@@ -21,6 +24,7 @@ import {
   retenirTerritoire,
   supprimerReference,
   supprimerTerritoire,
+  televerserVisuel,
   type EtatFormulaire,
 } from "../../actions";
 
@@ -64,6 +68,7 @@ export type TerritoireAffiche = {
   references: {
     id: string;
     url: string | null;
+    assetId: string | null;
     legende: string | null;
   }[];
 };
@@ -85,6 +90,10 @@ export function Territoire({
     EtatFormulaire,
     FormData
   >(enregistrerReference, {});
+  const [etatVisuel, actionVisuel, enCoursVisuel] = useActionState<
+    EtatFormulaire,
+    FormData
+  >(televerserVisuel, {});
   const [ouvert, setOuvert] = useState(false);
   const [ouvertRef, setOuvertRef] = useState(false);
 
@@ -245,6 +254,48 @@ export function Territoire({
           ) : (
             <ul className="mb-3 grid gap-2 sm:grid-cols-2">
               {territoire.references.map((ref) => {
+                // Visuel réalisé, déposé par le DA : vignette cliquable.
+                if (ref.assetId) {
+                  return (
+                    <li
+                      key={ref.id}
+                      className="group relative overflow-hidden rounded-control border border-border-subtle bg-surface"
+                    >
+                      <a
+                        href={`/api/fichiers/${ref.assetId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block"
+                      >
+                        <img
+                          src={`/api/fichiers/${ref.assetId}`}
+                          alt={ref.legende ?? "Visuel réalisé"}
+                          className="h-28 w-full object-cover"
+                        />
+                        {ref.legende && (
+                          <span className="block truncate px-2.5 py-1.5 text-xs text-nuit-700">
+                            {ref.legende}
+                          </span>
+                        )}
+                      </a>
+                      {modifiable && (
+                        <form
+                          action={supprimerReference}
+                          className="absolute right-1 top-1"
+                        >
+                          <input type="hidden" name="id" value={ref.id} />
+                          <button
+                            type="submit"
+                            aria-label="Retirer le visuel"
+                            className="rounded bg-fond/70 p-1 text-nuit-300 backdrop-blur hover:text-alerte-500"
+                          >
+                            <Trash2 className="size-4" aria-hidden />
+                          </button>
+                        </form>
+                      )}
+                    </li>
+                  );
+                }
                 if (!ref.url) return null;
                 const s = source(ref.url);
                 const Icone =
@@ -319,6 +370,39 @@ export function Territoire({
                   Ajouter la référence
                 </Button>
               </div>
+            </form>
+          )}
+
+          {/* Le DA joint un visuel réalisé (image), déposé et rattaché. */}
+          {modifiable && (
+            <form
+              action={actionVisuel}
+              className="mt-3 flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3"
+            >
+              <input type="hidden" name="territoryId" value={territoire.id} />
+              <input
+                type="file"
+                name="fichier"
+                accept="image/*"
+                required
+                aria-label="Visuel réalisé à joindre"
+                className="max-w-[16rem] text-xs text-nuit-600 file:mr-2 file:rounded-control file:border-0 file:bg-surface-sunken file:px-2.5 file:py-1.5 file:text-xs file:text-nuit-800 hover:file:bg-white/[0.1]"
+              />
+              <input
+                type="text"
+                name="legende"
+                placeholder="Légende (facultatif)"
+                className="h-8 min-w-0 flex-1 rounded-control border border-border-subtle bg-surface px-2.5 text-xs text-nuit-900 outline-none focus:border-action-500"
+              />
+              <Button type="submit" taille="sm" variante="contour" enCours={enCoursVisuel}>
+                <ImageIcon className="size-4" aria-hidden />
+                Joindre un visuel
+              </Button>
+              {etatVisuel.erreur && (
+                <p role="alert" className="w-full text-sm text-alerte-500">
+                  {etatVisuel.erreur}
+                </p>
+              )}
             </form>
           )}
         </div>
