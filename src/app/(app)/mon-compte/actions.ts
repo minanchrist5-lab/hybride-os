@@ -1,8 +1,46 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { revalidatePath } from "next/cache";
 import { exigerActeur } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
+
+/**
+ * Chaque collaborateur choisit lui-même ses clients : il s'affecte ou se
+ * retire d'une marque, pour son métier. La marque doit appartenir à son
+ * organisation — on ne s'affecte pas à une marque d'ailleurs.
+ */
+export async function basculerMarque(formData: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  const brandId = String(formData.get("brandId") ?? "");
+  const actif = formData.get("actif") === "on";
+
+  const marque = await prisma.brand.findFirst({
+    where: { id: brandId, organizationId: acteur.organizationId },
+    select: { id: true },
+  });
+  if (!marque) return;
+
+  if (actif) {
+    await prisma.brandAssignment.upsert({
+      where: {
+        brandId_userId_metier: {
+          brandId: marque.id,
+          userId: acteur.id,
+          metier: acteur.metier,
+        },
+      },
+      update: {},
+      create: { brandId: marque.id, userId: acteur.id, metier: acteur.metier },
+    });
+  } else {
+    await prisma.brandAssignment.deleteMany({
+      where: { brandId: marque.id, userId: acteur.id, metier: acteur.metier },
+    });
+  }
+
+  revalidatePath("/mon-compte");
+}
 
 /**
  * Changement de mot de passe par la personne elle-même.

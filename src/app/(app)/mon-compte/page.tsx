@@ -4,6 +4,7 @@ import { Page } from "@/components/ui/page";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FormulaireMotDePasse } from "./formulaire-mot-de-passe";
+import { SelecteurMarques } from "./selecteur-marques";
 
 export const metadata = { title: "Mon compte — Hybride OS" };
 export const dynamic = "force-dynamic";
@@ -30,13 +31,26 @@ export default async function PageMonCompte() {
       passwordHash: true,
       roles: { select: { role: { select: { label: true } } } },
       brandAssignments: {
-        select: { metier: true, isLead: true, brand: { select: { name: true } } },
+        select: {
+          brandId: true,
+          metier: true,
+          isLead: true,
+          brand: { select: { name: true } },
+        },
         orderBy: { brand: { name: "asc" } },
       },
     },
   });
 
   if (!utilisateur) return null;
+
+  // Toutes les marques actives de l'organisation, pour le libre choix.
+  const marques = await prisma.brand.findMany({
+    where: { organizationId: acteur.organizationId, isActive: true },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true },
+  });
+  const marquesChoisies = utilisateur.brandAssignments.map((a) => a.brandId);
 
   return (
     <Page titre="Mon compte" sousTitre={utilisateur.email}>
@@ -66,28 +80,11 @@ export default async function PageMonCompte() {
 
       <Card className="mb-5">
         <CardHeader
-          titre="Mes marques"
-          sousTitre="Ce que je vois. Une marque absente de cette liste n'existe pas pour moi dans l'application."
+          titre="Mes clients"
+          sousTitre="Choisissez les marques sur lesquelles vous travaillez : elles alimentent votre espace et vos tableaux."
         />
         <CardBody>
-          {utilisateur.brandAssignments.length === 0 ? (
-            <p className="text-sm text-nuit-500">
-              Aucune marque ne vous est affectée. Le BU Manager peut vous en
-              attribuer depuis l&apos;administration.
-            </p>
-          ) : (
-            <ul className="space-y-1.5">
-              {utilisateur.brandAssignments.map((a, i) => (
-                <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="font-medium text-nuit-900">{a.brand.name}</span>
-                  <span className="text-nuit-500">
-                    {LIBELLE_METIER[a.metier] ?? a.metier}
-                  </span>
-                  {a.isLead && <Badge ton="succes">Responsable</Badge>}
-                </li>
-              ))}
-            </ul>
-          )}
+          <SelecteurMarques marques={marques} assignees={marquesChoisies} />
         </CardBody>
       </Card>
 
