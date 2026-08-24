@@ -8,7 +8,7 @@ import { Page } from "@/components/ui/page";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { formaterMois } from "@/lib/editorial";
 import { formaterMontant } from "@/lib/utils";
-import { OBJECTIF_PUBLICITAIRE, PLATEFORME } from "@/lib/libelles";
+import { PLATEFORME } from "@/lib/libelles";
 import { MatriceBudgets } from "./matrice";
 
 export const metadata = { title: "Pilotage budgétaire — Hybride OS" };

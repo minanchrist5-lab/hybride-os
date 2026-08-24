@@ -6,7 +6,6 @@ import { peut, peutVoirMarque } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
 import { Page } from "@/components/ui/page";
 import { Card, CardBody } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { EtatVide } from "@/components/ui/states";
 import { Territoire } from "./territoire";
 import { NouveauTerritoire } from "./nouveau-territoire";

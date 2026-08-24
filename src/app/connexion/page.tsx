@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { acteurCourant } from "@/lib/auth/session";
+import { LogoTuile } from "@/components/logo";
 import { FormulaireConnexion } from "./formulaire";
 
 export const metadata = { title: "Connexion — Hybride OS" };
@@ -17,6 +18,7 @@ export default async function PageConnexion() {
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
+          <LogoTuile className="mx-auto mb-5 size-16" />
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-action-500">
             Agence X
           </p>

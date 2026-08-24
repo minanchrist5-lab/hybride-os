@@ -31,6 +31,7 @@ const TEINTE_BORDURE: Record<string, string> = {
   "/production": "border-l-domaine-creation",
   "/calendriers": "border-l-domaine-editorial",
   "/rapports/digital": "border-l-domaine-editorial",
+  "/administration/invitations": "border-l-domaine-systeme",
   "/budgets": "border-l-domaine-gestion",
   "/clients": "border-l-domaine-gestion",
   "/rapports": "border-l-domaine-gestion",
@@ -42,12 +43,12 @@ export function AideModule() {
 
   // Le module le plus spécifique gagne : « /rapports/digital » doit primer
   // sur « /rapports », sinon un sous-module hériterait de l'aide de son
-  // parent.
-  const module = MODULES.filter(
+  // parent. (`module` est un identifiant réservé côté build : d'où `moduleActif`.)
+  const moduleActif = MODULES.filter(
     (m) => chemin === m.href || chemin.startsWith(`${m.href}/`),
   ).sort((a, b) => b.href.length - a.href.length)[0];
 
-  if (!module) return null;
+  if (!moduleActif) return null;
 
   return (
     <>
@@ -76,10 +77,10 @@ export function AideModule() {
           id="aide-module"
           className={cn(
             "apparition mt-3 w-full rounded-card border border-l-2 border-border-subtle bg-white/[0.035] p-4",
-            TEINTE_BORDURE[module.href] ?? "border-l-domaine-systeme",
+            TEINTE_BORDURE[moduleActif.href] ?? "border-l-domaine-systeme",
           )}
         >
-          <p className="text-sm leading-relaxed text-nuit-800">{module.role}</p>
+          <p className="text-sm leading-relaxed text-nuit-800">{moduleActif.role}</p>
 
           <dl className="mt-3 grid gap-3 sm:grid-cols-2">
             <div>
@@ -87,7 +88,7 @@ export function AideModule() {
                 Ce qu&apos;il faut avant
               </dt>
               <dd className="mt-0.5 text-sm leading-relaxed text-nuit-700">
-                {module.prerequis ?? "Rien — l'écran s'ouvre directement."}
+                {moduleActif.prerequis ?? "Rien — l'écran s'ouvre directement."}
               </dd>
             </div>
             <div>
@@ -95,13 +96,13 @@ export function AideModule() {
                 Par où commencer
               </dt>
               <dd className="mt-0.5 text-sm leading-relaxed text-nuit-700">
-                {module.premierPas}
+                {moduleActif.premierPas}
               </dd>
             </div>
           </dl>
 
           <p className="mt-3 text-xs text-nuit-400">
-            Principalement pour : {module.pour} ·{" "}
+            Principalement pour : {moduleActif.pour} ·{" "}
             <Link href="/guide" className="text-action-500 hover:underline">
               voir tous les modules
             </Link>

@@ -3,7 +3,7 @@ import { BellOff, Check } from "lucide-react";
 import { exigerActeur } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { Page } from "@/components/ui/page";
-import { Card, CardBody } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EtatVide } from "@/components/ui/states";
 import { Button } from "@/components/ui/button";

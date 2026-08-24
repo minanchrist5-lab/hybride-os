@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Bell, House, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, Plus } from "lucide-react";
+import { LogoTuile } from "@/components/logo";
 import { PaletteRecherche } from "@/components/palette-recherche";
 
 /**
@@ -20,12 +21,15 @@ export function BarreSuperieure({
   fonction,
   notifications,
   actionPrincipale,
+  entrees,
 }: {
   nom: string;
   fonction: string;
   notifications: number;
   /** L'action attendue à cet instant, s'il y en a une. */
   actionPrincipale?: { libelle: string; href: string };
+  /** Entrées de navigation visibles, transmises à la palette de commande. */
+  entrees: { libelle: string; href: string; icone: string }[];
 }) {
   const routeur = useRouter();
 
@@ -34,10 +38,10 @@ export function BarreSuperieure({
       <div className="verre flex items-center gap-2 rounded-card px-2 py-2 lg:gap-3 lg:px-3">
         <Link
           href="/aujourdhui"
-          aria-label="Accueil"
-          className="flex size-9 shrink-0 items-center justify-center rounded-control text-nuit-500 transition-colors hover:bg-white/[0.06] hover:text-nuit-900"
+          aria-label="Accueil — Hybride OS"
+          className="flex shrink-0 items-center rounded-control transition-transform duration-150 hover:scale-105"
         >
-          <House className="size-[18px]" aria-hidden />
+          <LogoTuile className="size-9" />
         </Link>
 
         <div className="hidden shrink-0 items-center gap-1 sm:flex">
@@ -60,7 +64,7 @@ export function BarreSuperieure({
         </div>
 
         <div className="min-w-0 flex-1">
-          <PaletteRecherche />
+          <PaletteRecherche entrees={entrees} />
         </div>
 
         {actionPrincipale && (

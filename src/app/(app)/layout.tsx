@@ -64,6 +64,15 @@ export default async function LayoutApplication({
         fonction={fonction}
         notifications={notificationsNonLues}
         actionPrincipale={ACTION_PRINCIPALE[utilisateur?.metier ?? ""]}
+        entrees={entrees
+          // La palette ne propose que ce qui est réellement cliquable :
+          // même règle d'ouverture que le rail (livrée, ou de phase 1).
+          .filter((e) => e.disponible ?? e.phase === 1)
+          .map((e) => ({
+            libelle: e.libelle,
+            href: e.href,
+            icone: e.icone,
+          }))}
       />
 
       <div className="flex min-h-0 flex-1 gap-3 px-3 pb-3 pt-3 lg:gap-4 lg:px-4 lg:pb-4">
