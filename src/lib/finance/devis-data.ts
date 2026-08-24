@@ -28,6 +28,7 @@ const PAIEMENT_DEFAUT = "100 % à 20 jours fin de mois.";
 
 type LigneFigee = {
   categorie?: string;
+  code?: string | null;
   description?: string;
   quantite?: number;
   unite?: string | null;
@@ -103,7 +104,8 @@ export async function chargerDevisPourPdf(
     const brut = auFranc(puHT * quantite);
     const remise = auFranc((brut * (l.remiseCentiemes ?? 0)) / 10_000);
     return {
-      code: CODE_CATEGORIE[l.categorie ?? "AUTRE"] ?? "DIV",
+      // Code libre de la ligne s'il existe, sinon dérivé de la catégorie.
+      code: l.code?.trim() || CODE_CATEGORIE[l.categorie ?? "AUTRE"] || "DIV",
       designation: l.description ?? "",
       quantite,
       unite: l.unite ?? null,

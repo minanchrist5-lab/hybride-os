@@ -86,6 +86,7 @@ export async function creerBudget(formData: FormData): Promise<void> {
 const SchemaLigne = z.object({
   scenarioId: z.string().min(1),
   categorie: z.nativeEnum(CategorieBudget),
+  code: z.string().trim().max(24).optional(),
   description: z.string().trim().min(1, "La description est obligatoire.").max(2000),
   quantite: z.string().trim(),
   unite: z.string().trim().max(40).optional(),
@@ -137,6 +138,7 @@ export async function enregistrerLigne(
     data: {
       scenarioId: d.scenarioId,
       categorie: d.categorie,
+      code: d.code?.toUpperCase() || null,
       description: d.description,
       quantite: Math.max(1, quantite),
       unite: d.unite || "forfait",
@@ -230,6 +232,7 @@ export async function emettreDevis(
         orderBy: { position: "asc" },
         select: {
           categorie: true,
+          code: true,
           description: true,
           quantite: true,
           unite: true,
@@ -289,6 +292,7 @@ export async function emettreDevis(
       // Copie figée : la source de vérité du devis est le devis lui-même.
       lignesFigees: scenario.lignes.map((l) => ({
         categorie: l.categorie,
+        code: l.code,
         description: l.description,
         quantite: l.quantite,
         unite: l.unite,

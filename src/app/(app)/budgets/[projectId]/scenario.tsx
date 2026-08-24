@@ -294,10 +294,15 @@ export function Scenario({
                 ))}
               </ChampSelect>
               <ChampTexte
+                id="code"
+                label="Code"
+                aide="Colonne CODE du devis, ex. CREA. Sinon dérivé de la catégorie."
+              />
+              <ChampTexte
                 id="description"
                 label="Description"
                 obligatoire
-                className="lg:col-span-3"
+                className="lg:col-span-2"
               />
               <ChampTexte
                 id="quantite"

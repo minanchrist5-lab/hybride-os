@@ -125,6 +125,10 @@ model BudgetLine {
   id            String          @id @default(cuid())
   scenarioId    String
   categorie     CategorieBudget
+  /// Code court libre affiché dans la colonne CODE du devis (ex. CREA,
+  /// CONSULT, SHOOT-VIDEO). Facultatif : à défaut, un code est dérivé de la
+  /// catégorie.
+  code          String?
   description   String          @db.Text
   quantite      Int             @default(1)
   unite         String          @default("forfait")
