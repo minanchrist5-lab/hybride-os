@@ -105,10 +105,46 @@ export type DefinitionRole = {
   permissions: PermissionKey[];
 };
 
-const PERMISSIONS_COMMUNES: PermissionKey[] = [
-  "passeport.voir",
-  "temps.saisir",
+/**
+ * Ouverture des accès (choix d'agence).
+ *
+ * Tout le monde peut ouvrir tous les modules et y travailler : l'outil ne
+ * cloisonne plus les métiers. Ne restent réservées que trois familles de
+ * droits, parce qu'elles engagent l'agence ou l'outil, pas parce qu'elles
+ * appartiennent à un métier :
+ *   — les VALIDATIONS, qui font avancer un sujet (BU Manager, chef de pub) ;
+ *   — l'ADMINISTRATION système, qui configure l'outil (BU Manager, admin) ;
+ *   — les MARGES internes, donnée sensible (BU Manager, chef de pub).
+ */
+
+/** Franchir l'étape engage l'agence ou le client : validations réservées. */
+const PERMISSIONS_VALIDATION: PermissionKey[] = [
+  "recommandation.valider",
+  "budget.valider",
+  "devis.valider",
+  "livrable.approuver",
+  "passeport.approuver_regle",
 ];
+
+/** Configuration de l'outil : ce n'est pas « un sujet qui avance ». */
+const PERMISSIONS_ADMIN_SYSTEME: PermissionKey[] = [
+  "admin.utilisateurs",
+  "admin.roles",
+  "admin.parametres",
+  "audit.voir",
+];
+
+/** Ce qui ne s'ouvre pas à tout le monde. */
+const PERMISSIONS_RESERVEES = new Set<PermissionKey>([
+  ...PERMISSIONS_VALIDATION,
+  ...PERMISSIONS_ADMIN_SYSTEME,
+  "budget.voir_marges",
+]);
+
+/** Socle commun : tous les modules et toutes les actions de production. */
+const PERMISSIONS_TOUS: PermissionKey[] = TOUTES_LES_PERMISSIONS.filter(
+  (p) => !PERMISSIONS_RESERVEES.has(p),
+);
 
 export const ROLES_SYSTEME: DefinitionRole[] = [
   {
@@ -122,72 +158,45 @@ export const ROLES_SYSTEME: DefinitionRole[] = [
     key: "bu_manager",
     label: "BU Manager",
     description:
-      "Pilote le portefeuille, arbitre les priorités, valide et approuve. Accès à l'ensemble de l'application.",
+      "Pilote le portefeuille, arbitre, valide et approuve. Accès à l'ensemble de l'application.",
     metier: "DIRECTION",
-    // Le BU Manager voit et fait tout : il arbitre le travail de tous les
-    // métiers, il doit donc pouvoir ouvrir chacun de leurs espaces.
     permissions: TOUTES_LES_PERMISSIONS,
   },
   {
     key: "chef_de_publicite",
     label: "Chef de publicité",
     description:
-      "Conduit ses marques du brief à la livraison. Ne valide pas ses propres budgets.",
+      "Accès à tous les modules. Peut valider les recommandations, budgets, devis et livrables, et voir les marges.",
     metier: "CHEF_DE_PUBLICITE",
     permissions: [
-      ...PERMISSIONS_COMMUNES,
-      "brief.creer",
-      "brief.qualifier",
-      "recommandation.creer",
-      "brainstorm.animer",
-      "budget.creer",
-      "devis.creer",
-      "tache.affecter",
-      "livrable.soumettre",
-      "livrable.partager",
-      "passeport.editer",
-      "email.envoyer",
-      "client.gerer",
+      ...PERMISSIONS_TOUS,
+      ...PERMISSIONS_VALIDATION,
+      "budget.voir_marges",
     ],
   },
   {
     key: "direction_artistique",
     label: "Direction artistique",
-    description: "Produit les territoires, les créations et leurs déclinaisons.",
+    description:
+      "Accès à tous les modules. Les validations restent au BU Manager et au chef de publicité.",
     metier: "DIRECTION_ARTISTIQUE",
-    permissions: [
-      ...PERMISSIONS_COMMUNES,
-      "creation.produire",
-      "brainstorm.animer",
-      "livrable.soumettre",
-    ],
+    permissions: PERMISSIONS_TOUS,
   },
   {
     key: "community_manager",
     label: "Community Manager",
-    description: "Produit et planifie les contenus éditoriaux de ses marques.",
+    description:
+      "Accès à tous les modules. Les validations restent au BU Manager et au chef de publicité.",
     metier: "COMMUNITY_MANAGEMENT",
-    permissions: [
-      ...PERMISSIONS_COMMUNES,
-      "editorial.produire",
-      "brainstorm.animer",
-      "livrable.soumettre",
-      "passeport.editer",
-    ],
+    permissions: PERMISSIONS_TOUS,
   },
   {
     key: "production",
     label: "Production photo et vidéo",
-    description: "Transforme une piste retenue en tournage et en masters.",
+    description:
+      "Accès à tous les modules. Les validations restent au BU Manager et au chef de publicité.",
     metier: "PRODUCTION",
-    permissions: [
-      ...PERMISSIONS_COMMUNES,
-      "production.gerer",
-      "creation.produire",
-      "budget.creer",
-      "tache.affecter",
-      "livrable.soumettre",
-    ],
+    permissions: PERMISSIONS_TOUS,
   },
 ];
 
