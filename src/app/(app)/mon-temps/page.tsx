@@ -18,6 +18,7 @@ import {
 import { ActiviteCarte, type ActiviteAffichee } from "./activite-carte";
 import { BandeSemaine, type JourBande } from "./bande-semaine";
 import { TacheCarte } from "./tache-carte";
+import { Mascotte } from "./mascotte";
 import { NouvelleActivite } from "./nouvelle-activite";
 import { creerCategorie } from "./actions";
 
@@ -232,6 +233,23 @@ export default async function PageMonTemps() {
   ];
   const rapport = rapportHebdomadaire(pourRapport, lundi);
 
+  // Message contextuel de la mascotte, selon l'état de la journée.
+  const restantes = duJour.length - faitesDuJour;
+  const messagesMascotte: string[] = [];
+  if (activites.length === 0 && tachesAffichees.length === 0) {
+    messagesMascotte.push("Ajoute ta première activité — je t'accompagne ! 🦊");
+  } else if (duJour.length > 0 && restantes === 0) {
+    messagesMascotte.push("Journée bouclée, chapeau ! 🎉 Repose-toi, tu l'as mérité.");
+  } else if (serieEnCours >= 3) {
+    messagesMascotte.push(`🔥 ${serieEnCours} jours d'affilée — ne casse pas la chaîne !`);
+  } else if (restantes > 0) {
+    messagesMascotte.push(
+      `Il te reste ${restantes} activité${restantes > 1 ? "s" : ""} aujourd'hui. On s'y met ?`,
+    );
+  } else {
+    messagesMascotte.push("Prêt à poser ta journée ? ⏱️");
+  }
+
   return (
     <Page
       titre="Mon temps"
@@ -437,6 +455,8 @@ export default async function PageMonTemps() {
           )}
         </CardBody>
       </Card>
+
+      <Mascotte messages={messagesMascotte} />
     </Page>
   );
 }
