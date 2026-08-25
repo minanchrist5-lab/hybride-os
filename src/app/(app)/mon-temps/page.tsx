@@ -1,3 +1,5 @@
+import { subDays, parseISO, format } from "date-fns";
+import { Flame, Medal, ListChecks } from "lucide-react";
 import { exigerActeur } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { Page } from "@/components/ui/page";
@@ -8,14 +10,22 @@ import {
   jourIso,
   lundiDe,
   semaine,
+  calculerSeries,
   rapportHebdomadaire,
   formaterSecondes,
   type ActiviteAvecJournaux,
 } from "@/lib/routine";
 import { ActiviteCarte, type ActiviteAffichee } from "./activite-carte";
+import { BandeSemaine, type JourBande } from "./bande-semaine";
 import { TacheCarte } from "./tache-carte";
 import { NouvelleActivite } from "./nouvelle-activite";
 import { creerCategorie } from "./actions";
+
+const LABELS_JOUR = ["", "lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
+const CADENCE: Record<string, string> = {
+  QUOTIDIEN: "Tous les jours",
+  JOURS_CHOISIS: "Certains jours",
+};
 
 export const metadata = { title: "Mon temps — Hybride OS" };
 export const dynamic = "force-dynamic";
@@ -27,6 +37,8 @@ export default async function PageMonTemps() {
   const joursSemaine = semaine(lundi);
 
   const finSemaine = joursSemaine[6];
+  // Historique chargé pour calculer les séries et la bande de la semaine.
+  const borne = format(subDays(parseISO(aujourdhui), 120), "yyyy-MM-dd");
 
   const [categories, activites, taches] = await Promise.all([
     prisma.routineCategorie.findMany({
@@ -45,9 +57,9 @@ export default async function PageMonTemps() {
         cibleSecondes: true,
         frequence: true,
         jours: true,
-        categorie: { select: { id: true, nom: true, couleur: true } },
+        categorie: { select: { id: true, nom: true, couleur: true, icone: true } },
         journaux: {
-          where: { date: { in: joursSemaine } },
+          where: { date: { gte: borne } },
           select: { date: true, realise: true },
         },
       },
@@ -124,16 +136,62 @@ export default async function PageMonTemps() {
     couleur: string,
   ): ActiviteAffichee => {
     const jourJournal = a.journaux.find((j) => j.date === aujourdhui);
+    const serie = calculerSeries(
+      a.journaux.filter((j) => j.realise > 0).map((j) => j.date),
+    );
     return {
       id: a.id,
       titre: a.titre,
       type: a.type,
       cibleSecondes: a.cibleSecondes,
       couleur: a.categorie?.couleur ?? couleur,
+      icone: a.categorie?.icone ?? null,
+      cadence: CADENCE[a.frequence] ?? "Tous les jours",
       fait: Boolean(jourJournal && jourJournal.realise > 0),
       realiseSecondes: a.type === "MINUTEUR" ? (jourJournal?.realise ?? 0) : 0,
+      serie: serie.actuelle,
     };
   };
+
+  // Bande de la semaine : part d'activités tenues chaque jour.
+  const bandeSemaine: JourBande[] = joursSemaine.map((d) => {
+    const ji = jourIso(d);
+    const prevues = activites.filter(
+      (a) =>
+        a.frequence === "QUOTIDIEN" ||
+        (a.jours ?? "").split(",").map((s) => s.trim()).includes(String(ji)),
+    );
+    const tenues = prevues.filter((a) =>
+      a.journaux.some((j) => j.date === d && j.realise > 0),
+    ).length;
+    return {
+      date: d,
+      label: LABELS_JOUR[ji],
+      numero: Number(d.slice(8, 10)),
+      ratio: prevues.length ? tenues / prevues.length : 0,
+      estAujourdhui: d === aujourdhui,
+      futur: d > aujourdhui,
+    };
+  });
+
+  // Records : la meilleure série en cours, la plus longue jamais tenue, et le
+  // nombre de validations sur les 30 derniers jours.
+  const borne30 = format(subDays(parseISO(aujourdhui), 30), "yyyy-MM-dd");
+  let serieEnCours = 0;
+  let meilleureSerie = 0;
+  let complete30 = 0;
+  for (const a of activites) {
+    const dates = a.journaux.filter((j) => j.realise > 0).map((j) => j.date);
+    const s = calculerSeries(dates);
+    serieEnCours = Math.max(serieEnCours, s.actuelle);
+    meilleureSerie = Math.max(meilleureSerie, s.record);
+    complete30 += dates.filter((d) => d >= borne30).length;
+  }
+  const records = [
+    { valeur: serieEnCours, libelle: "série en cours", icone: <Flame className="size-4 text-domaine-creation" aria-hidden /> },
+    { valeur: meilleureSerie, libelle: "meilleure série", icone: <Medal className="size-4 text-domaine-gestion" aria-hidden /> },
+    { valeur: complete30, libelle: "validé (30 j)", icone: <ListChecks className="size-4 text-domaine-editorial" aria-hidden /> },
+  ];
 
   // Tâches de la semaine, avec le temps déjà mesuré aujourd'hui.
   const tachesAffichees = taches.map((t) => {
@@ -180,6 +238,31 @@ export default async function PageMonTemps() {
       sousTitre="Vos activités du jour, mesurées, et le bilan de la semaine."
       action={<NouvelleActivite categories={categories} />}
     >
+      {/* Bande des jours de la semaine -------------------------------- */}
+      <BandeSemaine jours={bandeSemaine} />
+
+      {/* Records ------------------------------------------------------- */}
+      <div className="mb-6 grid grid-cols-3 gap-3">
+        {records.map((r) => (
+          <div
+            key={r.libelle}
+            className="verre flex items-center gap-2.5 rounded-card px-3 py-2.5"
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-white/[0.05]">
+              {r.icone}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-lg font-semibold tabular-nums text-nuit-900">
+                {r.valeur}
+              </span>
+              <span className="block truncate text-xs text-nuit-500">
+                {r.libelle}
+              </span>
+            </span>
+          </div>
+        ))}
+      </div>
+
       {/* Jauge du jour ------------------------------------------------- */}
       <Card className="mb-6">
         <CardBody className="space-y-3">
