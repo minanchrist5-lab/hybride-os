@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { subDays, parseISO, format } from "date-fns";
-import { Flame, Medal, ListChecks } from "lucide-react";
+import { BarChart3, Flame, Medal, ListChecks } from "lucide-react";
 import { exigerActeur } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { Page } from "@/components/ui/page";
@@ -236,7 +237,18 @@ export default async function PageMonTemps() {
     <Page
       titre="Mon temps"
       sousTitre="Vos activités du jour, mesurées, et le bilan de la semaine."
-      action={<NouvelleActivite categories={categories} />}
+      action={
+        <div className="flex items-center gap-2">
+          <Link
+            href="/mon-temps/statistiques"
+            className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border-subtle px-2.5 text-xs font-medium text-nuit-500 transition-colors hover:border-border-strong hover:text-nuit-900"
+          >
+            <BarChart3 className="size-4" aria-hidden />
+            Statistiques
+          </Link>
+          <NouvelleActivite categories={categories} />
+        </div>
+      }
     >
       {/* Bande des jours de la semaine -------------------------------- */}
       <BandeSemaine jours={bandeSemaine} />
