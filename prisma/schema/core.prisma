@@ -73,6 +73,8 @@ model User {
   roles             UserRole[]
   brandAssignments  BrandAssignment[]
   contributions     BrainstormingContribution[]
+  routineCategories RoutineCategorie[]
+  routineActivites  RoutineActivite[]
 
   @@index([organizationId, status])
   @@map("users")

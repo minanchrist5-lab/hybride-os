@@ -1,0 +1,82 @@
+// ---------------------------------------------------------------------------
+// DOMAINE : MON TEMPS
+// Routines personnelles et mesure du temps. Chaque personne pilote ses
+// activités comme des to-do millimétrés, mesure le temps réellement passé et
+// lit un bilan hebdomadaire de ce qu'il faut optimiser. Données strictement
+// personnelles : bornées à `userId`.
+// ---------------------------------------------------------------------------
+
+enum TypeActivite {
+  COCHE
+  MINUTEUR
+}
+
+enum FrequenceActivite {
+  QUOTIDIEN
+  JOURS_CHOISIS
+}
+
+/// Catégorie personnelle d'activités (« Deep work », « Sport », « Admin »…).
+model RoutineCategorie {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String
+  nom            String
+  couleur        String
+  icone          String?
+  position       Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activites RoutineActivite[]
+
+  @@index([userId, position])
+  @@map("routine_categories")
+}
+
+/// Une activité récurrente à suivre.
+model RoutineActivite {
+  id             String            @id @default(cuid())
+  organizationId String
+  userId         String
+  categorieId    String?
+  titre          String
+  description    String?
+  type           TypeActivite      @default(COCHE)
+  /// Tâche d'agence miroir : une activité créée automatiquement pour mesurer
+  /// le temps passé sur une tâche de Progress. Nul pour une activité libre.
+  taskId         String?
+  /// Cible en secondes (type MINUTEUR) ou 0.
+  cibleSecondes  Int               @default(0)
+  frequence      FrequenceActivite @default(QUOTIDIEN)
+  /// Jours actifs si JOURS_CHOISIS : "1,3,5" (1 = lundi).
+  jours          String?
+  position       Int               @default(0)
+  archivee       Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+
+  categorie RoutineCategorie? @relation(fields: [categorieId], references: [id], onDelete: SetNull)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  journaux  RoutineJournal[]
+
+  @@unique([userId, taskId])
+  @@index([userId, archivee])
+  @@map("routine_activites")
+}
+
+/// Validation d'une activité pour une date métier donnée.
+model RoutineJournal {
+  id         String   @id @default(cuid())
+  activiteId String
+  /// Date métier stricte 'AAAA-MM-JJ'.
+  date       String
+  /// 1 pour COCHE ; nombre de secondes réalisées pour MINUTEUR.
+  realise    Int      @default(1)
+  updatedAt  DateTime @updatedAt
+
+  activite RoutineActivite @relation(fields: [activiteId], references: [id], onDelete: Cascade)
+
+  @@unique([activiteId, date])
+  @@index([activiteId, date])
+  @@map("routine_journaux")
+}
