@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -18,12 +19,19 @@ export const metadata: Metadata = {
     "Le système d'exploitation de l'agence : du brief reçu au livrable archivé.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Le thème est lu côté serveur depuis le cookie : la bonne palette est
+  // rendue dès le premier octet, sans clignotement au chargement.
+  const theme = (await cookies()).get("theme")?.value === "light"
+    ? "light"
+    : "dark";
+
   return (
     <html
       lang="fr"
+      data-theme={theme}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>

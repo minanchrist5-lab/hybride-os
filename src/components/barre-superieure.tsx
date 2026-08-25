@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Bell, Plus } from "lucide-react";
 import { LogoTuile } from "@/components/logo";
 import { Avatar } from "@/components/ui/avatar";
+import { BasculeTheme } from "@/components/bascule-theme";
 import { PaletteRecherche } from "@/components/palette-recherche";
 
 /**
@@ -20,6 +21,7 @@ import { PaletteRecherche } from "@/components/palette-recherche";
 export function BarreSuperieure({
   nom,
   avatar,
+  theme,
   fonction,
   notifications,
   actionPrincipale,
@@ -28,6 +30,8 @@ export function BarreSuperieure({
   nom: string;
   /** Avatar choisi (emoji ou URL), ou null pour les initiales. */
   avatar?: string | null;
+  /** Thème courant, pour l'état initial de la bascule. */
+  theme: "light" | "dark";
   fonction: string;
   notifications: number;
   /** L'action attendue à cet instant, s'il y en a une. */
@@ -85,6 +89,8 @@ export function BarreSuperieure({
             {actionPrincipale.libelle}
           </Link>
         )}
+
+        <BasculeTheme initial={theme} />
 
         <Link
           href="/notifications"

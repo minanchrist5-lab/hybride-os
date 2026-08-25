@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { LogOut } from "lucide-react";
 import { signOut } from "@/auth";
 import { acteurCourant } from "@/lib/auth/session";
@@ -58,11 +59,15 @@ export default async function LayoutApplication({
   const fonction =
     utilisateur?.jobTitle ?? LIBELLES_METIER[utilisateur?.metier ?? ""] ?? "";
 
+  const theme =
+    (await cookies()).get("theme")?.value === "light" ? "light" : "dark";
+
   return (
     <div className="relative flex min-h-dvh flex-col">
       <BarreSuperieure
         nom={utilisateur?.name ?? ""}
         avatar={utilisateur?.image ?? null}
+        theme={theme}
         fonction={fonction}
         notifications={notificationsNonLues}
         actionPrincipale={ACTION_PRINCIPALE[utilisateur?.metier ?? ""]}
