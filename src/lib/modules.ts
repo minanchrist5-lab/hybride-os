@@ -41,6 +41,15 @@ export const MODULES: Module[] = [
     pour: "Tout le monde",
   },
   {
+    nom: "Mon temps",
+    href: "/mon-temps",
+    role: "Vos activités du jour, mesurées au minuteur, et le bilan de la semaine : combien de temps prend chaque chose, et quoi optimiser.",
+    prerequis: null,
+    premierPas:
+      "Créez une catégorie, ajoutez vos activités, et lancez le minuteur. Vos tâches de la semaine remontent ici automatiquement.",
+    pour: "Tout le monde",
+  },
+  {
     nom: "Progress",
     href: "/progress",
     role: "Le suivi des tâches : cocher, réaffecter, redater. C'est le seul écran où une tâche se modifie.",

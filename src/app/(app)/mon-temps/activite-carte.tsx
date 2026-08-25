@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import * as Icones from "lucide-react";
 import { Check, Flame, Pause, Play, Plus } from "lucide-react";
 import { formaterSecondes } from "@/lib/routine";
-import { basculerCoche, enregistrerTemps } from "./actions";
+import { courant, demarrer, useMinuteur } from "@/lib/minuteur";
+import { basculerCoche } from "./actions";
+import { stopperEtEnregistrer } from "./timer-actions";
 
 export type ActiviteAffichee = {
   id: string;
@@ -142,39 +144,43 @@ function CarteMinuteur({
   activite: ActiviteAffichee;
   encre: string;
 }) {
-  const [, demarrerTransition] = useTransition();
-  const [base] = useState(activite.realiseSecondes);
-  const [enCours, setEnCours] = useState(false);
+  const [enAttente, demarrerTransition] = useTransition();
+  const actif = useMinuteur();
   const [ecoule, setEcoule] = useState(0);
-  const depuis = useRef<number | null>(null);
-  const minuteur = useRef<ReturnType<typeof setInterval> | null>(null);
+  const enCours = actif?.genre === "activite" && actif.id === activite.id;
 
-  useEffect(() => () => {
-    if (minuteur.current) clearInterval(minuteur.current);
-  }, []);
+  // Le temps écoulé se calcule dans l'intervalle (pas dans le rendu, qui doit
+  // rester pur) à partir de l'horodatage de départ.
+  useEffect(() => {
+    if (!enCours || !actif) return;
+    const t = setInterval(
+      () => setEcoule(Math.floor((Date.now() - actif.depuis) / 1000)),
+      500,
+    );
+    return () => clearInterval(t);
+  }, [enCours, actif]);
 
-  const total = base + ecoule;
+  const total =
+    enCours && actif ? actif.base + ecoule : activite.realiseSecondes;
   const cible = activite.cibleSecondes;
   const pct = cible > 0 ? Math.min(100, Math.round((total / cible) * 100)) : 0;
 
   function basculer() {
     if (enCours) {
-      if (minuteur.current) clearInterval(minuteur.current);
-      const delta = depuis.current ? Math.round((Date.now() - depuis.current) / 1000) : 0;
-      setEnCours(false);
-      depuis.current = null;
-      if (delta > 0) {
-        const d = new FormData();
-        d.set("activiteId", activite.id);
-        d.set("secondes", String(delta));
-        demarrerTransition(() => enregistrerTemps(d));
-      }
+      demarrerTransition(() => stopperEtEnregistrer());
     } else {
-      depuis.current = Date.now();
-      setEnCours(true);
-      minuteur.current = setInterval(() => {
-        if (depuis.current) setEcoule(Math.floor((Date.now() - depuis.current) / 1000));
-      }, 1000);
+      demarrerTransition(async () => {
+        // Un seul minuteur à la fois : on enregistre l'éventuel précédent.
+        if (courant()) await stopperEtEnregistrer();
+        demarrer({
+          genre: "activite",
+          id: activite.id,
+          titre: activite.titre,
+          couleur: activite.couleur,
+          cibleSecondes: activite.cibleSecondes,
+          base: activite.realiseSecondes,
+        });
+      });
     }
   }
 
@@ -193,6 +199,7 @@ function CarteMinuteur({
       <button
         type="button"
         onClick={basculer}
+        disabled={enAttente}
         aria-label={enCours ? "Arrêter le minuteur" : "Démarrer le minuteur"}
         className="relative flex size-8 shrink-0 items-center justify-center rounded-full"
         style={{

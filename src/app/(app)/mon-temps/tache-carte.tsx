@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { ExternalLink, Pause, Play } from "lucide-react";
 import { formaterSecondes } from "@/lib/routine";
-import { enregistrerTempsTache } from "./actions";
+import { courant, demarrer, useMinuteur } from "@/lib/minuteur";
+import { stopperEtEnregistrer } from "./timer-actions";
 
 export type TacheAffichee = {
   taskId: string;
@@ -20,41 +21,39 @@ export type TacheAffichee = {
  * se compare à l'estimation : c'est la mesure du temps réel d'une tâche.
  */
 export function TacheCarte({ tache }: { tache: TacheAffichee }) {
-  const [, demarrerTransition] = useTransition();
-  const [base] = useState(tache.realiseSecondes);
-  const [enCours, setEnCours] = useState(false);
+  const [enAttente, demarrerTransition] = useTransition();
+  const actif = useMinuteur();
   const [ecoule, setEcoule] = useState(0);
-  const depuis = useRef<number | null>(null);
-  const minuteur = useRef<ReturnType<typeof setInterval> | null>(null);
+  const enCours = actif?.genre === "tache" && actif.id === tache.taskId;
 
-  useEffect(() => () => {
-    if (minuteur.current) clearInterval(minuteur.current);
-  }, []);
+  useEffect(() => {
+    if (!enCours || !actif) return;
+    const t = setInterval(
+      () => setEcoule(Math.floor((Date.now() - actif.depuis) / 1000)),
+      500,
+    );
+    return () => clearInterval(t);
+  }, [enCours, actif]);
 
-  const total = base + ecoule;
+  const total = enCours && actif ? actif.base + ecoule : tache.realiseSecondes;
   const cible = tache.cibleSecondes;
   const depasse = cible > 0 && total > cible;
 
-  function demarrer() {
-    depuis.current = Date.now();
-    setEnCours(true);
-    minuteur.current = setInterval(() => {
-      if (depuis.current) setEcoule(Math.floor((Date.now() - depuis.current) / 1000));
-    }, 1000);
-  }
-
-  function arreter() {
-    if (minuteur.current) clearInterval(minuteur.current);
-    const delta = depuis.current
-      ? Math.round((Date.now() - depuis.current) / 1000)
-      : 0;
-    setEnCours(false);
-    depuis.current = null;
-    if (delta > 0) {
-      const data = new FormData();
-      data.set("taskId", tache.taskId);
-      data.set("secondes", String(delta));
-      demarrerTransition(() => enregistrerTempsTache(data));
+  function basculer() {
+    if (enCours) {
+      demarrerTransition(() => stopperEtEnregistrer());
+    } else {
+      demarrerTransition(async () => {
+        if (courant()) await stopperEtEnregistrer();
+        demarrer({
+          genre: "tache",
+          id: tache.taskId,
+          titre: tache.titre,
+          couleur: "#2f7dff",
+          cibleSecondes: tache.cibleSecondes,
+          base: tache.realiseSecondes,
+        });
+      });
     }
   }
 
@@ -62,7 +61,8 @@ export function TacheCarte({ tache }: { tache: TacheAffichee }) {
     <div className="verre flex w-full items-center gap-3 rounded-card border-l-2 border-l-domaine-suivi p-3.5">
       <button
         type="button"
-        onClick={enCours ? arreter : demarrer}
+        onClick={basculer}
+        disabled={enAttente}
         aria-label={enCours ? "Arrêter le minuteur" : "Démarrer le minuteur"}
         className="flex size-9 shrink-0 items-center justify-center rounded-full bg-action-500 text-white transition-transform hover:scale-105 active:scale-95"
       >
