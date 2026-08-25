@@ -120,7 +120,17 @@ export function Territoire({
               )
             )}
             {modifiable && !retenu && (
-              <form action={supprimerTerritoire}>
+              <form
+                action={supprimerTerritoire}
+                onSubmit={(e) => {
+                  if (
+                    !window.confirm(
+                      `Supprimer le territoire « ${territoire.nom} » ? Cette action est définitive.`,
+                    )
+                  )
+                    e.preventDefault();
+                }}
+              >
                 <input type="hidden" name="id" value={territoire.id} />
                 <button
                   type="submit"
@@ -281,6 +291,10 @@ export function Territoire({
                       {modifiable && (
                         <form
                           action={supprimerReference}
+                          onSubmit={(e) => {
+                            if (!window.confirm("Retirer ce visuel ?"))
+                              e.preventDefault();
+                          }}
                           className="absolute right-1 top-1"
                         >
                           <input type="hidden" name="id" value={ref.id} />
@@ -327,7 +341,13 @@ export function Territoire({
                       </span>
                     </a>
                     {modifiable && (
-                      <form action={supprimerReference}>
+                      <form
+                        action={supprimerReference}
+                        onSubmit={(e) => {
+                          if (!window.confirm("Retirer cette référence ?"))
+                            e.preventDefault();
+                        }}
+                      >
                         <input type="hidden" name="id" value={ref.id} />
                         <button
                           type="submit"

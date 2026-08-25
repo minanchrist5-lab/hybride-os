@@ -1,9 +1,13 @@
 "use client";
 
 import { useTransition } from "react";
-import { Check, X, FileSpreadsheet, FileText, Mail } from "lucide-react";
+import { Check, Trash2, X, FileSpreadsheet, FileText, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { accepterProposition, ecarterProposition } from "./actions";
+import {
+  accepterProposition,
+  ecarterProposition,
+  ecarterToutesPropositions,
+} from "./actions";
 
 export type PropositionAffichee = {
   id: string;
@@ -53,11 +57,39 @@ export function Propositions({
   }
 
   return (
-    <ul className="space-y-2">
-      {propositions.map((p) => (
-        <LigneProposition key={p.id} proposition={p} />
-      ))}
-    </ul>
+    <div className="space-y-2">
+      <div className="flex justify-end">
+        <BoutonToutEcarter />
+      </div>
+      <ul className="space-y-2">
+        {propositions.map((p) => (
+          <LigneProposition key={p.id} proposition={p} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Vide l'import en attente, après confirmation. */
+function BoutonToutEcarter() {
+  const [enCours, demarrer] = useTransition();
+  return (
+    <button
+      type="button"
+      disabled={enCours}
+      onClick={() => {
+        if (
+          window.confirm(
+            "Écarter toutes les propositions de cet import ? Cette action est définitive.",
+          )
+        )
+          demarrer(() => ecarterToutesPropositions());
+      }}
+      className="inline-flex items-center gap-1.5 rounded-control border border-border-subtle px-2.5 py-1 text-xs text-nuit-500 transition-colors hover:border-alerte-500/40 hover:text-alerte-700"
+    >
+      <Trash2 className="size-3.5" aria-hidden />
+      Tout écarter
+    </button>
   );
 }
 

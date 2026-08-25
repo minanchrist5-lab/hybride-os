@@ -229,7 +229,17 @@ export function Scenario({
                         </form>
                       </td>
                       <td className="px-3 py-2 text-right">
-                        <form action={supprimerLigne}>
+                        <form
+                          action={supprimerLigne}
+                          onSubmit={(e) => {
+                            if (
+                              !window.confirm(
+                                "Supprimer cette ligne ? Cette action est définitive.",
+                              )
+                            )
+                              e.preventDefault();
+                          }}
+                        >
                           <input type="hidden" name="id" value={ligne.id} />
                           <button
                             type="submit"

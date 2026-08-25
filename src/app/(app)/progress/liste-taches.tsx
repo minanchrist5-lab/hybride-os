@@ -315,7 +315,14 @@ function Carte({
 
               <button
                 type="button"
-                onClick={() => envoyer(supprimerTache, {})}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      `Supprimer « ${tache.titre} » ? Cette action est définitive.`,
+                    )
+                  )
+                    envoyer(supprimerTache, {});
+                }}
                 disabled={enCours}
                 title="Supprimer la tâche"
                 className="ml-auto rounded p-1 text-nuit-400 transition-colors hover:bg-surface-sunken hover:text-alerte-500"

@@ -98,7 +98,17 @@ export function PiecesVideo({
                   </span>
                 </a>
                 {modifiable && (
-                  <form action={supprimerPieceProduction}>
+                  <form
+                    action={supprimerPieceProduction}
+                    onSubmit={(e) => {
+                      if (
+                        !window.confirm(
+                          "Retirer cette vidéo ? Cette action est définitive.",
+                        )
+                      )
+                        e.preventDefault();
+                    }}
+                  >
                     <input type="hidden" name="id" value={p.id} />
                     <button
                       type="submit"

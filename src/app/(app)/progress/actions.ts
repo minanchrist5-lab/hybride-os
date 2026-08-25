@@ -301,6 +301,23 @@ export async function ecarterProposition(data: FormData): Promise<void> {
   revalidatePath("/progress");
 }
 
+/**
+ * Vide d'un coup l'import en attente : toutes les propositions non encore
+ * arbitrées sont écartées. Sert à supprimer un import (upload) raté ou en
+ * double sans devoir les rejeter une à une.
+ */
+export async function ecarterToutesPropositions(): Promise<void> {
+  const acteur = await exigerActeur();
+  if (!peut(acteur, "tache.affecter")) return;
+
+  await prisma.taskProposal.updateMany({
+    where: { organizationId: acteur.organizationId, statut: "EN_ATTENTE" },
+    data: { statut: "ECARTEE", decidedById: acteur.id, decidedAt: new Date() },
+  });
+
+  revalidatePath("/progress");
+}
+
 // ---------------------------------------------------------------------------
 // Import d'un fichier
 // ---------------------------------------------------------------------------
