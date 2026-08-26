@@ -288,6 +288,40 @@ export async function accepterProposition(data: FormData): Promise<void> {
   revalidatePath("/progress");
 }
 
+/**
+ * Rattache (ou détache) une proposition à une marque avant décision.
+ *
+ * Sert aux tâches lues sous une section qui ne correspondait à aucune marque
+ * connue (« PARIS EXPRESS », un tableau interne…) : on les range sur la bonne
+ * marque, puis « Accepter » les fait entrer au bon endroit. On ne peut viser
+ * qu'une marque que l'acteur a le droit de voir.
+ */
+export async function rattacherPropositionMarque(data: FormData): Promise<void> {
+  const acteur = await exigerActeur();
+  if (!peut(acteur, "tache.affecter")) return;
+
+  const id = String(data.get("id") ?? "");
+  const brut = String(data.get("brandId") ?? "");
+  const brandId = brut === "" ? null : brut;
+
+  // Une marque visée doit exister dans l'organisation et rester visible pour
+  // l'acteur — sinon on refuse plutôt que de ranger à l'aveugle.
+  if (brandId) {
+    const marque = await prisma.brand.findFirst({
+      where: { id: brandId, organizationId: acteur.organizationId },
+      select: { id: true },
+    });
+    if (!marque || !peutVoirMarque(acteur, brandId)) return;
+  }
+
+  await prisma.taskProposal.updateMany({
+    where: { id, organizationId: acteur.organizationId, statut: "EN_ATTENTE" },
+    data: { brandId },
+  });
+
+  revalidatePath("/progress");
+}
+
 export async function ecarterProposition(data: FormData): Promise<void> {
   const acteur = await exigerActeur();
   const id = String(data.get("id") ?? "");

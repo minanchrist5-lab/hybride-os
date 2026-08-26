@@ -73,6 +73,7 @@ export default async function PageProgress() {
           source: true,
           origine: true,
           confiance: true,
+          brandId: true,
         },
       }),
 
@@ -134,6 +135,7 @@ export default async function PageProgress() {
     source: p.source,
     origine: p.origine,
     confiance: p.confiance,
+    brandId: p.brandId,
   }));
 
   const microsoft = etatIntegration();
@@ -159,6 +161,7 @@ export default async function PageProgress() {
             <Propositions
               propositions={propositionsAffichees}
               peutDecider={gereLesTaches}
+              marques={marques}
             />
           </CardBody>
         </Card>

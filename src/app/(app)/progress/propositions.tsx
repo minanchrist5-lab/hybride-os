@@ -8,6 +8,7 @@ import {
   accepterToutesPropositions,
   ecarterProposition,
   ecarterToutesPropositions,
+  rattacherPropositionMarque,
 } from "./actions";
 
 export type PropositionAffichee = {
@@ -18,7 +19,10 @@ export type PropositionAffichee = {
   source: string;
   origine: string;
   confiance: string;
+  brandId: string | null;
 };
+
+export type MarqueOption = { id: string; name: string };
 
 const ICONE: Record<string, typeof Mail> = {
   EXCEL: FileSpreadsheet,
@@ -44,9 +48,11 @@ const LIBELLE_SOURCE: Record<string, string> = {
 export function Propositions({
   propositions,
   peutDecider,
+  marques,
 }: {
   propositions: PropositionAffichee[];
   peutDecider: boolean;
+  marques: MarqueOption[];
 }) {
   if (!peutDecider) {
     return (
@@ -65,7 +71,7 @@ export function Propositions({
       </div>
       <ul className="space-y-2">
         {propositions.map((p) => (
-          <LigneProposition key={p.id} proposition={p} />
+          <LigneProposition key={p.id} proposition={p} marques={marques} />
         ))}
       </ul>
     </div>
@@ -118,7 +124,13 @@ function BoutonToutEcarter() {
   );
 }
 
-function LigneProposition({ proposition }: { proposition: PropositionAffichee }) {
+function LigneProposition({
+  proposition,
+  marques,
+}: {
+  proposition: PropositionAffichee;
+  marques: MarqueOption[];
+}) {
   const [enCours, demarrer] = useTransition();
   const Icone = ICONE[proposition.source] ?? Mail;
 
@@ -126,6 +138,13 @@ function LigneProposition({ proposition }: { proposition: PropositionAffichee })
     const data = new FormData();
     data.set("id", proposition.id);
     demarrer(() => action(data));
+  }
+
+  function rattacher(brandId: string) {
+    const data = new FormData();
+    data.set("id", proposition.id);
+    data.set("brandId", brandId);
+    demarrer(() => rattacherPropositionMarque(data));
   }
 
   return (
@@ -162,6 +181,26 @@ function LigneProposition({ proposition }: { proposition: PropositionAffichee })
                 ? "Lu dans le fichier"
                 : "À confirmer"}
             </Badge>
+
+            {marques.length > 0 && (
+              <label className="inline-flex items-center gap-1 text-xs text-nuit-500">
+                <span className="sr-only">Marque de : {proposition.titre}</span>
+                Marque&nbsp;:
+                <select
+                  value={proposition.brandId ?? ""}
+                  disabled={enCours}
+                  onChange={(e) => rattacher(e.target.value)}
+                  className="rounded-control border border-border-subtle bg-panneau px-1.5 py-0.5 text-xs text-nuit-800 outline-none focus:border-action-500"
+                >
+                  <option value="">— sans marque —</option>
+                  {marques.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
         </div>
 

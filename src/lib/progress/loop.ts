@@ -95,6 +95,10 @@ function estSection(ligne: string): boolean {
   if (/^\d/.test(l)) return false;
   if (ENTETE_TABLEAU.test(l)) return false;
   if (STATUTS.includes(l.toLowerCase())) return false;
+  // Un nom de marque ne contient jamais de date : « AA mar. 18 août 2026 »
+  // est une ligne de tâche orpheline (attributaire + échéance), pas une
+  // section. Sans ce garde-fou, elle ouvrait une fausse section.
+  if (DATE_INTERNE.test(l)) return false;
   // Une section ne contient ni tiret séparateur ni ponctuation de phrase :
   // « BOCK » est une section, « BOCK - Feed RS - Faire les visuels » non.
   return !/[-–—]\s/.test(l) && !/[.,;:]$/.test(l);
