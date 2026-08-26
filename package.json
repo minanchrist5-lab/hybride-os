@@ -23,7 +23,8 @@
     "creer-comptes": "tsx scripts/creer-comptes.ts",
     "mdp": "tsx scripts/mdp.ts",
     "sync-roles": "tsx scripts/sync-roles.ts",
-    "inviter-equipe": "tsx scripts/inviter-equipe.ts"
+    "inviter-equipe": "tsx scripts/inviter-equipe.ts",
+    "test": "node --import tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
