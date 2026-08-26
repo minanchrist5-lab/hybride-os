@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { exigerActeur } from "@/lib/auth/session";
 import { genererProgramme } from "@/lib/social/agent";
+import { analyserVeille } from "@/lib/social/veille";
 import { Plateforme } from "@/generated/prisma/enums";
 
 export type EtatAgent = { erreur?: string; succes?: string };
@@ -53,5 +54,42 @@ export async function genererProgrammeSocial(
 
   return {
     succes: `${resultat.crees} post(s) générés et placés dans le calendrier, en « à rédiger ». Relisez-les avant publication.`,
+  };
+}
+
+export type EtatVeille = {
+  erreur?: string;
+  synthese?: string;
+  tendances?: string[];
+  angles?: string[];
+  aEviter?: string[];
+  enregistrees?: number;
+};
+
+/**
+ * Analyse un corpus de veille collé par l'équipe et en tire des angles et des
+ * écueils, mémorisés dans le passeport de la marque pour affiner l'agent.
+ */
+export async function lancerVeille(
+  _precedent: EtatVeille,
+  formData: FormData,
+): Promise<EtatVeille> {
+  const acteur = await exigerActeur();
+  const brandId = String(formData.get("brandId") ?? "");
+  if (!brandId) return { erreur: "Choisissez une marque." };
+
+  const resultat = await analyserVeille(acteur, {
+    brandId,
+    source: String(formData.get("source") ?? "").trim() || undefined,
+    contenu: String(formData.get("contenu") ?? ""),
+  });
+  if (!resultat.ok) return { erreur: resultat.erreur };
+
+  return {
+    synthese: resultat.synthese,
+    tendances: resultat.tendances,
+    angles: resultat.angles,
+    aEviter: resultat.aEviter,
+    enregistrees: resultat.enregistrees,
   };
 }
