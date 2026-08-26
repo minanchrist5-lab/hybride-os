@@ -1,6 +1,7 @@
 "use server";
 
 import { exigerActeur } from "@/lib/auth/session";
+import { autoriserAction } from "@/lib/limite";
 import { claude, MODELE_CLAUDE, IA_CONFIGUREE, messageErreurIA } from "@/lib/claude";
 
 /**
@@ -36,7 +37,16 @@ export async function parlerALaMascotte(input: {
   historique: MessageMascotte[];
   contexte?: { module?: string; premierPas?: string };
 }): Promise<{ reponse: string }> {
-  await exigerActeur();
+  const acteur = await exigerActeur();
+
+  // Garde-fou de coût : une conversation normale reste bien en deçà, mais une
+  // boucle ou un envoi automatisé serait vite coûteux en appels à l'assistant.
+  if (!autoriserAction(`mascotte:${acteur.id}`, 20, 5 * 60 * 1000)) {
+    return {
+      reponse:
+        "On a beaucoup échangé d'un coup 🦊 — laisse-moi souffler une minute, puis reviens me parler.",
+    };
+  }
 
   const historique = (input.historique ?? [])
     .filter((m) => m.contenu.trim().length > 0)
