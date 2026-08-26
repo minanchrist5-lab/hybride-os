@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { format } from "date-fns";
 import { ArrowLeft, Plus, Clock, Download, Wallet } from "lucide-react";
 import { exigerActeur } from "@/lib/auth/session";
 import { peutVoirMarque, peut } from "@/lib/auth/permissions";
@@ -22,6 +23,7 @@ import {
 } from "@/lib/editorial";
 import { Settings2 } from "lucide-react";
 import { GenererCalendrier } from "./generer";
+import { VueCalendrier } from "./vue-calendrier";
 
 export default async function PageCalendrier({
   params,
@@ -167,6 +169,28 @@ export default async function PageCalendrier({
         </Card>
       )}
 
+      <Card className="mb-6">
+        <CardBody>
+          <VueCalendrier
+            calendarId={calendrier.id}
+            moisIso={calendrier.mois.toISOString()}
+            peutProduire={peutProduire}
+            posts={calendrier.posts.map((p) => ({
+              id: p.id,
+              date: format(new Date(p.publishAt), "yyyy-MM-dd"),
+              heure: formaterHeure(p.publishAt),
+              statut: p.statut,
+              plateforme: p.plateforme,
+              titre:
+                p.accroche ||
+                p.caption?.slice(0, 60) ||
+                p.objectif?.slice(0, 60) ||
+                "(sans titre)",
+            }))}
+          />
+        </CardBody>
+      </Card>
+
       {calendrier.posts.length === 0 ? (
         <Card>
           <EtatVide
@@ -177,6 +201,7 @@ export default async function PageCalendrier({
         </Card>
       ) : (
         <div className="space-y-6">
+          <h2 className="text-sm font-semibold text-nuit-700">Détail par jour</h2>
           {[...parJour.entries()].map(([clef, posts]) => (
             <section key={clef}>
               <h2 className="mb-2 text-sm font-semibold text-nuit-700">
