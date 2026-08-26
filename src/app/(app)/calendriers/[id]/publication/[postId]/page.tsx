@@ -12,6 +12,7 @@ import { VariantesPublication } from "../variantes";
 import { PerformancePublication } from "../performance";
 import { PlanMediaPublication } from "../plan-media";
 import { AtelierCreatif } from "../atelier-creatif";
+import { ApercuIA } from "../apercu-ia";
 
 export const metadata = { title: "Publication — Hybride OS" };
 
@@ -84,6 +85,11 @@ export default async function PageEditionPublication({
   });
   if (!post) notFound();
 
+  const moi = await prisma.user.findUnique({
+    where: { id: acteur.id },
+    select: { name: true },
+  });
+
   const iso = new Date(post.publishAt).toISOString();
   const retourHref = `/calendriers/${calendrier.id}`;
 
@@ -101,6 +107,18 @@ export default async function PageEditionPublication({
       >
         <ArrowLeft className="size-4" /> Retour au calendrier
       </Link>
+
+      <div className="mb-4">
+        <ApercuIA
+          postId={post.id}
+          calendarId={calendrier.id}
+          plateforme={post.plateforme}
+          marque={calendrier.brand.name}
+          auteur={moi?.name ?? ""}
+          captionInitiale={post.caption ?? ""}
+          hashtags={post.hashtags}
+        />
+      </div>
 
       <EditeurPublication
         calendarId={calendrier.id}
