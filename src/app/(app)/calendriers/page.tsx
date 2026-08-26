@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { EtatVide } from "@/components/ui/states";
 import { formaterMois } from "@/lib/editorial";
 import { NouveauCalendrier } from "./nouveau-calendrier";
+import { AgentSocial } from "./agent-social";
 
 export const metadata = { title: "Calendriers — Hybride OS" };
 
@@ -70,6 +71,8 @@ export default async function PageCalendriers() {
         </div>
       }
     >
+      <AgentSocial marques={marques} />
+
       {calendriers.length === 0 ? (
         <Card>
           <EtatVide
