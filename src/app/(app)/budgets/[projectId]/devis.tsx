@@ -1,10 +1,10 @@
-import { Download, FileText } from "lucide-react";
+import { Download, FileText, RefreshCw } from "lucide-react";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EtatVide } from "@/components/ui/states";
 import { Button } from "@/components/ui/button";
 import { formaterDate, formaterMontant } from "@/lib/utils";
-import { deciderDevis } from "../actions";
+import { deciderDevis, mettreAJourDevisBrouillon } from "../actions";
 
 const LIBELLE_STATUT: Record<string, string> = {
   BROUILLON: "Brouillon",
@@ -31,6 +31,7 @@ function ton(statut: string) {
 export function ListeDevis({
   devis,
   peutValider,
+  peutModifier,
 }: {
   devis: {
     id: string;
@@ -44,6 +45,7 @@ export function ListeDevis({
     createdAt: Date;
   }[];
   peutValider: boolean;
+  peutModifier: boolean;
 }) {
   return (
     <Card>
@@ -87,15 +89,31 @@ export function ListeDevis({
                   {formaterDate(d.createdAt)}
                 </p>
 
-                <a
-                  href={`/api/devis/${d.id}/pdf`}
-                  target="_blank"
-                  rel="noopener"
-                  className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-action-600 hover:text-action-700"
-                >
-                  <Download className="size-4" aria-hidden />
-                  Télécharger le PDF
-                </a>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <a
+                    href={`/api/devis/${d.id}/pdf`}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-action-600 hover:text-action-700"
+                  >
+                    <Download className="size-4" aria-hidden />
+                    Télécharger le PDF
+                  </a>
+
+                  {peutModifier && d.statut === "BROUILLON" && (
+                    <form action={mettreAJourDevisBrouillon}>
+                      <input type="hidden" name="id" value={d.id} />
+                      <button
+                        type="submit"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-nuit-500 hover:text-nuit-900"
+                        title="Recalcule ce devis brouillon d'après les lignes actuelles du budget"
+                      >
+                        <RefreshCw className="size-4" aria-hidden />
+                        Mettre à jour depuis le budget
+                      </button>
+                    </form>
+                  )}
+                </div>
 
                 {peutValider && d.statut === "VALIDATION_INTERNE" && (
                   <div className="mt-2 flex gap-2">

@@ -245,7 +245,11 @@ export default async function PageBudget({
             />
           ))}
 
-          <ListeDevis devis={budget.devis} peutValider={peutValider} />
+          <ListeDevis
+            devis={budget.devis}
+            peutValider={peutValider}
+            peutModifier={peutEmettre}
+          />
         </div>
       )}
     </Page>

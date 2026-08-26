@@ -29,6 +29,10 @@ model Recommandation {
   statut         StatutRecommandation @default(A_VALIDER)
   valideePar     String?
   valideeLe      DateTime?
+  /// Projet ouvert à la validation, porteur du budget et du devis générés à
+  /// partir du dispositif de la reco. Scalaire volontairement sans relation :
+  /// le lien sert à naviguer et à ne pas régénérer deux fois, rien de plus.
+  projectId      String?
   createdById    String?
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt

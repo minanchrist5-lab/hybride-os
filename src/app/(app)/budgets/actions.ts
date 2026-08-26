@@ -340,6 +340,95 @@ export async function emettreDevis(
   return { message: `Devis ${devis.numero} créé, en attente de validation.` };
 }
 
+/**
+ * Régénère un devis resté au brouillon à partir des lignes actuelles du
+ * budget. Sert au devis ouvert automatiquement à la validation d'une reco :
+ * on ajuste le budget, puis on met le brouillon à jour d'un clic. Un devis
+ * déjà émis (validation interne, envoyé…) n'est jamais réécrit — il est figé.
+ */
+export async function mettreAJourDevisBrouillon(
+  formData: FormData,
+): Promise<void> {
+  const acteur = await exigerActeur();
+  const id = String(formData.get("id") ?? "");
+
+  const devis = await prisma.quote.findFirst({
+    where: { id, organizationId: acteur.organizationId },
+    select: {
+      id: true,
+      statut: true,
+      objet: true,
+      honorairesCentiemes: true,
+      scenarioId: true,
+      budget: { select: { projectId: true, brandId: true } },
+    },
+  });
+  if (!devis || !devis.scenarioId) return;
+  if (devis.statut !== "BROUILLON") return;
+  if (!peut(acteur, "devis.creer", { brandId: devis.budget.brandId })) return;
+
+  const scenario = await prisma.budgetScenario.findFirst({
+    where: { id: devis.scenarioId },
+    select: {
+      lignes: {
+        orderBy: { position: "asc" },
+        select: {
+          categorie: true,
+          code: true,
+          description: true,
+          quantite: true,
+          unite: true,
+          coutUnitaire: true,
+          prixVente: true,
+          remiseCentiemes: true,
+          taxRate: { select: { label: true, tauxCentiemes: true } },
+        },
+      },
+    },
+  });
+  if (!scenario) return;
+
+  const totaux = calculerScenario(
+    scenario.lignes.map((l) => ({
+      quantite: l.quantite,
+      coutUnitaire: l.coutUnitaire,
+      prixVente: l.prixVente,
+      remiseCentiemes: l.remiseCentiemes,
+      tauxTaxeCentiemes: l.taxRate?.tauxCentiemes ?? null,
+    })),
+  );
+
+  const sousTotalHT = totaux.venteNette;
+  const honoraires = Math.round((sousTotalHT * devis.honorairesCentiemes) / 10_000);
+  const totalHT = sousTotalHT + honoraires;
+  const TVA_CENTIEMES = 1800;
+  const tva = Math.round((totalHT * TVA_CENTIEMES) / 10_000);
+  const totalTTC = totalHT + tva;
+
+  await prisma.quote.update({
+    where: { id: devis.id },
+    data: {
+      lignesFigees: scenario.lignes.map((l) => ({
+        categorie: l.categorie,
+        code: l.code,
+        description: l.description,
+        quantite: l.quantite,
+        unite: l.unite,
+        prixVente: l.prixVente,
+        remiseCentiemes: l.remiseCentiemes,
+        taxe: l.taxRate?.label ?? null,
+      })),
+      tvaCentiemes: TVA_CENTIEMES,
+      sousTotalHT,
+      totalHT,
+      totalTaxes: tva,
+      totalTTC,
+    },
+  });
+
+  revalidatePath(`/budgets/${devis.budget.projectId}`);
+}
+
 /** Décision du BU Manager sur un devis. */
 export async function deciderDevis(formData: FormData): Promise<void> {
   const acteur = await exigerActeur();

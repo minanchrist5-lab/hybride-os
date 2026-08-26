@@ -54,6 +54,7 @@ export default async function PageRecommandation({
       modele: true,
       genereLe: true,
       brandId: true,
+      projectId: true,
       brand: { select: { name: true } },
       brief: { select: { id: true, titre: true } },
     },
@@ -114,6 +115,29 @@ export default async function PageRecommandation({
           </span>
         )}
       </div>
+
+      {reco.statut === "VALIDEE" && reco.projectId && (
+        <Card className="mb-4 border-action-500/30 bg-action-500/5">
+          <CardBody className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-nuit-900">
+                Budget et devis générés
+              </p>
+              <p className="text-sm text-nuit-600">
+                Le dispositif a rempli l&apos;offre « Recommandé » et un devis
+                brouillon. Ajustez les lignes et les montants, puis mettez le
+                devis à jour.
+              </p>
+            </div>
+            <Link
+              href={`/budgets/${reco.projectId}`}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-action-500 px-3 py-2 text-sm font-medium text-white hover:bg-action-600"
+            >
+              Ouvrir le budget & devis
+            </Link>
+          </CardBody>
+        </Card>
+      )}
 
       {reco.synthese && (
         <Card className="mb-4">

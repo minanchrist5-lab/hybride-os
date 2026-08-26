@@ -8,6 +8,7 @@ import { exigerActeur } from "@/lib/auth/session";
 import { peut } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
 import { claude, MODELE_CLAUDE, IA_CONFIGUREE, messageErreurIA } from "@/lib/claude";
+import { genererBudgetEtDevisDepuisReco } from "@/lib/finance/generation";
 
 /**
  * Recommandations : génération assistée d'une recommandation stratégique,
@@ -299,6 +300,16 @@ export async function validerRecommandation(formData: FormData): Promise<void> {
       payload: { titre: reco.titre },
     },
   });
+
+  // Une reco validée engage l'agence : on ouvre aussitôt le budget et un
+  // devis brouillon, pré-remplis depuis le dispositif. C'est un plus, pas une
+  // condition — si la génération échoue (droit manquant, contenu vide), la
+  // validation reste acquise et l'équipe chiffrera à la main.
+  try {
+    await genererBudgetEtDevisDepuisReco(acteur, reco.id);
+  } catch (erreur) {
+    console.error("Génération budget/devis depuis reco échouée", erreur);
+  }
 
   revalidatePath(`/recommandations/${reco.id}`);
 }
