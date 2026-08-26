@@ -75,6 +75,11 @@ function schemaSortie(plateformes: Plateforme[]) {
           cible: z.string().describe("À qui ce post parle précisément."),
           format: z.enum(FORMATS).describe("Format le plus adapté au sujet."),
           texteVisuel: z.string().describe("Texte court à incruster sur le visuel. Vide si sans objet."),
+          promptImage: z
+            .string()
+            .describe(
+              "Pour un post visuel (image, carrousel, story), un prompt en anglais prêt à coller dans un générateur d'images (sujet, composition, style, lumière, ambiance, couleurs de la marque, ratio). Chaîne vide pour un post texte ou une vidéo.",
+            ),
           appelAction: z.string().describe("Appel à l'action clair. Vide si aucun."),
           variantes: z
             .array(
@@ -136,7 +141,8 @@ Principes :
 - Chaque réseau a son ton — tu adaptes le fond et la forme, pas seulement la longueur.
 - Varie les angles et les formats sur l'ensemble du programme : pas dix posts identiques.
 - N'invente pas de chiffre, de promotion ou d'engagement que la marque n'a pas donnés. Dans le doute, reste sur le message et l'émotion.
-- Écris en français, prêt à publier.`;
+- Écris en français, prêt à publier.
+- Quand le post porte une image (format image, carrousel ou story), rédige aussi un prompt de génération d'image en anglais, précis et actionnable (sujet, cadrage, style, lumière, ambiance, palette de la marque, ratio adapté au réseau). Laisse ce prompt vide pour un post texte ou une vidéo.`;
 
 /**
  * Trouve ou crée le calendrier éditorial du mois d'une date, pour une marque.
@@ -286,6 +292,11 @@ export async function genererProgramme(
         caption: principale?.caption || null,
         appelAction: p.appelAction || null,
         hashtags: principale?.hashtags ?? [],
+        // Le prompt d'image n'a de sens que pour un visuel fixe.
+        promptImage:
+          ["IMAGE", "CARROUSEL", "STORY"].includes(format) && p.promptImage?.trim()
+            ? p.promptImage.trim()
+            : null,
         statut: "A_REDIGER" as StatutPublication,
         createdById: acteur.id,
       },

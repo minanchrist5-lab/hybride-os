@@ -171,6 +171,17 @@ model Post {
   /// URL de la publication en ligne, saisie après parution.
   urlPublication String?
 
+  /// Prompt prêt à l'emploi pour générer le visuel de référence (Midjourney,
+  /// DALL·E…), produit par l'agent quand le post porte une image. La DA s'en
+  /// sert comme point de départ ; il n'engage pas le rendu final.
+  promptImage    String?           @db.Text
+
+  /// Prise en main créative née de la validation : une direction artistique
+  /// pour un visuel, un dossier de production pour une vidéo. Scalaires sans
+  /// relation — ils servent à retrouver le travail lancé, pas à contraindre.
+  artDirectionId      String?
+  productionDossierId String?
+
   /// Publication sponsorisée : conditionne l'existence d'un plan média.
   sponsorise     Boolean           @default(false)
 
