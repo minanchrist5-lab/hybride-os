@@ -48,10 +48,55 @@ export async function enregistrerPropositions(options: {
   let proposes = 0;
   let ignores = 0;
 
+  // Une seule requête pour savoir ce qui a déjà été proposé, plutôt qu'une
+  // par ligne : un import de deux cents lignes ne doit pas déclencher deux
+  // cents allers-retours en base.
+  const refs = extraction.propositions.map((p) => p.origineRef);
+  const dejaVus = new Set(
+    (
+      await prisma.taskProposal.findMany({
+        where: { organizationId, source, origineRef: { in: refs } },
+        select: { origineRef: true },
+      })
+    ).map((e) => e.origineRef),
+  );
+
+  const aCreer: {
+    organizationId: string;
+    source: SourceProposition;
+    origine: string;
+    origineRef: string;
+    titre: string;
+    description: string | null;
+    echeance: Date | null;
+    brandId: string | null;
+    confiance: PropositionExtraite["confiance"];
+  }[] = [];
+
   for (const p of extraction.propositions) {
-    const cree = await creerSiNouvelle(organizationId, source, brandId, p);
-    if (cree) proposes += 1;
-    else ignores += 1;
+    // Le Set écarte aussi les doublons présents dans le fichier lui-même.
+    if (dejaVus.has(p.origineRef)) {
+      ignores += 1;
+      continue;
+    }
+    dejaVus.add(p.origineRef);
+    aCreer.push({
+      organizationId,
+      source,
+      origine: p.origineRef.split("#")[0] ?? "source",
+      origineRef: p.origineRef,
+      titre: p.titre,
+      description: p.description ?? null,
+      echeance: p.echeance ?? null,
+      brandId,
+      confiance: p.confiance,
+    });
+    proposes += 1;
+  }
+
+  if (aCreer.length > 0) {
+    // skipDuplicates : filet en cas de course entre deux imports simultanés.
+    await prisma.taskProposal.createMany({ data: aCreer, skipDuplicates: true });
   }
 
   await prisma.progressScan.create({
@@ -74,41 +119,6 @@ export async function enregistrerPropositions(options: {
     examines: extraction.examines,
     motif: extraction.motif,
   };
-}
-
-/**
- * Crée la proposition si sa clé d'origine n'a pas déjà été vue.
- *
- * On interroge avant d'écrire plutôt que d'attraper la violation de
- * contrainte : c'est le cas courant, pas le cas d'erreur, et un import de
- * deux cents lignes ne doit pas produire deux cents exceptions.
- */
-async function creerSiNouvelle(
-  organizationId: string,
-  source: SourceProposition,
-  brandId: string | null,
-  p: PropositionExtraite,
-): Promise<boolean> {
-  const existante = await prisma.taskProposal.findFirst({
-    where: { organizationId, source, origineRef: p.origineRef },
-    select: { id: true },
-  });
-  if (existante) return false;
-
-  await prisma.taskProposal.create({
-    data: {
-      organizationId,
-      source,
-      origine: p.origineRef.split("#")[0] ?? "source",
-      origineRef: p.origineRef,
-      titre: p.titre,
-      description: p.description ?? null,
-      echeance: p.echeance ?? null,
-      brandId,
-      confiance: p.confiance,
-    },
-  });
-  return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -170,16 +180,36 @@ export async function appliquerExportLoop(options: {
   let ignorees = 0;
   const inconnues = new Set<string>();
 
+  // Deux requêtes, une fois pour toutes, au lieu de deux par ligne : sur un
+  // export d'agence (plus de cent lignes), cela fait passer l'import de
+  // plusieurs centaines d'allers-retours en base à une poignée.
+  const clefs = lignes.map((l) => clefOrigine(l.section, l.titre));
+  const tachesExistantes = new Map(
+    (
+      await prisma.task.findMany({
+        where: { organizationId, origineRef: { in: clefs } },
+        select: { id: true, origineRef: true, dueDate: true },
+      })
+    ).map((t) => [t.origineRef as string, t]),
+  );
+  const propositionsVues = new Set(
+    (
+      await prisma.taskProposal.findMany({
+        where: { organizationId, source: "LOOP_PDF", origineRef: { in: clefs } },
+        select: { origineRef: true },
+      })
+    ).map((p) => p.origineRef),
+  );
+
   for (const ligne of lignes) {
     const clef = clefOrigine(ligne.section, ligne.titre);
     const brandId = rattacherMarque(ligne.section, candidats);
     if (!brandId) inconnues.add(ligne.section);
 
-    // 1. Déjà présente : on actualise plutôt que de dupliquer.
-    const existante = await prisma.task.findFirst({
-      where: { organizationId, origineRef: clef },
-      select: { id: true, dueDate: true },
-    });
+    // 1. Déjà présente : on actualise plutôt que de dupliquer. La carte tient
+    //    compte des tâches créées plus haut dans ce même import (doublons de
+    //    section+titre dans le fichier).
+    const existante = tachesExistantes.get(clef);
 
     if (existante) {
       const memeDate =
@@ -198,7 +228,7 @@ export async function appliquerExportLoop(options: {
 
     // 2. Une de mes marques : elle entre directement dans mon espace.
     if (brandId && mesMarques.has(brandId)) {
-      await prisma.task.create({
+      const creee = await prisma.task.create({
         data: {
           organizationId,
           title: ligne.titre.slice(0, 300),
@@ -209,20 +239,26 @@ export async function appliquerExportLoop(options: {
           createdById: acteurId,
           origineRef: clef,
         },
+        select: { id: true },
+      });
+      // Enregistrée dans la carte : un doublon plus loin dans le fichier sera
+      // actualisé, pas recréé (ce qui violerait la contrainte d'unicité).
+      tachesExistantes.set(clef, {
+        id: creee.id,
+        origineRef: clef,
+        dueDate: ligne.echeance ?? null,
       });
       ajoutees += 1;
       continue;
     }
 
-    // 3. Le reste attend une décision.
-    const dejaProposee = await prisma.taskProposal.findFirst({
-      where: { organizationId, source: "LOOP_PDF", origineRef: clef },
-      select: { id: true },
-    });
-    if (dejaProposee) {
+    // 3. Le reste attend une décision — sauf ce qui a déjà été proposé (y
+    //    compris un doublon rencontré plus haut dans ce même fichier).
+    if (propositionsVues.has(clef)) {
       ignorees += 1;
       continue;
     }
+    propositionsVues.add(clef);
 
     await prisma.taskProposal.create({
       data: {
