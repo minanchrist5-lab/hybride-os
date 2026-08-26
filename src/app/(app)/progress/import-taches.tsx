@@ -1,9 +1,15 @@
 "use client";
 
-import { useActionState, useRef, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Upload, Mail } from "lucide-react";
+import { upload } from "@vercel/blob/client";
 import { Button } from "@/components/ui/button";
-import { importerFichier, balayerMaintenant, type EtatProgress } from "./actions";
+import {
+  importerFichier,
+  importerDepuisBlob,
+  balayerMaintenant,
+  type EtatProgress,
+} from "./actions";
 
 /**
  * Alimentation du tableau depuis l'extérieur.
@@ -12,7 +18,19 @@ import { importerFichier, balayerMaintenant, type EtatProgress } from "./actions
  * mail attend l'App Registration Azure AD. L'écran le dit au lieu de proposer
  * un bouton qui échouerait — un bouton qui ne peut pas fonctionner est pire
  * qu'un bouton absent.
+ *
+ * Un gros fichier (un export Loop de toute l'agence dépasse vite 4,5 Mo) ne
+ * peut pas transiter par une action serveur : Vercel plafonne le corps d'une
+ * action. Le navigateur le dépose alors directement dans le stockage objet,
+ * et le serveur va le lire là-bas. En dessous du seuil, on garde la voie
+ * directe, plus simple.
  */
+
+/** Seuil de bascule : au-delà, Vercel refuse le corps d'une action serveur. */
+const SEUIL_BLOB = 4 * 1024 * 1024;
+/** Plafond dur, aligné sur le jeton de téléversement. */
+const TAILLE_MAX = 25 * 1024 * 1024;
+
 export function ImportTaches({
   peutImporter,
   iaConfiguree,
@@ -32,14 +50,57 @@ export function ImportTaches({
   const champ = useRef<HTMLInputElement>(null);
   const [enBalayage, demarrerBalayage] = useTransition();
 
-  const [etat, action, enCours] = useActionState<EtatProgress, FormData>(
-    async (precedent, data) => {
-      const r = await importerFichier(precedent, data);
-      if (!r.erreur && champ.current) champ.current.value = "";
-      return r;
-    },
-    {},
-  );
+  const [etat, setEtat] = useState<EtatProgress>({});
+  const [enCours, setEnCours] = useState(false);
+  const [phase, setPhase] = useState<string | null>(null);
+
+  async function soumettre(e: React.FormEvent) {
+    e.preventDefault();
+    const fichier = champ.current?.files?.[0];
+    if (!fichier) {
+      setEtat({ erreur: "Choisissez un fichier." });
+      return;
+    }
+    if (fichier.size > TAILLE_MAX) {
+      setEtat({ erreur: "Fichier trop lourd (25 Mo maximum)." });
+      return;
+    }
+
+    setEnCours(true);
+    setEtat({});
+    try {
+      let resultat: EtatProgress;
+      if (fichier.size > SEUIL_BLOB) {
+        // Trop gros pour une action serveur : dépôt direct dans le Blob.
+        setPhase("Téléversement du fichier…");
+        const blob = await upload(fichier.name, fichier, {
+          access: "public",
+          handleUploadUrl: "/api/progress/upload",
+          contentType: fichier.type || undefined,
+        });
+        setPhase("Lecture des tâches…");
+        resultat = await importerDepuisBlob({
+          url: blob.url,
+          nomFichier: fichier.name,
+        });
+      } else {
+        setPhase("Lecture des tâches…");
+        const data = new FormData();
+        data.set("fichier", fichier);
+        resultat = await importerFichier({}, data);
+      }
+      setEtat(resultat);
+      if (!resultat.erreur && champ.current) champ.current.value = "";
+    } catch {
+      setEtat({
+        erreur:
+          "Le téléversement a échoué. Réessayez, ou vérifiez qu'il s'agit d'un .xlsx ou d'un PDF non protégé.",
+      });
+    } finally {
+      setEnCours(false);
+      setPhase(null);
+    }
+  }
 
   if (!peutImporter) {
     return (
@@ -52,7 +113,7 @@ export function ImportTaches({
 
   return (
     <div className="space-y-4">
-      <form action={action} className="space-y-2">
+      <form onSubmit={soumettre} className="space-y-2">
         <input
           ref={champ}
           type="file"
@@ -66,10 +127,16 @@ export function ImportTaches({
             <Upload /> Importer les tâches
           </Button>
           <p className="text-xs text-nuit-500">
-            Le tableur doit avoir une colonne « Tâche », « Titre » ou
-            « Action ».
-            {!iaConfiguree &&
-              " L'import PDF demande l'assistant, qui n'est pas configuré."}
+            {enCours && phase ? (
+              <span className="text-action-600">{phase}</span>
+            ) : (
+              <>
+                Le tableur doit avoir une colonne « Tâche », « Titre » ou
+                « Action ».
+                {!iaConfiguree &&
+                  " L'import PDF non-Loop demande l'assistant, qui n'est pas configuré."}
+              </>
+            )}
           </p>
         </div>
 

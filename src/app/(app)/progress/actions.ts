@@ -400,12 +400,81 @@ export async function importerFichier(
   }
 
   const contenu = Buffer.from(await fichier.arrayBuffer());
-  const nom = fichier.name;
+  return traiterImport(acteur, contenu, fichier.name, fichier.type);
+}
+
+/**
+ * Import d'un fichier déjà déposé dans le stockage objet (Vercel Blob).
+ *
+ * Pourquoi ce détour : sur Vercel, une action serveur ne reçoit qu'environ
+ * 4,5 Mo de corps de requête. Un export Loop d'une agence entière dépasse
+ * vite ce plafond — et n'atteignait donc jamais le serveur, quelle que soit
+ * la limite fixée dans le code. Le navigateur téléverse alors le fichier
+ * directement dans le Blob (sans passer par l'action), puis nous transmet
+ * seulement son URL. Le serveur va le chercher lui-même, sans plafond, le
+ * lit, puis le supprime : ce n'était qu'un tampon de transfert.
+ */
+export async function importerDepuisBlob(entree: {
+  url: string;
+  nomFichier: string;
+}): Promise<EtatProgress> {
+  const acteur = await exigerActeur();
+  if (!peut(acteur, "tache.affecter")) {
+    return { erreur: "Vous n'avez pas la main sur les tâches de l'équipe." };
+  }
+
+  // Anti-SSRF : on ne récupère que dans le stockage Blob de Vercel, jamais une
+  // URL arbitraire fournie par le client.
+  let hote: string;
+  try {
+    hote = new URL(entree.url).hostname;
+  } catch {
+    return { erreur: "Lien de fichier invalide." };
+  }
+  if (!hote.endsWith(".public.blob.vercel-storage.com")) {
+    return { erreur: "Lien de fichier non autorisé." };
+  }
+
+  let contenu: Buffer;
+  try {
+    const reponse = await fetch(entree.url);
+    if (!reponse.ok) throw new Error(`statut ${reponse.status}`);
+    contenu = Buffer.from(await reponse.arrayBuffer());
+  } catch {
+    return {
+      erreur: "Le fichier téléversé n'a pas pu être récupéré. Réessayez.",
+    };
+  }
+
+  try {
+    return await traiterImport(acteur, contenu, entree.nomFichier);
+  } finally {
+    // Le Blob n'était qu'un tampon : on le retire une fois lu.
+    try {
+      const { del } = await import("@vercel/blob");
+      await del(entree.url);
+    } catch {
+      // Suppression best-effort : un Blob orphelin n'empêche rien.
+    }
+  }
+}
+
+/**
+ * Cœur de l'import, partagé par les deux voies — fichier direct pour les
+ * petits fichiers, Blob pour les gros. Détecte le format, lit littéralement
+ * un export Loop, et bascule sinon sur l'extraction assistée.
+ */
+async function traiterImport(
+  acteur: Acteur,
+  contenu: Buffer,
+  nom: string,
+  type?: string,
+): Promise<EtatProgress> {
   const debut = Date.now();
 
   const estExcel =
-    TYPES_EXCEL.has(fichier.type) || /\.xlsx?$/i.test(nom);
-  const estPdf = fichier.type === "application/pdf" || /\.pdf$/i.test(nom);
+    (type ? TYPES_EXCEL.has(type) : false) || /\.xlsx?$/i.test(nom);
+  const estPdf = type === "application/pdf" || /\.pdf$/i.test(nom);
 
   if (!estExcel && !estPdf) {
     return {
