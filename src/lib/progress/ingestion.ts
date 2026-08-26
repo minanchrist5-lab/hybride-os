@@ -250,10 +250,11 @@ export async function appliquerExportLoop(options: {
       examines: lignes.length,
       proposes: proposees + ajoutees,
       ignores: ignorees,
-      erreur:
-        inconnues.size > 0
-          ? `Sections sans marque correspondante : ${[...inconnues].join(", ")}.`
-          : null,
+      // Une section qui ne correspond à aucune marque n'est pas une erreur :
+      // ses tâches partent en proposition sans marque, à arbitrer. Le champ
+      // `erreur` reste donc réservé aux vrais échecs, pour ne pas faire passer
+      // un import réussi pour une panne (dans les diagnostics comme à l'écran).
+      erreur: null,
       dureeMs: Date.now() - debutMs,
     },
   });

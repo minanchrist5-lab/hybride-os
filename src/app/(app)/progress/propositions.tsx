@@ -1,10 +1,11 @@
 "use client";
 
 import { useTransition } from "react";
-import { Check, Trash2, X, FileSpreadsheet, FileText, Mail } from "lucide-react";
+import { Check, CheckCheck, Trash2, X, FileSpreadsheet, FileText, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   accepterProposition,
+  accepterToutesPropositions,
   ecarterProposition,
   ecarterToutesPropositions,
 } from "./actions";
@@ -58,7 +59,8 @@ export function Propositions({
 
   return (
     <div className="space-y-2">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        <BoutonToutAccepter nombre={propositions.length} />
         <BoutonToutEcarter />
       </div>
       <ul className="space-y-2">
@@ -67,6 +69,29 @@ export function Propositions({
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Accepte tout l'import en attente d'un coup, après confirmation. */
+function BoutonToutAccepter({ nombre }: { nombre: number }) {
+  const [enCours, demarrer] = useTransition();
+  return (
+    <button
+      type="button"
+      disabled={enCours}
+      onClick={() => {
+        if (
+          window.confirm(
+            `Ajouter les ${nombre} tâche(s) proposée(s) à votre espace ? Vous pourrez encore les modifier ensuite.`,
+          )
+        )
+          demarrer(() => accepterToutesPropositions());
+      }}
+      className="inline-flex items-center gap-1.5 rounded-control border border-succes-500/40 px-2.5 py-1 text-xs text-succes-700 transition-colors hover:bg-succes-500/10"
+    >
+      <CheckCheck className="size-3.5" aria-hidden />
+      Tout accepter
+    </button>
   );
 }
 

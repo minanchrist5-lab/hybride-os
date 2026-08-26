@@ -318,6 +318,58 @@ export async function ecarterToutesPropositions(): Promise<void> {
   revalidatePath("/progress");
 }
 
+/**
+ * Accepte d'un coup tout l'import en attente : chaque proposition non encore
+ * arbitrée devient une tâche. Pensé pour reprendre un tableau interne entier
+ * — un board Loop « BU HYBRIDE » qui n'est pas une marque cliente, par
+ * exemple — sans valider ligne à ligne. Chaque tâche reprend la marque de la
+ * proposition si elle reste visible pour l'acteur, sinon aucune.
+ */
+export async function accepterToutesPropositions(): Promise<void> {
+  const acteur = await exigerActeur();
+  if (!peut(acteur, "tache.affecter")) return;
+
+  const propositions = await prisma.taskProposal.findMany({
+    where: { organizationId: acteur.organizationId, statut: "EN_ATTENTE" },
+  });
+
+  for (const proposition of propositions) {
+    const brandId =
+      proposition.brandId && peutVoirMarque(acteur, proposition.brandId)
+        ? proposition.brandId
+        : null;
+
+    const tache = await prisma.task.create({
+      data: {
+        organizationId: acteur.organizationId,
+        title: proposition.titre,
+        description: proposition.description,
+        dueDate: proposition.echeance,
+        priority: proposition.priorite,
+        brandId,
+        projectId: proposition.projectId,
+        assigneeId: proposition.assigneeId ?? acteur.id,
+        status: "A_FAIRE",
+        createdById: acteur.id,
+      },
+      select: { id: true },
+    });
+
+    await prisma.taskProposal.update({
+      where: { id: proposition.id },
+      data: {
+        statut: "ACCEPTEE",
+        taskId: tache.id,
+        decidedById: acteur.id,
+        decidedAt: new Date(),
+      },
+    });
+  }
+
+  revalidatePath("/progress");
+  revalidatePath("/mon-espace");
+}
+
 // ---------------------------------------------------------------------------
 // Import d'un fichier
 // ---------------------------------------------------------------------------
@@ -394,18 +446,25 @@ export async function importerFichier(
         revalidatePath("/mon-espace");
 
         const parts: string[] = [];
-        if (r.ajoutees > 0) parts.push(`${r.ajoutees} ajoutée(s) à votre espace`);
+        if (r.ajoutees > 0) parts.push(`${r.ajoutees} ajoutée(s) directement à votre espace`);
         if (r.actualisees > 0) parts.push(`${r.actualisees} actualisée(s)`);
-        if (r.proposees > 0) parts.push(`${r.proposees} en attente de votre décision`);
-        if (r.ignorees > 0) parts.push(`${r.ignorees} inchangée(s)`);
+        if (r.proposees > 0) parts.push(`${r.proposees} à valider ci-dessous`);
+        if (r.ignorees > 0) parts.push(`${r.ignorees} déjà connue(s)`);
 
+        const detail = parts.length > 0 ? ` : ${parts.join(", ")}` : "";
+
+        // Une section hors portefeuille (ex. un tableau interne « BU HYBRIDE »)
+        // n'est pas un échec : ses tâches sont proposées sans marque. On le dit
+        // comme une suite à donner, pas comme un avertissement.
         const inconnues =
           r.sectionsInconnues.length > 0
-            ? ` Sections sans marque connue : ${r.sectionsInconnues.join(", ")}.`
+            ? ` La ou les section(s) ${r.sectionsInconnues
+                .map((s) => `« ${s} »`)
+                .join(", ")} ne correspondent à aucune marque : leurs tâches vous sont proposées sans marque, à accepter ci-dessous.`
             : "";
 
         return {
-          succes: `${lignes.length} tâche(s) lue(s) dans « ${nom} » : ${parts.join(", ")}.${inconnues}`,
+          succes: `${lignes.length} tâche(s) lue(s) dans « ${nom} »${detail}.${inconnues}`,
         };
       }
     }
