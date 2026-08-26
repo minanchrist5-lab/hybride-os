@@ -20,6 +20,7 @@ import { ActiviteCarte, type ActiviteAffichee } from "./activite-carte";
 import { BandeSemaine, type JourBande } from "./bande-semaine";
 import { TacheCarte } from "./tache-carte";
 import { NouvelleActivite } from "./nouvelle-activite";
+import { Confettis } from "@/components/confettis";
 import { creerCategorie } from "./actions";
 
 const LABELS_JOUR = ["", "lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
@@ -304,6 +305,9 @@ export default async function PageMonTemps() {
               style={{ width: `${jauge}%` }}
             />
           </div>
+          {/* Toutes les activités du jour tenues : petite fête, une fois par
+              jour, si l'utilisateur n'a pas coupé les confettis. */}
+          <Confettis pret={jauge === 100} cle={aujourdhui} />
         </CardBody>
       </Card>
 

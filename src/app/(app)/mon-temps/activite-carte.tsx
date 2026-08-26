@@ -5,6 +5,7 @@ import * as Icones from "lucide-react";
 import { Check, Flame, Pause, Play, Plus } from "lucide-react";
 import { formaterSecondes } from "@/lib/routine";
 import { courant, demarrer, useMinuteur } from "@/lib/minuteur";
+import { jouerPop } from "@/lib/reglages";
 import { basculerCoche } from "./actions";
 import { stopperEtEnregistrer } from "./timer-actions";
 
@@ -111,6 +112,9 @@ function CarteCoche({
       encre={encre}
       enAttente={enAttente}
       onClick={() => {
+        // Un petit « pop » à la validation seulement (pas au décochage),
+        // si l'utilisateur a laissé le son actif dans ses réglages.
+        if (!activite.fait) jouerPop();
         const d = new FormData();
         d.set("activiteId", activite.id);
         demarrer(() => basculerCoche(d));

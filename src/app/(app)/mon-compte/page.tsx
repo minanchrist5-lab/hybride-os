@@ -5,6 +5,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FormulaireMotDePasse } from "./formulaire-mot-de-passe";
 import { SelecteurMarques } from "./selecteur-marques";
+import { ReglagesPanneau } from "./reglages-panneau";
 
 export const metadata = { title: "Mon compte — Hybride OS" };
 export const dynamic = "force-dynamic";
@@ -102,6 +103,16 @@ export default async function PageMonCompte() {
               depuis Microsoft 365, pas ici.
             </p>
           )}
+        </CardBody>
+      </Card>
+
+      <Card className="mt-5">
+        <CardHeader
+          titre="Confort et animations"
+          sousTitre="Réglages personnels, propres à cet appareil."
+        />
+        <CardBody>
+          <ReglagesPanneau />
         </CardBody>
       </Card>
     </Page>
