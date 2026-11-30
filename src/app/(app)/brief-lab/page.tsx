@@ -72,6 +72,11 @@ export default async function PageBriefLab() {
                 ? "Aucune marque ne vous est affectée pour le moment."
                 : "Collez un premier brief pour le faire qualifier."
             }
+            action={
+              marques.length > 0 ? (
+                <NouveauBrief marques={marques} iaConfiguree={IA_CONFIGUREE} />
+              ) : undefined
+            }
           />
         </Card>
       ) : (

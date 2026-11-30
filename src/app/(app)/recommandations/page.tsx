@@ -85,6 +85,15 @@ export default async function PageRecommandations() {
                 ? "Aucune marque ne vous est affectée pour le moment."
                 : "Générez une première recommandation."
             }
+            action={
+              marques.length > 0 ? (
+                <NouvelleRecommandation
+                  marques={marques}
+                  briefs={briefs}
+                  iaConfiguree={IA_CONFIGUREE}
+                />
+              ) : undefined
+            }
           />
         </Card>
       ) : (

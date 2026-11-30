@@ -7,6 +7,7 @@ import { Page } from "@/components/ui/page";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EtatVide } from "@/components/ui/states";
+import { LienBouton } from "@/components/ui/button";
 import { tauxCompletion } from "@/lib/creation";
 import { formaterDate } from "@/lib/utils";
 import { NouvelleCreation } from "./nouvelle";
@@ -81,6 +82,11 @@ export default async function PageCreation() {
                 icone={<Palette className="size-5" />}
                 titre="Aucune note"
                 message="Créez une note d'intention depuis un projet."
+                action={
+                  <LienBouton href="/projets" taille="sm" variante="contour">
+                    Voir les projets
+                  </LienBouton>
+                }
               />
             ) : (
               <ul className="divide-y divide-border-subtle">

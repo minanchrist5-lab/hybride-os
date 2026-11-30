@@ -26,7 +26,7 @@ export default function Introuvable() {
       </p>
       <Link
         href="/aujourdhui"
-        className="mt-6 inline-flex items-center gap-1.5 rounded-control bg-action-500 px-4 py-2 text-sm font-medium text-white hover:bg-action-600"
+        className="mt-6 inline-flex items-center gap-1.5 rounded-control bg-action-plein px-4 py-2 text-sm font-medium text-white hover:bg-action-plein-survol"
       >
         Retour à l&apos;accueil
       </Link>

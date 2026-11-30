@@ -416,9 +416,12 @@ export default async function PageAujourdhui() {
               titre="Projets à risque"
               sousTitre="Échéance dépassée, projet non livré"
               action={
+                /* 18 px de haut : sous les 24 px minimum d'une cible
+                   pointable. Les marges verticales lui donnent sa hauteur
+                   sans changer son allure de lien. */
                 <Link
                   href="/projets"
-                  className="text-sm font-medium text-action-600 hover:text-action-700"
+                  className="-my-1 inline-flex min-h-6 items-center rounded-control px-1 py-1 text-sm font-medium text-action-600 hover:text-action-700"
                 >
                   Tout voir
                 </Link>

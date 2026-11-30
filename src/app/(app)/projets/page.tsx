@@ -7,6 +7,7 @@ import { Page } from "@/components/ui/page";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EtatVide } from "@/components/ui/states";
+import { LienBouton } from "@/components/ui/button";
 import { STATUT_PROJET, tonStatut } from "@/lib/libelles";
 import { formaterDate, joursRestants } from "@/lib/utils";
 
@@ -51,6 +52,11 @@ export default async function PageProjets() {
             icone={<FolderKanban className="size-5" />}
             titre="Aucun projet"
             message="Les projets apparaîtront ici dès qu'un brief sera qualifié."
+            action={
+              <LienBouton href="/brief-lab" taille="sm">
+                Ouvrir le Brief Lab
+              </LienBouton>
+            }
           />
         </Card>
       ) : (

@@ -80,7 +80,7 @@ export function VueCalendrier({
               type="button"
               onClick={() => setVue(v)}
               className={`rounded-[calc(var(--radius-control)-2px)] px-3 py-1 text-sm capitalize transition-colors ${
-                vue === v ? "bg-action-500 text-white" : "text-nuit-600 hover:text-nuit-900"
+                vue === v ? "bg-action-plein text-white" : "text-nuit-600 hover:text-nuit-900"
               }`}
             >
               {v}

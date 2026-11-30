@@ -61,7 +61,7 @@ export function Bibliotheque() {
             onClick={() => setCategorie(c)}
             className={`rounded-pilule px-3 py-1 text-sm transition-colors ${
               categorie === c
-                ? "bg-action-500 text-white"
+                ? "bg-action-plein text-white"
                 : "border border-border-strong text-nuit-600 hover:text-nuit-900"
             }`}
           >

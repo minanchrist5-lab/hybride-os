@@ -189,7 +189,11 @@ export function Mascotte() {
   const style = pos ? { left: pos.x, top: pos.y } : undefined;
   const classePos = pos
     ? ""
-    : "bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] left-4 lg:bottom-6 lg:left-6";
+    // Mesuré : à « left-6 », la bulle (200 px de large) franchissait le bord
+    // droit du rail (69 px) et recouvrait deux entrées de navigation. Elle
+    // démarre maintenant après le rail. Sur mobile le rail est en bas, donc
+    // la marge gauche d'origine convient.
+    : "bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] left-4 lg:bottom-6 lg:left-[5.5rem]";
 
   return createPortal(
     <div
@@ -241,7 +245,7 @@ export function Mascotte() {
                 <span
                   className={`max-w-[85%] whitespace-pre-wrap rounded-card px-3 py-2 text-sm leading-relaxed ${
                     msg.role === "user"
-                      ? "bg-action-500 text-white"
+                      ? "bg-action-plein text-white"
                       : "bg-panneau text-nuit-900"
                   }`}
                 >
@@ -273,7 +277,7 @@ export function Mascotte() {
               type="submit"
               disabled={enAttente || !saisie.trim()}
               aria-label="Envoyer"
-              className="flex size-8 shrink-0 items-center justify-center rounded-control bg-action-500 text-white transition-opacity disabled:opacity-40"
+              className="flex size-8 shrink-0 items-center justify-center rounded-control bg-action-plein text-white transition-opacity disabled:opacity-40"
             >
               <Send className="size-4" aria-hidden />
             </button>
@@ -287,7 +291,7 @@ export function Mascotte() {
               type="button"
               onClick={() => setBulleVisible(false)}
               aria-label="Fermer le conseil"
-              className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border border-border-subtle bg-panneau text-xs text-nuit-500 hover:text-nuit-900"
+              className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full border border-border-subtle bg-panneau text-xs text-nuit-500 transition-colors hover:text-nuit-900"
             >
               ×
             </button>

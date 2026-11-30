@@ -132,7 +132,7 @@ export default async function PageAgentIA() {
       <div className="mb-5 flex flex-wrap gap-2">
         <Link
           href="/calendriers"
-          className="inline-flex items-center gap-2 rounded-control bg-action-500 px-4 py-2 text-sm font-medium text-white hover:bg-action-600"
+          className="inline-flex items-center gap-2 rounded-control bg-action-plein px-4 py-2 text-sm font-medium text-white hover:bg-action-plein-survol"
         >
           <CalendarPlus className="size-4" aria-hidden /> Générer un programme social
         </Link>

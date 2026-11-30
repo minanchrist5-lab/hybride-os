@@ -17,6 +17,16 @@ const TEINTES = [
   "#34d399", "#60a5fa", "#f87171", "#c084fc", "#22d3ee", "#fb923c",
 ];
 
+/**
+ * Les initiales s'écrivent en encre sombre, jamais en blanc.
+ *
+ * Mesuré : sur ces douze teintes, le blanc plafonne à 3,82:1 et descend à
+ * 1,67:1 sur l'ambre — sous le minimum de 4,5:1, donc illisible pour une
+ * partie des gens. La même encre sombre donne de 5,03:1 à 11,51:1 partout.
+ * Une seule couleur de texte suffit donc, et elle tient sur toute la palette.
+ */
+const ENCRE_AVATAR = "#0b0f14";
+
 const DIMENSIONS = {
   xs: "size-6 text-[10px]",
   sm: "size-7 text-[11px]",
@@ -88,11 +98,11 @@ export function Avatar({
     <span
       aria-hidden
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ring-1 ring-white/15",
+        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold ring-1 ring-white/15",
         dims,
         className,
       )}
-      style={{ backgroundColor: teinte(nom) }}
+      style={{ backgroundColor: teinte(nom), color: ENCRE_AVATAR }}
     >
       {initiales(nom)}
     </span>

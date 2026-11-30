@@ -114,7 +114,11 @@ export function ImportTaches({
   return (
     <div className="space-y-4">
       <form onSubmit={soumettre} className="space-y-2">
+        <label htmlFor="import-taches-fichier" className="sr-only">
+          Fichier de tâches à importer (Excel ou PDF Loop)
+        </label>
         <input
+          id="import-taches-fichier"
           ref={champ}
           type="file"
           name="fichier"

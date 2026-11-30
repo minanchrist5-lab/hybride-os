@@ -85,6 +85,11 @@ export default async function PageCalendriers() {
                 ? "Aucune marque ne vous est affectée pour le moment."
                 : "Créez un premier calendrier pour planifier le mois."
             }
+            action={
+              marques.length > 0 ? (
+                <NouveauCalendrier marques={marques} />
+              ) : undefined
+            }
           />
         </Card>
       ) : (

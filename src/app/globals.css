@@ -21,7 +21,7 @@
   --nuit-100: #24272c;
   --nuit-200: #41454c;
   --nuit-300: #62666e;
-  --nuit-400: #7d818a;
+  --nuit-400: #82868f; /* 4,82:1 — tenait à 4,49:1 sur les surfaces surélevées */
   --nuit-500: #9a9ea7;
   --nuit-600: #b7bac1;
   --nuit-700: #d2d5da;
@@ -35,6 +35,16 @@
   --action-200: #17407f;
   --action-300: #1d5cba;
   --action-400: #3d8bff;
+
+  /* Bleus réservés aux surfaces pleines qui portent du texte blanc.
+     Mesuré : sur #3d8bff le blanc tombe à 3,31:1 et sur #2f7dff à 3,82:1,
+     sous le minimum de 4,5:1 — c'est-à-dire le bouton principal de chaque
+     écran. Ces deux-là donnent 4,55:1 et 5,45:1 en gardant la teinte (218°)
+     et la saturation, donc le même bleu électrique.
+     Les jetons action-400/500 restent inchangés : ils servent aux traits
+     actifs, aux liens et aux pastilles, où le seuil est de 3:1. */
+  --action-plein: #146cff;
+  --action-plein-survol: #0e5feb;
   --action-500: #2f7dff;
   --action-600: #5b9eff;
   --action-700: #8ebcff;
@@ -100,9 +110,9 @@
   --nuit-50: #eef0f2;
   --nuit-100: #dee1e5;
   --nuit-200: #c3c7cd;
-  --nuit-300: #a4a9b1;
-  --nuit-400: #878c95;
-  --nuit-500: #6b7079;
+  --nuit-300: #878c95; /* 3,12:1 — icônes seulement, était à 2,18:1 */
+  --nuit-400: #696c73; /* 4,86:1 — était à 3,12:1, illisible */
+  --nuit-500: #5e626a; /* 5,36:1 — tombait à 4,29:1 sur les surfaces voilées */
   --nuit-600: #565b63;
   --nuit-700: #3f434a;
   --nuit-800: #2a2d33;
@@ -131,7 +141,7 @@
   --succes-700: #047857;
   --attention-50: rgb(217 119 6 / 0.1);
   --attention-500: #d97706;
-  --attention-700: #b45309;
+  --attention-700: #9a4a08; /* 5,78:1 sur le voile ambré — était à 4,33:1 */
   --alerte-50: rgb(220 38 38 / 0.09);
   --alerte-500: #dc2626;
   --alerte-700: #b91c1c;
@@ -171,6 +181,8 @@
   --color-action-200: var(--action-200);
   --color-action-300: var(--action-300);
   --color-action-400: var(--action-400);
+  --color-action-plein: var(--action-plein);
+  --color-action-plein-survol: var(--action-plein-survol);
   --color-action-500: var(--action-500);
   --color-action-600: var(--action-600);
   --color-action-700: var(--action-700);
@@ -341,8 +353,8 @@
   .lustre-action {
     background-image: linear-gradient(
       to bottom,
-      var(--color-action-400),
-      var(--color-action-500)
+      var(--color-action-plein),
+      var(--color-action-plein-survol)
     );
     box-shadow: var(--shadow-action);
   }

@@ -1,5 +1,10 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import Link from "next/link";
+import type {
+  AnchorHTMLAttributes,
+  ButtonHTMLAttributes,
+  ReactNode,
+} from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -65,5 +70,31 @@ export function Button({
       )}
       {children}
     </button>
+  );
+}
+
+/**
+ * Lien qui a l'allure d'un bouton.
+ *
+ * Même grammaire visuelle que `Button`, et un vrai `<a>` dessous : la
+ * navigation garde le clic du milieu, l'ouverture dans un onglet et le menu
+ * contextuel, qu'un `<button onClick={router.push}>` supprime sans prévenir.
+ *
+ * Il existe parce que la même chaîne de classes était recopiée d'un écran à
+ * l'autre ; une copie finit toujours par diverger des autres.
+ */
+export function LienBouton({
+  href,
+  className,
+  variante,
+  taille,
+  children,
+  ...props
+}: AnchorHTMLAttributes<HTMLAnchorElement> &
+  VariantProps<typeof styles> & { href: string; children?: ReactNode }) {
+  return (
+    <Link href={href} className={cn(styles({ variante, taille }), className)} {...props}>
+      {children}
+    </Link>
   );
 }

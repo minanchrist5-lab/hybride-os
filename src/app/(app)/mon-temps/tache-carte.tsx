@@ -64,7 +64,7 @@ export function TacheCarte({ tache }: { tache: TacheAffichee }) {
         onClick={basculer}
         disabled={enAttente}
         aria-label={enCours ? "Arrêter le minuteur" : "Démarrer le minuteur"}
-        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-action-500 text-white transition-transform hover:scale-105 active:scale-95"
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-action-plein text-white transition-transform hover:scale-105 active:scale-95"
       >
         {enCours ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
       </button>

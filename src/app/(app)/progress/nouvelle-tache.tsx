@@ -31,7 +31,14 @@ export function NouvelleTache({
   return (
     <form action={action} className="space-y-3">
       <div className="flex flex-wrap gap-2">
+        {/* Le repère ne vit que dans le placeholder, qui disparaît dès la
+            première frappe et qu'aucun lecteur d'écran n'annonce comme un
+            libellé. Le libellé existe donc, masqué visuellement. */}
+        <label htmlFor="nouvelle-tache-titre" className="sr-only">
+          Intitulé de la tâche
+        </label>
         <input
+          id="nouvelle-tache-titre"
           name="titre"
           value={titre}
           onChange={(e) => setTitre(e.target.value)}

@@ -131,7 +131,7 @@ export default async function PageRecommandation({
             </div>
             <Link
               href={`/budgets/${reco.projectId}`}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-action-500 px-3 py-2 text-sm font-medium text-white hover:bg-action-600"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-action-plein px-3 py-2 text-sm font-medium text-white hover:bg-action-plein-survol"
             >
               Ouvrir le budget & devis
             </Link>

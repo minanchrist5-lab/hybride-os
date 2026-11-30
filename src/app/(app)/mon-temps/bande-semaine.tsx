@@ -38,7 +38,7 @@ export function BandeSemaine({ jours }: { jours: JourBande[] }) {
               <span
                 className={`flex size-7 items-center justify-center rounded-full text-xs tabular-nums ${
                   j.estAujourdhui
-                    ? "bg-action-500 font-semibold text-white"
+                    ? "bg-action-plein font-semibold text-white"
                     : j.futur
                       ? "bg-panneau text-nuit-400"
                       : "bg-panneau text-nuit-700"

@@ -296,7 +296,7 @@ function LienBouton({
   return (
     <Link
       href={href}
-      className="inline-flex h-10 items-center gap-2 rounded-control bg-action-500 px-4 text-sm font-medium text-white transition-colors hover:bg-action-600"
+      className="inline-flex h-10 items-center gap-2 rounded-control bg-action-plein px-4 text-sm font-medium text-white transition-colors hover:bg-action-plein-survol"
     >
       {children}
     </Link>

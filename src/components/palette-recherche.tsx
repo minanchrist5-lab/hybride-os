@@ -197,11 +197,13 @@ export function PaletteRecherche({ entrees }: { entrees: EntreeNav[] }) {
     return (
       <button
         onClick={() => setOuverte(true)}
-        className="flex h-9 w-full items-center gap-2 rounded-control border border-border-subtle bg-white/[0.04] px-3 text-sm text-nuit-400 transition-colors hover:border-border-strong hover:bg-white/[0.07] hover:text-nuit-600"
+        className="flex h-9 w-full items-center gap-2 rounded-control border border-border-subtle bg-white/[0.04] px-3 text-sm text-nuit-500 transition-colors hover:border-border-strong hover:bg-white/[0.07] hover:text-nuit-800"
       >
-        <Search className="size-4" aria-hidden />
-        Rechercher ou naviguer
-        <kbd className="ml-auto rounded border border-white/10 px-1.5 py-0.5 font-sans text-[10px] text-nuit-400">
+        <Search className="size-4 shrink-0" aria-hidden />
+        {/* Sur un téléphone, le libellé passait sur deux lignes et étirait la
+            barre. Il se coupe plutôt qu'il ne replie. */}
+        <span className="truncate">Rechercher ou naviguer</span>
+        <kbd className="ml-auto rounded border border-white/10 px-1.5 py-0.5 font-sans text-[10px] text-nuit-500">
           ⌘K
         </kbd>
       </button>

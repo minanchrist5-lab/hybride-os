@@ -109,8 +109,12 @@ export function BarreSuperieure({
           )}
         </Link>
 
+        {/* Sous « lg », le nom est masqué et le lien ne contient plus que
+            l'avatar, décoratif : sans ce libellé, un lecteur d'écran
+            annoncerait un lien sans nom. */}
         <Link
           href="/mon-compte"
+          aria-label={`Mon compte — ${nom}`}
           className="flex shrink-0 items-center gap-2 rounded-control py-1 pl-1 pr-1 transition-colors hover:bg-white/[0.06] lg:pr-2"
         >
           <Avatar nom={nom} image={avatar} taille="sm" />

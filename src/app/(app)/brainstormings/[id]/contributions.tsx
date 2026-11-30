@@ -93,7 +93,7 @@ export function Contributions({
                 aria-pressed={type === t.valeur}
                 className={
                   type === t.valeur
-                    ? "rounded-full bg-action-500 px-2.5 py-1 text-xs font-medium text-white"
+                    ? "rounded-full bg-action-plein px-2.5 py-1 text-xs font-medium text-white"
                     : "rounded-full border border-border-strong px-2.5 py-1 text-xs text-nuit-600 hover:border-action-500"
                 }
               >
